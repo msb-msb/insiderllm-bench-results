@@ -407,3 +407,54 @@ licence on black-forest-labs/flux-3-image-klein-comfy. The repo stayed at the pi
 The sizes match the table at lock. With row 22 a duplicate of row 15, the set is 36 distinct files, 265,788,104,636 B.
 **Transfer timing (Mark, 2026-11-26):** T-2133 was postponed, so the stream started at 13:38, before T-2133 rather
 than after it. G11 item 3 still applies: all transfers stop when Mark starts T-2133.
+
+**A1 (amendment, 2026-11-29, PRE-RESULTS).** No arm has run. The only work since the lock is the file transfer into
+LLM_repo (record commit a00cc7ab, 37/37 files hash-matched). Nothing below is informed by a measured result.
+Direction approved by Mark 2026-11-29.
+
+*(a) New arm A2-8G: A2 SDXL on the 3060 at an 8 GB budget.*
+- **What:** A2 exactly as in G5 (file #3, 1024×1024, 30 steps, dpmpp_2m karras, CFG 5, the same seed and prompt), on
+  the 3060 only, with ComfyUI started with `--reserve-vram 4`. That's the same emulation as the existing 8 GB variants
+  (A5, A6 INT8, A7, A4d), so about 8 GB is usable. Same per-arm protocol (G6): a fresh start, a warm-up, then the
+  measured runs.
+- **Order:** with the other 8 GB variants on the 3060 (G7), after A2's normal-budget cell. No new file is needed.
+- **New claim C14:** SDXL checkpoints need a minimum of 8 GB VRAM and run "full SDXL" at 8 GB.
+  - best-anime-stylized-checkpoints-local-image-generation: comparison table "Min VRAM 8 GB" on the SDXL rows (L32-35,
+    L39-40), and the VRAM table's 8 GB row, "Full SDXL anime at 1024x1024 … The sweet spot" (L315).
+  - best-photorealism-checkpoints-local-image-generation: comparison table "8 GB" on RealVisXL, Realities Edge XL and
+    CyberRealistic XL (L40-42), and the VRAM table's 8 GB row, "Full SDXL at 832x1216, 30-40 steps. Comfortable."
+    (L259).
+  - Line numbers are the live pages at lastmod 2026-11-25.
+- **Scoring:**
+  - **C14 holds** if A2-8G completes at the A2 settings.
+  - The record also reports s/image (median of the measured runs, as for every arm), whether ComfyUI loaded the model
+    completely or partially (its log), and the ratio to A2's 3060 cell.
+  - A completed run that loads partially still holds C14 as written. The record says it was partial, and the pages
+    then say "runs at 8 GB with offloading" instead of "comfortable".
+- **Prediction (written before any run):** completes; s/image 1.0-1.5x the A2 3060 median.
+  - Basis: the A2 file is 7.1 GB including both text encoders and the VAE, and ComfyUI loads the encoders for the
+    prompt and the UNet for sampling.
+  - Whether it loads completely or partially isn't predicted.
+- **Not covered:** the 6 GB claims, so they stay untested. These are Juggernaut XL Ragnarok "Min VRAM 6 GB" (photoreal
+  L39), Juggernaut XL Lightning at 6 GB (photoreal L258) and "SDXL with --lowvram" at 6 GB (anime L314). So are the
+  4 GB SD 1.5 rows. A `--reserve-vram 6` arm would need its own amendment before it runs.
+- **Limit:** G10 applies. `--reserve-vram` emulates an 8 GB card's memory budget, not its bandwidth or compute.
+
+*(b) Citing A1 and A2 for other checkpoints on the two pages: "same architecture, not measured".*
+- **SDXL (A2, Juggernaut XL Ragnarok):** these fine-tunes share SDXL's UNet architecture and parameter count, so at the
+  same settings their speed and VRAM are expected to be close to A2's. They aren't measured.
+  - Anime page: NoobAI-XL (v-pred), Illustrious XL v2.0, Animagine XL 4.0, Pony Diffusion V6 XL, Painter's Checkpoint,
+    Nova Comic XL, and the Illustrious fine-tunes it names (WAI-Illustrious-SDXL, Hassaku XL, Cat Tower).
+  - Photoreal page: RealVisXL V5.0, Realities Edge XL 3.0, CyberRealistic XL V9.
+  - NoobAI's v-prediction changes the training objective, not the network, so it's in this group.
+- **SD 1.5 (A1, Realistic Vision V6.0):** Anything V5, Counterfeit V3, AbyssOrangeMix3, MeinaMix V12 (anime page), and
+  CyberRealistic Classic V5 (photoreal page).
+- **Wording on the pages:** any figure carried over this way says "same architecture as <measured checkpoint>, not
+  measured" and links the record. Only A1's and A2's own checkpoints get `benchmarks.json` rows (G9).
+- **Doesn't carry over:**
+  - **Output quality.** No arm measures it (G10).
+  - **Juggernaut XL Lightning** and any other few-step distilled variant. Same network, but a different step count,
+    so s/image doesn't carry over.
+  - **Anima.** It isn't SDXL or SD 1.5 (Cosmos-Predict2 2B), and A8 measures it directly.
+  - **FLUX.1 Schnell.** Same network as FLUX.1 dev but 4 steps, so A4's s/image doesn't carry over and only its VRAM
+    can be cited "same architecture".
