@@ -1,0 +1,37 @@
+{
+ "img": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "up-in-1024.png"
+  }
+ },
+ "up": {
+  "class_type": "UpscaleModelLoader",
+  "inputs": {
+   "model_name": "RealESRGAN_x4plus.safetensors"
+  }
+ },
+ "run": {
+  "class_type": "ImageUpscaleWithModel",
+  "inputs": {
+   "upscale_model": [
+    "up",
+    0
+   ],
+   "image": [
+    "img",
+    0
+   ]
+  }
+ },
+ "save": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "run",
+    0
+   ],
+   "filename_prefix": "x"
+  }
+ }
+}

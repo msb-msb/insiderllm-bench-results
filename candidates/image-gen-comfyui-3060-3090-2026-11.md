@@ -458,3 +458,50 @@ Direction approved by Mark 2026-11-29.
   - **Anima.** It isn't SDXL or SD 1.5 (Cosmos-Predict2 2B), and A8 measures it directly.
   - **FLUX.1 Schnell.** Same network as FLUX.1 dev but 4 steps, so A4's s/image doesn't carry over and only its VRAM
     can be cited "same architecture".
+
+**A2 (amendment, 2026-11-30, PRE-RESULTS).** No arm has run. Since A1 the only work is the G4 install on Tamanna
+(ComfyUI v0.46.0 `a277b5bf`, CPython 3.13.18, torch 2.14.1+cu130, ComfyUI-GGUF `6ea2651e`), copying working copies
+to Tamanna's `/mnt/models` (new disk, 891 GB free, so Tamanna is staged in one pass), and writing the harness
+(`docs/bench-results/image-gen-comfyui-2026-11/harness/`). The GPU has only run ComfyUI's startup with no model
+loaded, to read `/object_info`. Nothing below is informed by a measured result. Both decisions: Mark, 2026-11-30, from
+options CC#3 put to him.
+
+*(a) Fit cells with the estimate-based loader.* ComfyUI v0.46.0 enables DynamicVRAM by default. Its loader
+(`ModelPatcherDynamic`) logs "prepared for dynamic VRAM loading. N MB Staged." and streams weights that don't fit,
+and it never prints the "loaded completely" / "loaded partially" lines that G6 step 5 reports and G8 scores fit by.
+Those lines come only from the estimate-based loader (`comfy/model_patcher.py` L1116-1119), used with
+`--disable-dynamic-vram`. `--reserve-vram` still sets the budget in dynamic mode (`main.py` L82-83).
+- **Every locked cell runs as written** (default mode, DynamicVRAM on). Its s/image and peak VRAM are the scored
+  figures for the speed bands (G8) and the claims C4-C13.
+- **Each fit-scored cell gets a twin, suffix `-L`,** launched with the same flags plus `--disable-dynamic-vram`, and
+  run right after its default cell with the same per-arm protocol (G6):
+  - Tamanna: A4a-L, A4a-R2-L, A4a-R4-L, A4a-R6-L.
+  - Rushuna: A5-8G-L, A6-INT8-8G-L, A7-8G-L, A4d-8G-L, A2-8G-L.
+- **Fit (C1-C3, P-F1, P-F2) is scored from the `-L` twins only,** exactly as G8 says, from their "loaded completely"
+  / "loaded partially" lines. The 8 GB variants and A2-8G (C11, C14) still pass if the default cell completes. Their
+  offload note (completely or partially) comes from the `-L` twin.
+- **P-F3 (offload costs at least 1.3x)** is scored on the `-L` twins (A4a-R2/R4/R6-L against A4a-L). The default-mode
+  ratios are reported alongside it, not scored.
+- **No twin for the A4b-3060 "loads partially" note or A12's "loads completely" prediction.** Those two are
+  reported as unscored (the default loader prints no such line), with the default cell's "N MB Staged" line and
+  peak VRAM.
+- Every default cell also reports its "N MB Staged" lines. They're reported, not scored.
+
+*(b) A11 ESRGAN runs with `--cache-none`.* It has no seed, so with only the seed and prefix varying (G4) scored runs
+2-4 would come from ComfyUI's execution cache. The `A11-ESRGAN` cell is started with `--cache-none`, so every run
+re-executes, including loading the 67 MB upscale model (from page cache); the record says so. G4's ban on
+`--cache-none` is lifted for this one cell only.
+
+*(c) Harness readings, stated before any run (no change to settings):*
+- A11 runs as two cells, `A11-ESRGAN` and `A11-SeedVR2`, each with its own fresh start (G6 step 1).
+- A3 sets the union ControlNet to canny with the native `SetUnionControlNetType` node.
+- A4 sets guidance 3.5 with an explicit `FluxGuidance` node; the bundled FLUX.1 dev template has none (3.5 is the
+  model default).
+- A8 uses the bundled `image_anima_base_v1` template's negative prompt (the lock's negative prompt is SD 1.5/SDXL only,
+  and the card gives none for ComfyUI); sampler er_sde per G5, not the template's euler.
+- A9 leaves out the template's `QwenImage21Cache` node; the template sets it to `auto` / `default`, which the node's
+  own description calls the model's default.
+- Scored runs reuse ComfyUI's cached text conditioning (the prompt is the same), so s/image excludes text encoding;
+  the warm-up's cold time includes it.
+- Python 3.13.18 is installed from the python-build-standalone 20261110 release tarball (sha256 checked against its
+  SHA256SUMS), since uv 0.13.0 on Tamanna only lists up to 3.13.16. Same interpreter build as G4 names.

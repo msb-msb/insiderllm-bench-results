@@ -1,0 +1,153 @@
+{
+ "img": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "up-in-1024.png"
+  }
+ },
+ "join": {
+  "class_type": "JoinImageWithAlpha",
+  "inputs": {
+   "image": [
+    "img",
+    0
+   ],
+   "alpha": [
+    "img",
+    1
+   ]
+  }
+ },
+ "resize": {
+  "class_type": "ResizeImageMaskNode",
+  "inputs": {
+   "input": [
+    "join",
+    0
+   ],
+   "resize_type": "scale by multiplier",
+   "resize_type.multiplier": 2.0,
+   "scale_method": "lanczos"
+  }
+ },
+ "pre": {
+  "class_type": "SeedVR2Preprocess",
+  "inputs": {
+   "resized_images": [
+    "resize",
+    0
+   ]
+  }
+ },
+ "vae": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "seedvr2_ema_vae_fp16.safetensors"
+  }
+ },
+ "unet": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "seedvr2_3b_fp16.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "enc": {
+  "class_type": "VAEEncodeTiled",
+  "inputs": {
+   "pixels": [
+    "pre",
+    0
+   ],
+   "vae": [
+    "vae",
+    0
+   ],
+   "tile_size": 512,
+   "overlap": 128,
+   "temporal_size": 4096,
+   "temporal_overlap": 8
+  }
+ },
+ "cond": {
+  "class_type": "SeedVR2Conditioning",
+  "inputs": {
+   "model": [
+    "unet",
+    0
+   ],
+   "vae_conditioning": [
+    "enc",
+    0
+   ]
+  }
+ },
+ "sampler": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "unet",
+    0
+   ],
+   "seed": 0,
+   "steps": 1,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "positive": [
+    "cond",
+    0
+   ],
+   "negative": [
+    "cond",
+    1
+   ],
+   "latent_image": [
+    "enc",
+    0
+   ],
+   "denoise": 1.0
+  }
+ },
+ "dec": {
+  "class_type": "VAEDecodeTiled",
+  "inputs": {
+   "samples": [
+    "sampler",
+    0
+   ],
+   "vae": [
+    "vae",
+    0
+   ],
+   "tile_size": 512,
+   "overlap": 128,
+   "temporal_size": 4096,
+   "temporal_overlap": 8
+  }
+ },
+ "post": {
+  "class_type": "SeedVR2PostProcessing",
+  "inputs": {
+   "images": [
+    "dec",
+    0
+   ],
+   "original_resized_images": [
+    "resize",
+    0
+   ],
+   "color_correction_method": "none"
+  }
+ },
+ "save": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "post",
+    0
+   ],
+   "filename_prefix": "x"
+  }
+ }
+}
