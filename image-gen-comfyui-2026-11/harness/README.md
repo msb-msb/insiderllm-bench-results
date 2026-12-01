@@ -27,7 +27,7 @@ version G4 names.
 ## Found before any run (decided in lock amendment A2, 2026-11-30, pre-results)
 
 Items 1 and 2 are settled by amendment A2 (a) and (b) in the lock: `-L` twins with `--disable-dynamic-vram` for the
-fit-scored cells, and `--cache-none` for the A11-ESRGAN cell only. Item 4 is A2 (c). Item 3 waits on Mark (sudo).
+fit-scored cells, and `--cache-none` for the A11-ESRGAN cell only. Item 4 is A2 (c). Item 3 was fixed by Mark on 2026-12-01 before Rushuna's first cell (see `../rushuna-2026-12-01/`).
 
 1. **The fit signal G8 scores doesn't exist in v0.46.0's default mode.** ComfyUI v0.46.0 starts with "DynamicVRAM
    support detected and enabled" (comfy-aimdo). In that mode models load through `ModelPatcherDynamic`, which logs

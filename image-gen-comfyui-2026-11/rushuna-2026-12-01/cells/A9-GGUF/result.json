@@ -1,0 +1,148 @@
+{
+ "arm": "A9-GGUF",
+ "cell": "A9-GGUF",
+ "reserve_vram": null,
+ "extra_args": [],
+ "state_before": {
+  "time": "2026-12-01 19:36:56 UTC",
+  "gpu": "NVIDIA GeForce RTX 3060, 580.173.02, 1 MiB, 12288 MiB, Enabled, 170.00 W, 170.00 W, 3, 16",
+  "compute_apps": "",
+  "free_m": "total        used        free      shared  buff/cache   available\nMem:           32024        1118        2215           0       29155       30905\nSwap:           4095          90        4005",
+  "swap": "NAME      TYPE       SIZE     USED PRIO\n/swap.img file 4294963200 94371840   -2",
+  "vmstat": {
+   "pswpin": 53744,
+   "pswpout": 98024
+  },
+  "ollama_procs": "",
+  "comfy_procs": "382677 /bin/sh -c pgrep -af 'main.py --port'"
+ },
+ "launch": "main.py --port 8188 --disable-auto-launch --preview-method none",
+ "system_stats": {
+  "system": {
+   "os": "linux",
+   "ram_total": 33579847680,
+   "ram_free": 31671558144,
+   "comfyui_version": "0.46.0",
+   "required_frontend_version": "1.59.6",
+   "installed_templates_version": "0.11.111",
+   "required_templates_version": "0.11.111",
+   "comfy_package_versions": [
+    {
+     "name": "comfyui-frontend-package",
+     "installed": "1.59.6",
+     "required": "1.59.6"
+    },
+    {
+     "name": "comfyui-workflow-templates",
+     "installed": "0.11.111",
+     "required": "0.11.111"
+    },
+    {
+     "name": "comfyui-embedded-docs",
+     "installed": "0.5.17",
+     "required": "0.5.17"
+    },
+    {
+     "name": "comfy-aimdo",
+     "installed": "0.6.0",
+     "required": "0.6.0"
+    },
+    {
+     "name": "comfy-kitchen",
+     "installed": "0.2.41",
+     "required": "0.2.41"
+    }
+   ],
+   "python_version": "3.13.18 (main, Nov 11 2026, 00:17:48) [Clang 23.1.3 ]",
+   "pytorch_version": "2.14.1+cu130",
+   "embedded_python": false,
+   "deploy_environment": "local-git",
+   "argv": [
+    "main.py",
+    "--port",
+    "8188",
+    "--disable-auto-launch",
+    "--preview-method",
+    "none"
+   ]
+  },
+  "devices": [
+   {
+    "name": "cuda:0 NVIDIA GeForce RTX 3060 : cudaMallocAsync",
+    "type": "cuda",
+    "index": 0,
+    "vram_total": 12487557120,
+    "vram_free": 12369133568,
+    "torch_vram_total": 0,
+    "torch_vram_free": 0
+   }
+  ]
+ },
+ "startup_seconds": 6.0,
+ "vmstat_scored_end": {
+  "pswpin": 53744,
+  "pswpout": 98024
+ },
+ "runs": [
+  {
+   "label": "warmup",
+   "prompt_id": "6eff2189-a63c-4263-b429-2251a328f522",
+   "wall_post": 1796153823.0721009,
+   "wall_done": 1796153829.0514715,
+   "seconds": 5.757,
+   "error": {
+    "prompt_id": "6eff2189-a63c-4263-b429-2251a328f522",
+    "node_id": "unet",
+    "node_type": "UnetLoaderGGUF",
+    "executed": [
+     "latent",
+     "vae",
+     "enc",
+     "clip"
+    ],
+    "exception_message": "This model is not currently supported - (Unknown model architecture!)\n",
+    "exception_type": "ValueError",
+    "traceback": [
+     "  File \"/home/minotaur/comfy-2026-11/ComfyUI/execution.py\", line 568, in execute\n    output_data, output_ui, has_subgraph, has_pending_tasks = await get_output_data(prompt_id, unique_id, obj, input_data_all, execution_block_cb=execution_block_cb, pre_execute_cb=pre_execute_cb, v3_data=v3_data)\n                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n",
+     "  File \"/home/minotaur/comfy-2026-11/ComfyUI/execution.py\", line 353, in get_output_data\n    return_values = await _async_map_node_over_list(prompt_id, unique_id, obj, input_data_all, obj.FUNCTION, allow_interrupt=True, execution_block_cb=execution_block_cb, pre_execute_cb=pre_execute_cb, v3_data=v3_data)\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n",
+     "  File \"/home/minotaur/comfy-2026-11/ComfyUI/execution.py\", line 327, in _async_map_node_over_list\n    await process_inputs(input_dict, i)\n",
+     "  File \"/home/minotaur/comfy-2026-11/ComfyUI/execution.py\", line 315, in process_inputs\n    result = f(**inputs)\n",
+     "  File \"/home/minotaur/comfy-2026-11/ComfyUI/custom_nodes/ComfyUI-GGUF/nodes.py\", line 169, in load_unet\n    sd, extra = gguf_sd_loader(unet_path)\n                ~~~~~~~~~~~~~~^^^^^^^^^^^\n",
+     "  File \"/home/minotaur/comfy-2026-11/ComfyUI/custom_nodes/ComfyUI-GGUF/loader.py\", line 105, in gguf_sd_loader\n    raise ValueError(f\"This model is not currently supported - ({e})\")\n"
+    ],
+    "current_inputs": {
+     "unet_name": [
+      "qwen-image-2.1-Q4_K_M.gguf"
+     ]
+    },
+    "current_outputs": [
+     "decode",
+     "sampler",
+     "clip",
+     "save",
+     "vae",
+     "enc",
+     "latent",
+     "unet"
+    ],
+    "timestamp": 1796153828828
+   },
+   "outputs": {},
+   "seed": 20251224
+  }
+ ],
+ "comfy_returncode_before_stop": null,
+ "state_after": {
+  "time": "2026-12-01 19:37:40 UTC",
+  "gpu": "NVIDIA GeForce RTX 3060, 580.173.02, 1 MiB, 12288 MiB, Enabled, 170.00 W, 170.00 W, 3, 16",
+  "compute_apps": "",
+  "free_m": "total        used        free      shared  buff/cache   available\nMem:           32024        1159        6871           0       24464       30865\nSwap:           4095          90        4005",
+  "swap": "NAME      TYPE       SIZE     USED PRIO\n/swap.img file 4294963200 94371840   -2",
+  "vmstat": {
+   "pswpin": 53746,
+   "pswpout": 98024
+  },
+  "ollama_procs": "",
+  "comfy_procs": "382750 /bin/sh -c pgrep -af 'main.py --port'"
+ }
+}
