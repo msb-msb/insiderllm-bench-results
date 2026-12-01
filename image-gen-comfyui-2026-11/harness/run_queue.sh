@@ -1,8 +1,9 @@
 #!/bin/bash
-# Run a rig's cells in lock order (G7 + A1 + A2). Usage: run_queue.sh tamanna|rushuna [first-cell]
+# Run a rig's cells in lock order (G7 + A1 + A2). Usage: run_queue.sh tamanna|rushuna [first-cell] [last-cell]
+# last-cell stops the queue after that cell (Rushuna runs in file passes, so later cells' models aren't on disk yet).
 # Each line: cell arm [run_arm.py flags]. -L cells add --disable-dynamic-vram (A2 a); A11-ESRGAN adds --cache-none (A2 b).
 set -u
-RIG=$1; START=${2:-}
+RIG=$1; START=${2:-}; STOP=${3:-}
 H=$(cd "$(dirname "$0")" && pwd); OUT=~/comfy-2026-11/runs-$RIG
 PY=~/comfy-2026-11/venv/bin/python
 D=--extra-arg=--disable-dynamic-vram
@@ -69,5 +70,6 @@ $RIG | while read -r cell arm flags; do
   # shellcheck disable=SC2086
   $PY "$H/run_arm.py" --arm "$arm" --cell "$cell" --out "$OUT" $flags
   sleep 10
+  [ -n "$STOP" ] && [ "$cell" = "$STOP" ] && break
 done
 echo "=== $(date '+%F %T') QUEUE DONE"
