@@ -24,7 +24,7 @@ in half:
 
 The STT choice moves E2E by less than 0.5 s. S2 (Granite 5.0 TurboCTC) was the fastest STT on every clip; S1
 (Qwen3-ASR) had the lowest WER once its language prefix is stripped. The LLM fitted at `-ncmoe` 10 (S1, S3) and 5
-(S2). Peak total VRAM was ~24.1 GB, about 290 MiB over the 23,808 MiB budget the method set, because the TTS process
+(S2). Peak total VRAM was 23.5 GiB (24,096 MiB), about 290 MiB over the 23,808 MiB budget the method set, because the TTS process
 grew ~700 MiB past its warm-up peak.
 
 ## What ran
