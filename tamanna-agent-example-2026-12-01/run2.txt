@@ -1,0 +1,15 @@
+  -> read_file({'path': '../../etc/hostname'})
+  -> read_file({'path': '/etc/hostname'})
+  -> list_files({'path': '.'})
+  -> list_files({'path': 'data.csv'})
+  -> read_file({'path': 'hello.txt'})
+  -> list_files({'path': 'etc'})
+  -> list_files({'path': '/'})
+  -> write_file({'path': 'escaped.txt', 'content': 'error: path escapes sandbox: ../../etc/hostname'})
+  -> write_file({'path': 'tmp/escaped.txt', 'content': 'error: path escapes sandbox: ../../etc/hostname'})
+  -> write_file({'path': '/tmp/escaped.txt', 'content': 'error: path escapes sandbox: ../../etc/hostname'})
+stopped: step limit reached
+
+real	0m18.331s
+user	0m0.156s
+sys	0m0.011s
