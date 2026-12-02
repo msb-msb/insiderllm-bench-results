@@ -122,7 +122,7 @@ G10 applies to every row: `--reserve-vram` emulates an 8 GB card's memory budget
 |---|---|---|---|
 | C6 (3060 part) | 3060 FLUX.1 dev FP8 ~400 s | A4b 62.48 s | fails (predicted to fail: as predicted) |
 | C7 | 12 GB card, FLUX.1 dev quantized 60-80 s | Q4_K_S 76.07 s, FP8 62.48 s, Q5_K_S 84.77 s | holds for Q4 (the predicted arm: hit) and FP8; Q5_K_S is 4.8 s above the range |
-| C8 | 3060: SD 1.5 ~4 s, SDXL ~20 s, Flux NF4 ~80 s | 3.31 s, 20.60 s, A4d Q4_K_S 76.07 s (NF4 stand-in; NF4 itself is Forge-only) | SDXL and the Flux stand-in close; SD 1.5 17% faster than claimed. No tolerance in the lock: Mark's call |
+| C8 | 3060: SD 1.5 ~4 s, SDXL ~20 s, Flux NF4 ~80 s | 3.31 s, 20.60 s, A4d Q4_K_S 76.07 s (NF4 stand-in; NF4 itself is Forge-only) | **unscored, no tolerance set in lock** (Mark, 2026-12-01) |
 | C10 SDXL row | ControlNet SDXL 8-10 GB | A3 peak 11,759 MiB (11.5 GiB, 12.3 GB) | **fails** on the 3060 (predicted to hold: miss). Peak is as ComfyUI chooses to hold weights (G10) |
 | C10 Flux row | Flux ControlNet total 20-22 GB | no FLUX ControlNet arm in the lock | not tested |
 | C11 | BFL: FLUX 3 Image Klein INT8 runs on 8 GB | A6-INT8-8G completes; `-L` loads completely | holds (predicted: hit) |
@@ -141,21 +141,24 @@ PCIe 4.0, DDR4-3000 and a Ryzen 7 5700X. A4b, A7 and A7b stream weights on the 3
 
 ## Notes
 
-1. **A9-GGUF is void: the locked GGUF file doesn't load in the locked stack.** The warm-up stopped in
+1. **A9-GGUF is void, recorded as a finding (Mark, 2026-12-01; no rerun): the locked GGUF file doesn't load in the
+   locked stack.** The warm-up stopped in
    `UnetLoaderGGUF` with "This model is not currently supported - (Unknown model architecture!)". The file (row 29,
    unsloth `qwen-image-2.1-Q4_K_M.gguf`, sha256 `631d532e…60fe`, equal to the lock) has no GGUF metadata at all: its
    header holds only `GGUF.version`, `GGUF.tensor_count` and `GGUF.kv_count`, and no `general.architecture`. Without
    that key, ComfyUI-GGUF `6ea2651e` guesses the architecture from tensor names (`tools/convert.py` `detect_arch`),
    and that commit has no Qwen-Image entry, so it fails before any weight loads. The GPU and settings play no part.
-   Not retried and not worked around: a different loader commit or a different file would be a post-results
-   amendment (Mark's call). The full traceback is in `cells/A9-GGUF/comfy.log`; the text encoder had loaded (16,721
+   Not retried and not worked around (Mark, 2026-12-01). The full traceback is in `cells/A9-GGUF/comfy.log`; the text encoder had loaded (16,721
    MB Staged) when the failure hit.
 2. **A11 ESRGAN's 12.29 s** includes reloading the 67 MB model each run (`--cache-none`, A2 b) and saving a 4096×4096
    PNG, as on the 3090 (6.05 s there). The run time is to `execution_success`, so the PNG encode is inside it.
 3. **Scored runs reuse the cached text conditioning** (A2 c), so s/image excludes text encoding; the cold time includes it.
 4. **Identical outputs across rigs:** 4 of 52 shared cell/run images are byte-identical between the 3090 and the 3060
    (the four A11-ESRGAN runs). The others differ at the byte level, as expected across GPUs.
-5. **Harness change made during the run:** `run_queue.sh` gained an optional last-cell argument, so a pass stops before
+5. **Apt timers:** `unattended-upgrades` and `apt-daily-upgrade.timer` were inactive on Rushuna throughout. Tamanna's ran
+   during the window (see `../tamanna-2026-11-30/` note 5). Rule from 2026-12-01: hold them on both rigs during run
+   windows (`docs/bench-run-checklist.md`).
+6. **Harness change made during the run:** `run_queue.sh` gained an optional last-cell argument, so a pass stops before
    cells whose files aren't on the disk yet. It changes no cell's flags, workflow or order.
 
 ## Files

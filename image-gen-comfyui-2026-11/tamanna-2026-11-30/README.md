@@ -104,9 +104,9 @@ loaded *partially*. The CLIP/T5 pair (9,319 MB) and the VAE (160 MB) loaded comp
 
 **Peak VRAM predictions, 3090:** A2 7,500-11,500 MiB: 9,768, **hit**. A3 +1,500-3,500 MiB over A2: +2,400, **hit**.
 
-**A12 load prediction:** unscored under A2 (a), which assumed the default loader prints no completely/partially
-line. The GGUF node does print one: "loaded completely; … 18837.06 MB loaded". Reported here; not rescored after the
-result. Mark's call whether that line should count.
+**A12 load prediction: unscored, no tolerance set in lock** (Mark, 2026-12-01). A2 (a) left it unscored on the
+assumption that the default loader prints no completely/partially line. The GGUF node does print one: "loaded
+completely; … 18837.06 MB loaded". Reported, not scored after the fact.
 
 **Claims, 3090 cells:**
 
@@ -115,10 +115,10 @@ result. Mark's call whether that line should count.
 | C1 | FLUX.1 dev full precision needs 18-20 GB | partial at 18 and 20 GiB budgets | fails |
 | C2 | … needs 22 GB | partial at 22 GiB | understates (frozen page: post-freeze list) |
 | C3 | … needs ~24 GB | partial on the full 24 GB card, ≈0.4 GB offloaded | understates, narrowly |
-| C4 | 3090 FLUX.1 dev FP16 ~15 s, FP8 ~26 s | BF16 21.14 s, FP8 22.34 s | FP16 fails (41% slower than claimed); FP8 22.3 s vs ~26 (14% faster). No tolerance in the lock: Mark's call |
+| C4 | 3090 FLUX.1 dev FP16 ~15 s, FP8 ~26 s | BF16 21.14 s, FP8 22.34 s | FP16 fails (41% slower than claimed). FP8: **unscored, no tolerance set in lock** (measured 22.34 s against ~26 s) |
 | C5 | 3090 FP16 12-15 s (also "12-30") | 21.14 s | 12-15 fails; 12-30 holds |
 | C6 | 3090 FP16 ~40 s | 21.14 s | fails (3060 FP8 part: Rushuna) |
-| C9 | SDXL in ComfyUI ~8.2 s, ~9.2 GB peak (no GPU named) | 3090: 7.77 s, 9,768 MiB (9.5 GiB, 10.2 GB) | close on both; no GPU named and no tolerance, so not scored as hold/fail |
+| C9 | SDXL in ComfyUI ~8.2 s, ~9.2 GB peak (no GPU named) | 3090: 7.77 s, 9,768 MiB (9.5 GiB, 10.2 GB) | **unscored, no tolerance set in lock** (and no GPU named) |
 | C10 SDXL row | ControlNet SDXL 8-10 GB | 3090 peak 12,168 MiB | the claim is scored on the 3060 (G8); 3090 reported |
 
 C7, C8, C11-C14 and the 3060/3090 ratio wait for Rushuna.
@@ -134,6 +134,11 @@ C7, C8, C11-C14 and the 3060/3090 ratio wait for Rushuna.
    hashed from disk (`outputs-sha256.txt`; 4096×4096, mean pixel 123.43).
 3. **Scored runs reuse the cached text conditioning** (A2 c), so s/image excludes text encoding; the cold time includes it.
 4. **A2 with P2** (reported, not scored, "if time allows") wasn't run.
+5. **unattended-upgrades was active on Tamanna** throughout (no sudo in the session). The driver didn't change during
+   the run. On 2026-12-01 06:38, after Tamanna's last cell but inside the lock's run window (Rushuna still to run), it
+   upgraded nine library packages (rsync, libsqlite3, ca-certificates, libexpat1, libevent, libsasl2, libslang2,
+   libsndfile1, zip); no driver, kernel or CUDA package. No Tamanna cell is affected. Rule from 2026-12-01 (Mark):
+   hold the apt timers on the rigs during run windows (`docs/bench-run-checklist.md`).
 
 ## Files
 
