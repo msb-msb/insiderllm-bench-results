@@ -1,0 +1,38 @@
+0.00.001.613 I srv  llama_server: initializing ...
+0.01.236.725 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.01.236.891 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.01.240.345 I srv    load_model: loading model 'bartowski/Qwen_Qwen3.5-2B-GGUF:Q4_K_M'
+0.04.627.206 W model has unused tensor blk.24.attn_norm.weight (size = 8192 bytes) -- ignoring
+0.04.627.213 W model has unused tensor blk.24.post_attention_norm.weight (size = 8192 bytes) -- ignoring
+0.04.627.230 W model has unused tensor blk.24.attn_q.weight (size = 8912896 bytes) -- ignoring
+0.04.627.242 W model has unused tensor blk.24.attn_k.weight (size = 1114112 bytes) -- ignoring
+0.04.627.254 W model has unused tensor blk.24.attn_v.weight (size = 1114112 bytes) -- ignoring
+0.04.627.273 W model has unused tensor blk.24.attn_output.weight (size = 4456448 bytes) -- ignoring
+0.04.627.293 W model has unused tensor blk.24.attn_q_norm.weight (size = 1024 bytes) -- ignoring
+0.04.627.298 W model has unused tensor blk.24.attn_k_norm.weight (size = 1024 bytes) -- ignoring
+0.04.627.301 W model has unused tensor blk.24.ffn_gate.weight (size = 13369344 bytes) -- ignoring
+0.04.627.313 W model has unused tensor blk.24.ffn_down.weight (size = 13369344 bytes) -- ignoring
+0.04.627.326 W model has unused tensor blk.24.ffn_up.weight (size = 13369344 bytes) -- ignoring
+0.04.627.339 W model has unused tensor blk.24.nextn.eh_proj.weight (size = 8912896 bytes) -- ignoring
+0.04.627.353 W model has unused tensor blk.24.nextn.enorm.weight (size = 8192 bytes) -- ignoring
+0.04.627.357 W model has unused tensor blk.24.nextn.hnorm.weight (size = 8192 bytes) -- ignoring
+0.04.627.377 W model has unused tensor blk.24.nextn.shared_head_norm.weight (size = 8192 bytes) -- ignoring
+0.04.950.424 I cmn          init: llama threadpool init, n_threads = 6
+0.05.049.708 W load_hparams: Qwen-VL models require at minimum 1024 image tokens to function correctly on grounding tasks
+0.05.049.712 W load_hparams: if you encounter problems with accuracy, try adding --image-min-tokens 1024
+0.05.049.712 W load_hparams: more info: https://github.com/ggml-org/llama.cpp/issues/16842
+
+0.05.283.365 I srv    load_model: loaded multimodal model, '/home/minotaur/.cache/huggingface/hub/models--bartowski--Qwen_Qwen3.5-2B-GGUF/snapshots/7d26695454df6de5fbcce2e58681e62dae06ce43/mmproj-Qwen_Qwen3.5-2B-bf16.gguf'
+0.05.315.039 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 4096, kv_unified = 'true'
+0.05.318.004 I srv  server_run_i: model loaded
+0.05.318.919 I srv  server_on_li: listening on http://127.0.0.1:8090
+0.06.028.665 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.06.028.727 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+0.09.897.406 I slot print_timing: id  0 | task 0 | n_gen =    100, tg =  29.00 t/s, tg_3s =  29.30 t/s
+0.12.559.460 I slot print_timing: id  0 | task 0 | prompt eval time =     455.25 ms /    23 tokens (   19.79 ms per token,    50.52 tokens per second)
+0.12.559.463 I slot print_timing: id  0 | task 0 |        eval time =    6075.45 ms /   200 tokens (   30.53 ms per token,    32.75 tokens per second)
+0.12.559.464 I slot print_timing: id  0 | task 0 |       total time =    6530.70 ms /   223 tokens
+0.12.559.468 I slot print_timing: id  0 | task 0 |    graphs reused =        199
+0.12.559.468 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+0.12.559.491 I slot      release: id  0 | task 0 | stop processing: n_tokens = 222, truncated = 0
+0.18.662.894 I srv    operator(): operator(): cleaning up before exit...

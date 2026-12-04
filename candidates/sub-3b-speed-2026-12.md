@@ -297,3 +297,53 @@ Each cell scores separately (8 calls). No Q8_0 on the 1650 (Mark, 2026-12-02). C
 - [ ] Rig state per G3, set by Mark where sudo is needed. Peer sessions checked on the day (no other session on the rig).
 - [ ] luvia: Mark's OK given; story-ladder session confirms on the day; never during 02b. Miu: Mark's window.
 - [ ] Downloads via Tamanna only after insiderllm-96 releases it.
+
+## G12 Amendments after the lock
+
+The lock hash in `sub-3b-speed-2026-12.md.sha256` and in the lock commit stays the hash of the file as locked
+(37725671); everything below was appended after it, dated, and committed before the cells it governs.
+
+**A1. uncho: re-run of three cells lost to leftover swap, and swap off for the rest of uncho** (Mark approved
+2026-12-03; appended and committed before any re-run).
+
+*What happened.* Rule 3 passed on every file (40/40, before any scored cell). The first scored start
+(2026-12-02 20:25Z) voided uncho M1 P-S on 194 swap-ins with nothing swapped out and ~7 GB available: pages parked in
+swap earlier (mostly the mycoSwarm daemon, 82 MB on uncho, 93 MB on Rushuna) being read back. Both rigs were stopped
+before any other cell, Mark drained swap (`swapoff -a && swapon -a`) on both, and both restarted from M1 at
+23:39:30Z; the aborted files are kept in `aborted-2026-12-02-swap/`. Rushuna then scored 32/32 (one swap void,
+M8 Q8_0 P-L, clean on its re-run). On uncho (8 GB) the page cache refilled with model files and, at swappiness 60,
+the kernel moved idle anonymous pages, including part of the running M6 server (47 MB), back out to swap. From
+23:56Z the session dropped the page cache of idle model files with `posix_fadvise(DONTNEED)` (no root; logged in
+`uncho/evict.log`), but pages already in swap kept coming back. Swap-in counts are system-wide, so any process
+paging in voids the cell.
+
+Voids on uncho under G6 (gen median, void reason):
+
+| Cell | Attempt 1 | Attempt 2 | Outcome |
+|---|---|---|---|
+| M1 P-L | 20.94, spread 5.4% | 20.96, clean | scored on re-run |
+| M3 P-L | 11.95, swap 0/90 | 11.94, clean | scored on re-run |
+| M4 P-L | 7.89, swap 2/0 | 7.89, clean | scored on re-run |
+| M6 P-S | 6.22, swap 43/0 | 6.08, swap 16/0 | unscored |
+| M6 P-L | 4.55, swap 171/0 | 4.53, swap 159/0 | unscored |
+| M7 P-S | 6.49, swap 1/0 | 6.42, swap 2/0 | unscored |
+
+uncho was paused at 2026-12-03 00:39:22Z with M7 P-L, M8 P-S and M8 P-L not yet attempted.
+
+*Cause.* Leftover swap on the rig, not the model or the protocol: the voids come from pages of other processes
+(and of a server that had been running while the cache was full) returning from swap, at 1-171 pages per cell,
+with over 3 GB free at the time of most of them.
+
+*Change.*
+1. Rig state for every remaining uncho cell: swap off (`swapoff -a`, Mark, 2026-12-03; verified `Swap: 0` at
+   16:54Z), with nothing running on uncho when it was turned off. Turned back on (`swapon -a`) by Mark after the
+   last uncho cell. With swap off the swap void can't fire; every other G6 void rule applies unchanged.
+2. Re-run, as a third run of each, **M6 P-S, M6 P-L and M7 P-S** on uncho under that rig state, with G6 as written
+   (fresh server, 1 warm-up, 3 scored requests, one re-run if void). Run in G7 order together with the three
+   unattempted cells: M6 (both prompts, A1), M7 (P-S A1, P-L first attempt), M8 (both, first attempt).
+3. Each re-run invocation writes an `{"event": "amendment", "id": "A1"}` line to the cell's JSONL before it starts;
+   attempt numbers restart at 1 after it. The voided attempts stay in the same files and in the record. Results
+   mark A1 cells as such and give the voided attempts' medians beside them.
+4. Scoring is unchanged. The A1 cells count toward G8-A, G8-B and G8-G like any other uncho cell, with the swap-off
+   condition stated next to them. `VmHWM` with swap off can't be lower than it would have been with pages swapped
+   out, so the RAM checks (C3a) aren't made easier by it.
