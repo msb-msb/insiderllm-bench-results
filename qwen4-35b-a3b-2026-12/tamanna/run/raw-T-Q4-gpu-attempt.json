@@ -1,0 +1,28 @@
+{
+ "cmd": [
+  "/mnt/models/qwen4-2026-12-04/llama.cpp/build/bin/llama-bench",
+  "-m",
+  "/mnt/models/qwen4-2026-12-04/model/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf",
+  "-ngl",
+  "99",
+  "-fa",
+  "1",
+  "-p",
+  "0",
+  "-n",
+  "16",
+  "-d",
+  "8192",
+  "-r",
+  "1",
+  "-lzm",
+  "off",
+  "-ot",
+  "per_layer_token_embd=CUDA0",
+  "-o",
+  "json"
+ ],
+ "rc": 1,
+ "stdout": "[\n",
+ "stderr": "ggml_cuda_init: found 1 CUDA devices (Total VRAM: 24122 MiB):\n  Device 0: NVIDIA GeForce RTX 3090, compute capability 8.6, VMM: yes, VRAM: 24122 MiB\nggml_backend_cuda_buffer_type_alloc_buffer: allocating 32644.36 MiB on device 0: cudaMalloc failed: out of memory\nggml_backend_buft_alloc_buffer_n_default: failed to allocate CUDA0 buffer of size 34230090880\nllama_model_load: error loading model: unable to allocate CUDA0 buffer\nllama_model_load_from_file_impl: failed to load model\nllama_bench: error: failed to load model '/mnt/models/qwen4-2026-12-04/model/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf'\n"
+}
