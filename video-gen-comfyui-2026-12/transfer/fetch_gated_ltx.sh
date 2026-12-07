@@ -3,8 +3,11 @@
 # Run by MARK on Miu (a "!" command in the Claude session), after he has logged in on Tamanna (hf auth login).
 # Step 1 runs on Tamanna under Mark's own HF login: hf download at the pinned commit into the staging dir on
 #   /mnt/models, then sha256 of each file against F1. The token never leaves Tamanna and is never printed.
-# Step 2 runs on Miu, no token involved: stream.py copies the five staged files into Rushuna's canonical
-#   LLM_repo and then into Miu's mirror, re-hashing at every hop (same checks as the ungated rows).
+# Staging only (Mark, 2026-12-05): the five files stay on Tamanna until the ungated set has finished on Rushuna,
+#   so the two never share Rushuna's 100 Mb/s link. Then, from Miu, no token involved:
+#     python3 -I stream.py push-staged   (Tamanna staging -> Rushuna canonical, resumable, hashed on arrival + disk)
+#     python3 -I stream.py mirror        (Rushuna canonical -> Miu mirror)
+# hf download resumes on its own, so a rerun after an interruption picks up where it stopped.
 set -euo pipefail
 TAM=${TAMANNA_SSH:-tamanna}
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -14,7 +17,9 @@ set -euo pipefail
 REPO=Lightricks/LTX-2.5
 REV=69ecadd4932572caf956135d41cbcdbd697aa442
 STAGE=/mnt/models/video-gen-2026-12/staging/$REPO
-HF=$(command -v hf || true); [ -n "$HF" ] || { echo "hf CLI not found on $(hostname)"; exit 2; }
+HF=$(command -v hf || true)
+[ -n "$HF" ] || { [ -x ~/comfy-2026-11/venv/bin/hf ] && HF=~/comfy-2026-11/venv/bin/hf; }
+[ -n "$HF" ] || { echo "hf CLI not found on $(hostname) (PATH or ~/comfy-2026-11/venv/bin/hf)"; exit 2; }
 "$HF" auth whoami >/dev/null 2>&1 || { echo "not logged in to HF on $(hostname): run  hf auth login  there first"; exit 2; }
 mkdir -p "$STAGE"
 "$HF" download "$REPO" --revision "$REV" --local-dir "$STAGE" \
@@ -34,4 +39,4 @@ SUMS
 echo "tamanna staging: 5/5 equal F1"
 REMOTE
 
-python3 -I "$HERE/stream.py" --rows 17 19 20 21 22 --source-gated staged --workers 1
+echo "Staged on Tamanna only. After the ungated set is done on Rushuna: python3 -I $HERE/stream.py push-staged"
