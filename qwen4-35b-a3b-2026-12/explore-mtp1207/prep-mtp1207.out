@@ -1,0 +1,16 @@
+huggingface_hub==2.6.0
+20478a02640393983704d49d9c175120a9557f78  graft_mtp.py (git blob sha1)
+20478a02640393983704d49d9c175120a9557f78
+2026-12-07T11:57:18-08:00 download head
+2026-12-07T11:58:18-08:00 copy shard 1s
+Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf: OK
+Qwen4-35B-A3B-UD-IQ1_S-00001-of-00002.gguf: OK
+2026-12-07T11:59:13-08:00 graft
+Traceback (most recent call last):
+  File "/mnt/models/qwen4-2026-12-04/model-mtp1207/graft_mtp.py", line 45, in <module>
+    fetch(rp, 0, hend, t); t.seek(0)
+    ~~~~~^^^^^^^^^^^^^^^^
+  File "/mnt/models/qwen4-2026-12-04/model-mtp1207/graft_mtp.py", line 33, in fetch
+    with get_session().get(hf_hub_url(REPO, path), headers={**build_hf_headers(), "Range": f"bytes={a}-{b - 1}"}, stream=True) as r:
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: Client.get() got an unexpected keyword argument 'stream'

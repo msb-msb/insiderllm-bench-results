@@ -103,8 +103,8 @@ class Receiver:
             raise Stop(f".part is {off} bytes, more than the manifest {self.r['size']}")
         if off != self.hoff:                       # first attempt, or the .part changed under us: reseed from disk
             self.h, self.hoff = sha_file(self.part, off) if off else hashlib.sha256(), off
-            if off:
-                self.resumed.append(off)
+        if off:                                    # every attempt that starts past byte 0 is a resume, including
+            self.resumed.append(off)               # a retry inside this process (v2 logged only reseeds)
         return off
 
     def take(self, chunks):

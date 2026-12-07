@@ -1,0 +1,274 @@
+{
+ "arm": "V3-Q4-L",
+ "workflow": "V3-Q4",
+ "load_test": true,
+ "flags": [
+  "--disable-dynamic-vram"
+ ],
+ "workflow_sha256": "9fffa87d839eca658918e5a52996cdeb4d845448a653d795eaba3e3d3de81508",
+ "state_before": {
+  "time": "2026-12-07 20:11:16 UTC",
+  "host": "rushuna",
+  "kernel": "6.8.0-155-generic",
+  "gpu": "NVIDIA GeForce RTX 3060, 580.196.07, 1 MiB, 12288 MiB, Enabled, 170.00 W, 170.00 W, 3, 16",
+  "compute_apps": "",
+  "free_b": "total        used        free      shared  buff/cache   available\nMem:     33579823104  1105059840 18018516992       28672 14940897280 32474763264\nSwap:     4294963200    87818240  4207144960",
+  "swap": "NAME      TYPE       SIZE     USED PRIO\n/swap.img file 4294963200 87818240   -2",
+  "vmstat": {
+   "pswpin": 176758,
+   "pswpout": 1077230
+  },
+  "ollama_procs": "1046 /usr/local/bin/ollama serve",
+  "comfy_procs": "13031 /bin/sh -c pgrep -af 'main.py --port'",
+  "apt_timers": [
+   "inactive",
+   "inactive",
+   "inactive"
+  ]
+ },
+ "launch": "main.py --port 8188 --disable-auto-launch --preview-method none --disable-dynamic-vram",
+ "system_stats": {
+  "system": {
+   "os": "linux",
+   "ram_total": 33579823104,
+   "ram_free": 31699161088,
+   "comfyui_version": "0.47.0",
+   "required_frontend_version": "1.59.15",
+   "installed_templates_version": "0.11.123",
+   "required_templates_version": "0.11.123",
+   "comfy_package_versions": [
+    {
+     "name": "comfyui-frontend-package",
+     "installed": "1.59.15",
+     "required": "1.59.15"
+    },
+    {
+     "name": "comfyui-workflow-templates",
+     "installed": "0.11.123",
+     "required": "0.11.123"
+    },
+    {
+     "name": "comfyui-embedded-docs",
+     "installed": "0.5.18",
+     "required": "0.5.18"
+    },
+    {
+     "name": "comfy-aimdo",
+     "installed": "0.6.0",
+     "required": "0.6.0"
+    },
+    {
+     "name": "comfy-kitchen",
+     "installed": "0.2.42",
+     "required": "0.2.42"
+    }
+   ],
+   "python_version": "3.13.18 (main, Nov 11 2026, 00:17:48) [Clang 23.1.3 ]",
+   "pytorch_version": "2.14.1+cu130",
+   "embedded_python": false,
+   "deploy_environment": "local-git",
+   "argv": [
+    "main.py",
+    "--port",
+    "8188",
+    "--disable-auto-launch",
+    "--preview-method",
+    "none",
+    "--disable-dynamic-vram"
+   ]
+  },
+  "devices": [
+   {
+    "name": "cuda:0 NVIDIA GeForce RTX 3060 : cudaMallocAsync",
+    "type": "cuda",
+    "index": 0,
+    "vram_total": 12487557120,
+    "vram_free": 12369133568,
+    "torch_vram_total": 0,
+    "torch_vram_free": 0
+   }
+  ]
+ },
+ "startup_seconds": 8.0,
+ "vmstat_scored_end": {
+  "pswpin": 473413,
+  "pswpout": 2397325
+ },
+ "runs": [
+  {
+   "label": "warmup",
+   "prompt_id": "5f445000-4087-4b8f-8679-5021b5428278",
+   "wall_post": 1796674284.7189794,
+   "wall_done": 1796674557.4806252,
+   "seconds": 266.186,
+   "capped": false,
+   "error": {
+    "prompt_id": "5f445000-4087-4b8f-8679-5021b5428278",
+    "node_id": "sca2",
+    "node_type": "SamplerCustomAdvanced",
+    "executed": [
+     "ups",
+     "i2v2",
+     "avae",
+     "clip",
+     "noise2",
+     "vae",
+     "up",
+     "resize",
+     "guide1",
+     "empty",
+     "cat1",
+     "pre",
+     "alat",
+     "noise1",
+     "samp1",
+     "sca1",
+     "sig2",
+     "img",
+     "neg",
+     "pos",
+     "sig1",
+     "unet",
+     "sep1",
+     "cond",
+     "i2v1",
+     "cat2"
+    ],
+    "exception_message": "Allocation on device 0 would exceed allowed memory. (out of memory)\nCurrently allocated     : 10.86 GiB\nRequested               : 576.00 MiB\nDevice limit            : 11.63 GiB\nFree (according to CUDA): 26.12 MiB\nPyTorch limit (set by user-supplied memory fraction)\n                        : 17179869184.00 GiB\nThis error means you ran out of memory on your GPU.\n\nTIPS: If the workflow worked before you might have accidentally set the batch_size to a large number.",
+    "exception_type": "torch.OutOfMemoryError",
+    "traceback": [
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/execution.py\", line 568, in execute\n    output_data, output_ui, has_subgraph, has_pending_tasks = await get_output_data(prompt_id, unique_id, obj, input_data_all, execution_block_cb=execution_block_cb, pre_execute_cb=pre_execute_cb, v3_data=v3_data)\n                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/execution.py\", line 353, in get_output_data\n    return_values = await _async_map_node_over_list(prompt_id, unique_id, obj, input_data_all, obj.FUNCTION, allow_interrupt=True, execution_block_cb=execution_block_cb, pre_execute_cb=pre_execute_cb, v3_data=v3_data)\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/execution.py\", line 327, in _async_map_node_over_list\n    await process_inputs(input_dict, i)\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/execution.py\", line 315, in process_inputs\n    result = f(**inputs)\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy_api/internal/__init__.py\", line 149, in wrapped_func\n    return method(locked_class, **inputs)\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy_api/latest/_io.py\", line 2219, in EXECUTE_NORMALIZED\n    to_return = cls.execute(*args, **kwargs)\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy_extras/nodes_custom_sampler.py\", line 1055, in execute\n    samples = guider.sample(noise.generate_noise(latent), latent_image, sampler, sigmas, denoise_mask=noise_mask, callback=callback, disable_pbar=disable_pbar, seed=noise.seed)\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy_extras/nodes_lt.py\", line 1229, in sample\n    return super().sample(noise, latent_image, *args, **kwargs)\n           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/samplers.py\", line 1336, in sample\n    output = executor.execute(noise, latent_image, sampler, sigmas, denoise_mask, callback, disable_pbar, seed, latent_shapes=latent_shapes)\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/patcher_extension.py\", line 113, in execute\n    return self.original(*args, **kwargs)\n           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/samplers.py\", line 1263, in outer_sample\n    output = self.inner_sample(noise, latent_image, device, sampler, sigmas, denoise_mask, callback, disable_pbar, seed, latent_shapes=latent_shapes)\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/samplers.py\", line 1238, in inner_sample\n    samples = executor.execute(self, sigmas, extra_args, callback, noise, latent_image, denoise_mask, disable_pbar)\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/patcher_extension.py\", line 113, in execute\n    return self.original(*args, **kwargs)\n           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/samplers.py\", line 1005, in sample\n    samples = self.sampler_function(model_k, noise, sigmas, extra_args=extra_args, callback=k_callback, disable=disable_pbar, **self.extra_options)\n",
+     "  File \"/home/minotaur/video-2026-12/venv/lib/python3.13/site-packages/torch/utils/_contextlib.py\", line 124, in decorate_context\n    return func(*args, **kwargs)\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/k_diffusion/sampling.py\", line 218, in sample_euler_ancestral\n    return sample_euler_ancestral_RF(model, x, sigmas, extra_args, callback, disable, eta, s_noise, noise_sampler)\n",
+     "  File \"/home/minotaur/video-2026-12/venv/lib/python3.13/site-packages/torch/utils/_contextlib.py\", line 124, in decorate_context\n    return func(*args, **kwargs)\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/k_diffusion/sampling.py\", line 248, in sample_euler_ancestral_RF\n    denoised = model(x, sigmas[i] * s_in, **extra_args)\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/samplers.py\", line 640, in __call__\n    out = self.inner_model(x, sigma, model_options=model_options, seed=seed)\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/samplers.py\", line 1208, in __call__\n    return self.outer_predict_noise(*args, **kwargs)\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/samplers.py\", line 1215, in outer_predict_noise\n    ).execute(x, timestep, model_options, seed)\n      ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/patcher_extension.py\", line 113, in execute\n    return self.original(*args, **kwargs)\n           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy_extras/nodes_lt.py\", line 1236, in predict_noise\n    return super().predict_noise(x, timestep, model_options, seed)\n           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/samplers.py\", line 1218, in predict_noise\n    return sampling_function(self.inner_model, x, timestep, self.conds.get(\"negative\", None), self.conds.get(\"positive\", None), self.cfg, model_options=model_options, seed=seed)\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/samplers.py\", line 620, in sampling_function\n    out = calc_cond_batch(model, conds, x, timestep, model_options)\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/samplers.py\", line 211, in calc_cond_batch\n    return _calc_cond_batch_outer(model, conds, x_in, timestep, model_options)\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/samplers.py\", line 219, in _calc_cond_batch_outer\n    return executor.execute(model, conds, x_in, timestep, model_options)\n           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/patcher_extension.py\", line 113, in execute\n    return self.original(*args, **kwargs)\n           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/samplers.py\", line 335, in _calc_cond_batch\n    output = model.apply_model(input_x, timestep_, **c).chunk(batch_chunks)\n             ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/model_base.py\", line 217, in apply_model\n    return comfy.patcher_extension.WrapperExecutor.new_class_executor(\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n    ...<2 lines>...\n        comfy.patcher_extension.get_all_wrappers(comfy.patcher_extension.WrappersMP.APPLY_MODEL, transformer_options)\n        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n    ).execute(x, t, c_concat, c_crossattn, control, transformer_options, **kwargs)\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/patcher_extension.py\", line 113, in execute\n    return self.original(*args, **kwargs)\n           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/model_base.py\", line 261, in _apply_model\n    model_output = self.diffusion_model(xc, t, context=context, control=control, transformer_options=transformer_options, **extra_conds)\n",
+     "  File \"/home/minotaur/video-2026-12/venv/lib/python3.13/site-packages/torch/nn/modules/module.py\", line 1783, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n",
+     "  File \"/home/minotaur/video-2026-12/venv/lib/python3.13/site-packages/torch/nn/modules/module.py\", line 1794, in _call_impl\n    return forward_call(*args, **kwargs)\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/ldm/lightricks/av_model.py\", line 1103, in forward\n    return super().forward(\n           ~~~~~~~~~~~~~~~^\n        x,\n        ^^\n    ...<6 lines>...\n        **kwargs,\n        ^^^^^^^^^\n    )\n    ^\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/ldm/lightricks/model.py\", line 967, in forward\n    return comfy.patcher_extension.WrapperExecutor.new_class_executor(\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n    ...<4 lines>...\n        ),\n        ~~\n    ).execute(x, timestep, context, attention_mask, frame_rate, transformer_options, keyframe_idxs, denoise_mask=denoise_mask, **kwargs)\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/patcher_extension.py\", line 113, in execute\n    return self.original(*args, **kwargs)\n           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/ldm/lightricks/model.py\", line 1006, in _forward\n    timestep, embedded_timestep, prompt_timestep = self._prepare_timestep(timestep, batch_size, input_dtype, **merged_args)\n                                                   ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/ldm/lightricks/av_model.py\", line 761, in _prepare_timestep\n    v_timestep, v_embedded_timestep = self.adaln_single(\n                                      ~~~~~~~~~~~~~~~~~^\n        ts_input.flatten(),\n        ^^^^^^^^^^^^^^^^^^^\n    ...<2 lines>...\n        hidden_dtype=hidden_dtype,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n",
+     "  File \"/home/minotaur/video-2026-12/venv/lib/python3.13/site-packages/torch/nn/modules/module.py\", line 1783, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n",
+     "  File \"/home/minotaur/video-2026-12/venv/lib/python3.13/site-packages/torch/nn/modules/module.py\", line 1794, in _call_impl\n    return forward_call(*args, **kwargs)\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/ldm/lightricks/model.py\", line 246, in forward\n    return self.linear(self.silu(embedded_timestep)), embedded_timestep\n           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n",
+     "  File \"/home/minotaur/video-2026-12/venv/lib/python3.13/site-packages/torch/nn/modules/module.py\", line 1783, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n",
+     "  File \"/home/minotaur/video-2026-12/venv/lib/python3.13/site-packages/torch/nn/modules/module.py\", line 1794, in _call_impl\n    return forward_call(*args, **kwargs)\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/ops.py\", line 657, in forward\n    return self.forward_comfy_cast_weights(*args, **kwargs)\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/custom_nodes/ComfyUI-GGUF/ops.py\", line 215, in forward_comfy_cast_weights\n    out = self.forward_ggml_cast_weights(input, *args, **kwargs)\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/custom_nodes/ComfyUI-GGUF/ops.py\", line 243, in forward_ggml_cast_weights\n    weight, bias = self.cast_bias_weight(input)\n                   ~~~~~~~~~~~~~~~~~~~~~^^^^^^^\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/custom_nodes/ComfyUI-GGUF/ops.py\", line 209, in cast_bias_weight\n    weight = s.get_weight(s.weight.to(device), dtype)\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/custom_nodes/ComfyUI-GGUF/ops.py\", line 177, in get_weight\n    weight = dequantize_tensor(tensor, dtype, self.dequant_dtype)\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/custom_nodes/ComfyUI-GGUF/dequant.py\", line 23, in dequantize_tensor\n    return dequantize(tensor.data, qtype, oshape, dtype=dequant_dtype).to(dtype)\n           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/custom_nodes/ComfyUI-GGUF/dequant.py\", line 43, in dequantize\n    blocks = dequantize_blocks(blocks, block_size, type_size, dtype)\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/custom_nodes/ComfyUI-GGUF/dequant.py\", line 62, in dequantize_blocks_BF16\n    return (blocks.view(torch.int16).to(torch.int32) << 16).view(torch.float32)\n            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^~~~\n",
+     "  File \"/home/minotaur/video-2026-12/venv/lib/python3.13/site-packages/torch/_tensor.py\", line 1540, in __torch_function__\n    ret = func(*args, **kwargs)\n"
+    ],
+    "current_inputs": {
+     "noise": [
+      "</home/minotaur/video-2026-12/ComfyUI/comfy_extras/nodes_custom_sampler.Noise_RandomNoise object at 0x7cba18877610>"
+     ],
+     "guider": [
+      "</home/minotaur/video-2026-12/ComfyUI/comfy_extras/nodes_lt.Guider_LTXAVDualCFG object at 0x7cbac250d160>"
+     ],
+     "sampler": [
+      "<comfy.samplers.KSAMPLER object at 0x7cbac28cd2b0>"
+     ],
+     "sigmas": [
+      "tensor([0.8500, 0.0000])"
+     ],
+     "latent_image": [
+      "{'samples': NestedTensor([tensor([[[[[ 9.1797e-01,  3.7305e-01, -1.3855e-02,  ...,  1.0703e+00,\n             1.1172e+00,  1.1328e+00],\n           [ 7.3438e-01, -2.6758e-01, -1.7285e-01,  ...,  1.7773e-01,\n             8.4375e-01,  1.1875e+00],\n           [ 8.7109e-01,  5.2344e-01,  3.8867e-01,  ...,  4.1016e-01,\n             3.4375e-01, -1.2451e-01],\n           ...,\n           [-2.9102e-01, -2.6953e-01, -4.5508e-01,  ...,  7.5781e-01,\n             3.6133e-01,  8.3984e-02],\n           [ 8.9355e-02, -7.3828e-01, -7.6562e-01,  ..., -1.9434e-01,\n            -2.0117e-01,  2.6172e-01],\n           [ 9.4238e-02,  2.0996e-01, -1.1094e+00,  ..., -1.2500e-01,\n             6.3281e-01,  2.9175e-02]],\n\n          [[ 4.7461e-01, -1.2158e-01, -5.1953e-01,  ...,  7.6953e-01,\n             1.0156e+00,  5.8594e-01],\n           [ 4.4336e-01, -5.9766e-01, -1.3477e-01,  ..., -2.3340e-01,\n             2.4902e-01,  1.6113e-01],\n           [ 1.0547e+00,  1.9531e-01, -6.5430e-02,  ..., -7.9590e-02,\n            -2.0312e-01, -3.6523e-01],\n           ...,\n           [-3.0664e-01, -5.2734e-01, -9.5312e-01,  ...,  1.6309e-01,\n             6.2500e-02, -5.2734e-02],\n           [-5.1172e-01, -8.3594e-01, -3.7695e-01,  ...,  2.1973e-02,\n            -4.4336e-01,  9.9609e-02],\n           [-6.9531e-01, -3.0664e-01,  2.7930e-01,  ..., -1.1094e+00,\n            -1.2988e-01,  2.4316e-01]],\n\n          [[ 2.8711e-01, -2.8320e-01, -5.2734e-01,  ...,  6.8359e-01,\n             8.3594e-01,  4.4727e-01],\n           [ 1.2012e-01, -9.1406e-01, -2.3438e-01,  ..., -2.4512e-01,\n             3.0664e-01,  2.6172e-01],\n           [ 8.9062e-01,  1.0547e-01, -8.6426e-02,  ..., -3.7354e-02,\n            -2.6953e-01, -3.6523e-01],\n           ...,\n           [-2.5146e-02, -1.5137e-01, -4.4727e-01,  ...,  2.6172e-01,\n             1.6113e-01,  8.9355e-02],\n           [-7.4219e-01, -3.6914e-01, -2.1973e-01,  ...,  9.3262e-02,\n            -4.6680e-01, -2.4048e-02],\n           [-4.6680e-01, -9.3750e-02,  4.7461e-01,  ..., -6.7969e-01,\n             4.6082e-03,  3.5742e-01]],\n\n          [[ 3.6914e-01, -2.9883e-01, -4.3359e-01,  ...,  7.9688e-01,\n             8.8281e-01,  4.2188e-01],\n           [-1.2891e-01, -1.0938e+00, -3.1641e-01,  ..., -2.3633e-01,\n             2.8320e-01,  4.0625e-01],\n           [ 7.6562e-01,  3.4424e-02,  1.3855e-02,  ..., -4.2480e-02,\n            -3.6523e-01, -3.6133e-01],\n           ...,\n           [-4.1016e-02, -3.5858e-03, -1.9043e-01,  ...,  8.9355e-02,\n             6.0547e-02,  5.4199e-02],\n           [-7.8906e-01,  7.6904e-03,  6.4453e-02,  ..., -1.6309e-01,\n            -4.8438e-01,  3.4424e-02],\n           [ 1.6113e-01,  1.5335e-03,  1.2012e-01,  ..., -6.1719e-01,\n             6.6528e-03,  2.2656e-01]]],\n\n\n         [[[-1.8438e+00, -5.4297e-01,  1.1562e+00,  ..., -1.8359e-01,\n            -7.3828e-01,  2.1094e-01],\n           [-1.2578e+00, -1.6172e+00, -1.2031e+00,  ..., -1.2031e+00,\n            -2.1094e+00, -1.1094e+00],\n           [-1.3281e+00, -7.1289e-02, -8.5547e-01,  ..., -1.1641e+00,\n            -6.1328e-01, -6.5234e-01],\n           ...,\n           [-1.5547e+00, -2.2031e+00, -8.7891e-02,  ...,  7.6953e-01,\n             5.0391e-01,  1.0205e-01],\n           [ 1.0938e+00, -6.9922e-01, -4.1602e-01,  ..., -9.9219e-01,\n            -1.6328e+00, -1.0312e+00],\n           [ 3.7500e-01,  1.0645e-01,  1.7812e+00,  ..., -5.8594e-01,\n             9.9609e-02, -6.6016e-01]],\n\n          [[-3.0078e-01, -3.1055e-01,  5.8594e-01,  ..., -4.5703e-01,\n            -1.2734e+00, -1.8047e+00],\n           [ 8.7280e-03, -1.2266e+00,  2.4170e-02,  ..., -6.6016e-01,\n            -1.3125e+00, -6.3281e-01],\n           [ 1.6309e-01, -2.2559e-01, -5.1172e-01,  ...,  7.0703e-01,\n             7.6172e-01,  1.3184e-01],\n           ...,\n           [-4.9023e-01, -4.4141e-01, -3.9453e-01,  ...,  2.5195e-01,\n            -4.9023e-01,  1.8945e-01],\n           [-3.2959e-02, -1.6016e+00, -1.0000e+00,  ...,  3.7842e-02,\n            -6.0156e-01,  1.3379e-01],\n           [-6.0938e-01, -6.1328e-01, -1.3611e-02,  ..., -1.1914e-01,\n            -4.6094e-01, -1.0547e+00]],\n\n          [[-1.5137e-01, -3.1055e-01,  8.1641e-01,  ...,  1.0791e-01,\n            -6.9141e-01, -1.5938e+00],\n           [ 5.7812e-01, -7.9297e-01,  5.5908e-02,  ..., -4.8047e-01,\n            -1.1484e+00, -5.7617e-02],\n           [ 3.2617e-01,  6.2866e-03, -8.1641e-01,  ...,  9.8828e-01,\n            -1.5137e-01,  2.7344e-01],\n           ...,\n           [-5.4297e-01, -2.5391e-01, -5.4297e-01,  ...,  7.8613e-02,\n            -7.9688e-01, -2.3242e-01],\n           [-8.2031e-01, -1.2891e+00, -6.2500e-01,  ...,  1.3611e-02,\n            -4.4141e-01, -2.4805e-01],\n           [-9.1406e-01, -9.1406e-01, -2.1875e-01,  ..., -3.0273e-01,\n            -1.2109e+00, -1.0000e+00]],\n\n          [[ 6.9531e-01,  2.7734e-01,  9.8828e-01,  ...,  2.4219e-01,\n            -5.4297e-01, -4.9023e-01],\n           [ 9.4141e-01,  4.9023e-01,  3.7500e-01,  ..., -2.6562e-01,\n            -3.9062e-01,  8.5547e-01],\n           [ 4.2578e-01,  6.7969e-01, -2.7734e-01,  ...,  6.9922e-01,\n            -7.8613e-02,  3.9062e-01],\n           ...,\n           [-8.4473e-02, -2.3047e-01, -2.3242e-01,  ..., -1.4404e-02,\n            -6.1328e-01, -9.7168e-02],\n           [ 2.0874e-02, -1.9653e-02, -3.6377e-02,  ..., -3.6523e-01,\n            -1.0303e-01, -1.1035e-01],\n           [-8.2812e-01, -3.2031e-01, -2.5195e-01,  ..., -1.9434e-01,\n            -7.0312e-01, -3.9453e-01]]],\n\n\n         [[[-1.6016e-01, -8.7891e-02,  8.7891e-01,  ...,  4.1992e-01,\n             7.4609e-01,  1.3672e+00],\n           [ 5.6250e-01, -2.2461e-02, -2.9688e-01,  ...,  7.5391e-01,\n             6.4453e-01,  9.1797e-01],\n           [ 4.4336e-01,  3.0273e-01,  2.9492e-01,  ...,  8.3984e-01,\n            -3.4180e-01,  6.6406e-01],\n           ...,\n           [ 1.7480e-01,  1.4609e+00,  6.9922e-01,  ...,  3.2031e-01,\n            -1.9531e-01,  1.3125e+00],\n           [-1.0000e+00,  1.3594e+00,  1.2656e+00,  ...,  3.1445e-01,\n             6.9531e-01,  1.8359e-01],\n           [ 1.0156e+00,  4.0039e-01, -2.4023e-01,  ...,  1.1953e+00,\n             1.9824e-01,  2.2656e-01]],\n\n          [[-1.1377e-01,  1.4648e-01,  2.4512e-01,  ..., -1.1719e+00,\n            -1.3203e+00, -1.0312e+00],\n           [ 1.6992e-01,  1.1719e+00,  3.7109e-02,  ...,  9.7656e-01,\n             1.3750e+00,  9.1016e-01],\n           [ 1.0703e+00,  8.6719e-01,  5.0391e-01,  ..., -4.1797e-01,\n            -4.1992e-01, -4.1602e-01],\n           ...,\n           [ 3.6328e-01,  2.2031e+00,  2.9062e+00,  ...,  9.3750e-01,\n             1.1250e+00, -7.8125e-01],\n           [-2.8320e-02,  1.2266e+00,  8.7109e-01,  ...,  1.1094e+00,\n             9.5703e-02, -3.0859e-01],\n           [-2.6562e-01,  1.5039e-01,  2.3828e-01,  ...,  7.4219e-01,\n             8.2520e-02, -2.1191e-01]],\n\n          [[ 1.0620e-02,  4.8340e-02,  5.3906e-01,  ..., -1.1016e+00,\n            -8.0469e-01, -8.4766e-01],\n           [ 6.7578e-01,  1.3047e+00,  3.8477e-01,  ...,  8.1641e-01,\n             1.3359e+00,  1.1797e+00],\n           [ 1.3281e+00,  1.0703e+00,  4.6680e-01,  ..., -2.2852e-01,\n            -2.2852e-01, -3.0273e-01],\n           ...,\n           [-6.2012e-02,  1.2031e+00,  2.3438e+00,  ...,  6.6406e-01,\n             1.1406e+00, -2.0020e-01],\n           [ 3.9062e-01,  8.9453e-01,  8.3203e-01,  ...,  9.5703e-01,\n             8.2031e-02,  7.7637e-02],\n           [-3.1055e-01,  1.4551e-01, -5.6250e-01,  ..., -2.7734e-01,\n             9.4238e-02,  1.4062e-01]],\n\n          [[ 5.5420e-02,  4.0771e-02,  5.7031e-01,  ..., -1.2891e+00,\n            -7.3438e-01, -1.1641e+00],\n           [ 7.6562e-01,  1.2109e+00,  2.8711e-01,  ...,  3.7695e-01,\n             6.2109e-01,  5.5078e-01],\n           [ 1.2109e+00,  1.2422e+00,  1.0078e+00,  ..., -4.9609e-01,\n            -3.4961e-01, -4.1602e-01],\n           ...,\n           [-4.4727e-01,  3.9453e-01,  1.6328e+00,  ...,  5.1562e-01,\n             1.1016e+00,  4.4189e-02],\n           [ 1.3281e-01,  7.9688e-01,  2.0312e+00,  ...,  1.0469e+00,\n             2.4805e-01,  1.3000e-02],\n           [ 4.9805e-01,  3.9648e-01, -8.6719e-01,  ..., -3.5889e-02,\n             3.8672e-01,  9.1406e-01]]],\n\n\n         ...,\n\n\n         [[[-1.1797e+00,  2.2656e-01, -8.8120e-04,  ..., -3.2344e+00,\n            -8.5938e-01, -1.0254e-01],\n           [-7.1484e-01, -1.2344e+00, -4.2773e-01,  ..., -1.1719e+00,\n            -1.5000e+00, -1.7734e+00],\n           [-1.8164e-01, -7.0312e-01, -9.2188e-01,  ...,  3.3203e-01,\n             8.7109e-01,  1.2061e-01],\n           ...,\n           [ 5.7422e-01,  1.0859e+00,  4.8633e-01,  ..., -2.0020e-02,\n            -1.6113e-01, -2.2656e-01],\n           [-1.0156e+00, -2.0703e-01, -2.5781e-01,  ..., -6.1279e-02,\n             1.7891e+00,  5.5078e-01],\n           [ 5.5859e-01, -1.0986e-01,  6.2500e-01,  ...,  1.0391e+00,\n            -1.7090e-01, -1.8359e+00]],\n\n          [[ 2.2754e-01, -4.6094e-01, -1.5000e+00,  ..., -2.1406e+00,\n            -2.5391e-01,  1.3359e+00],\n           [-8.3984e-01, -2.1406e+00,  5.3223e-02,  ..., -1.1172e+00,\n            -1.4375e+00, -1.7734e+00],\n           [ 8.5547e-01, -3.8281e-01, -1.5820e-01,  ..., -1.2266e+00,\n            -6.4453e-01, -5.7422e-01],\n           ...,\n           [ 1.4160e-01, -6.5918e-02,  5.1953e-01,  ..., -6.0938e-01,\n            -1.4648e-01, -1.1377e-01],\n           [-1.9434e-01, -6.1328e-01, -4.1406e-01,  ..., -1.1016e+00,\n             1.5859e+00,  2.7148e-01],\n           [-1.3477e-01, -3.2812e-01,  8.2031e-01,  ...,  7.4005e-04,\n            -2.7734e-01, -1.0234e+00]],\n\n          [[-1.3867e-01, -6.6016e-01, -9.1016e-01,  ..., -1.4844e+00,\n            -3.9453e-01,  1.2734e+00],\n           [-5.9375e-01, -1.2500e+00,  7.4609e-01,  ..., -1.2656e+00,\n            -1.3672e+00, -1.0703e+00],\n           [ 7.6562e-01, -1.0107e-01, -7.1094e-01,  ..., -1.6797e+00,\n            -8.9453e-01, -5.7812e-01],\n           ...,\n           [-2.7148e-01, -7.8906e-01, -8.3984e-01,  ..., -7.7734e-01,\n            -4.2578e-01, -4.0430e-01],\n           [ 2.7344e-02, -1.3438e+00, -6.9824e-02,  ..., -6.7969e-01,\n             1.0234e+00, -2.1289e-01],\n           [-2.0630e-02, -2.0996e-01,  9.3359e-01,  ..., -7.1875e-01,\n            -2.1973e-01, -7.3047e-01]],\n\n          [[-1.0742e-01, -4.9805e-01, -2.7930e-01,  ..., -1.2656e+00,\n            -5.0000e-01,  1.0703e+00],\n           [-3.9062e-01, -1.3477e-01,  1.5000e+00,  ..., -1.1797e+00,\n            -9.6875e-01, -7.6172e-01],\n           [ 9.0234e-01,  4.9023e-01, -5.4688e-01,  ..., -1.4609e+00,\n            -9.0625e-01, -4.0430e-01],\n           ...,\n           [-4.7852e-01,  9.2188e-01, -3.3203e-01,  ..., -9.1016e-01,\n            -6.9531e-01, -2.9492e-01],\n           [-2.5977e-01, -1.0156e+00, -2.5024e-03,  ..., -5.9766e-01,\n             1.2598e-01, -4.5312e-01],\n           [-8.7891e-01, -4.5898e-01,  1.0781e+00,  ..., -4.3555e-01,\n            -4.1211e-01, -1.1094e+00]]],\n\n\n         [[[-1.2422e+00, -4.1211e-01,  4.8633e-01,  ...,  2.7734e-01,\n             9.8438e-01,  1.1875e+00],\n           [-1.1094e+00, -5.3467e-02, -5.9766e-01,  ...,  8.4375e-01,\n            -2.9492e-01, -8.1250e-01],\n           [-1.0391e+00, -1.2656e+00, -1.4844e+00,  ..., -1.9062e+00,\n            -2.8281e+00, -2.0781e+00],\n           ...,\n           [-5.8594e-01, -9.4141e-01, -1.1641e+00,  ..., -8.2422e-01,\n            -9.8438e-01, -3.5742e-01],\n           [-6.2500e-01, -5.4688e-01, -1.0781e+00,  ..., -7.1484e-01,\n            -2.2188e+00, -4.4727e-01],\n           [-6.0547e-01, -9.6094e-01, -2.0605e-01,  ..., -1.0391e+00,\n            -1.1328e+00, -7.1484e-01]],\n\n          [[-3.0469e-01, -7.7734e-01,  1.5820e-01,  ...,  7.3547e-03,\n             2.4902e-01,  9.1797e-01],\n           [-1.0156e+00, -3.4570e-01, -1.1016e+00,  ...,  5.0391e-01,\n            -7.5000e-01, -7.0703e-01],\n           [-1.0469e+00, -1.1641e+00, -2.0000e+00,  ..., -2.2812e+00,\n            -3.1406e+00, -2.5469e+00],\n           ...,\n           [-3.0273e-01, -6.5234e-01, -1.2266e+00,  ..., -6.7188e-01,\n            -6.1719e-01, -4.4336e-01],\n           [-6.4062e-01, -4.7070e-01, -1.3828e+00,  ..., -4.3945e-01,\n            -1.3672e+00, -4.3555e-01],\n           [-7.5000e-01, -5.4297e-01, -1.3594e+00,  ..., -1.0703e+00,\n            -6.3672e-01,  1.0449e-01]],\n\n          [[-1.0889e-01, -7.0703e-01, -5.8105e-02,  ...,  1.7383e-01,\n             1.2793e-01,  9.1797e-01],\n           [-9.7266e-01, -2.3242e-01, -1.0234e+00,  ...,  3.8867e-01,\n            -8.0078e-01, -4.8438e-01],\n           [-9.1797e-01, -1.0469e+00, -1.7031e+00,  ..., -2.1406e+00,\n            -3.0625e+00, -2.3594e+00],\n           ...,\n           [-1.6602e-01, -5.4688e-01, -6.5234e-01,  ..., -7.3828e-01,\n            -6.0938e-01, -7.3828e-01],\n           [-6.3281e-01, -3.0469e-01, -1.2812e+00,  ..., -5.2734e-01,\n            -8.0078e-01, -6.5234e-01],\n           [-1.8066e-02, -1.1719e-01, -1.3828e+00,  ..., -1.3125e+00,\n            -1.0469e+00, -3.0469e-01]],\n\n          [[-1.6211e-01, -7.3828e-01, -1.8750e-01,  ...,  5.0391e-01,\n             1.5820e-01,  1.0234e+00],\n           [-7.5781e-01,  3.1982e-02, -9.1797e-01,  ...,  3.7891e-01,\n            -8.2422e-01, -3.2812e-01],\n           [-8.4375e-01, -9.4141e-01, -1.5078e+00,  ..., -2.1094e+00,\n            -3.0625e+00, -2.2812e+00],\n           ...,\n           [-2.2168e-01, -7.8125e-01, -8.1250e-01,  ..., -6.7188e-01,\n            -3.2227e-01, -3.5547e-01],\n           [-1.9238e-01, -1.6406e-01, -1.2500e+00,  ..., -6.5625e-01,\n            -7.2656e-01, -3.9648e-01],\n           [ 3.5742e-01, -4.0820e-01, -6.4453e-01,  ..., -7.2266e-01,\n            -4.9023e-01, -1.9238e-01]]],\n\n\n         [[[ 5.9766e-01,  1.7656e+00,  3.4375e-01,  ...,  4.2773e-01,\n             5.7031e-01,  1.2500e+00],\n           [-1.7383e-01,  2.0020e-01,  8.2520e-02,  ...,  4.3555e-01,\n             4.7266e-01, -1.0625e+00],\n           [ 1.3828e+00,  2.8516e-01,  5.8594e-01,  ...,  7.5781e-01,\n             2.0469e+00,  2.1875e+00],\n           ...,\n           [ 1.1250e+00,  1.9922e+00,  1.1016e+00,  ...,  5.5664e-02,\n             5.0781e-01,  8.0469e-01],\n           [ 9.1797e-01,  1.2266e+00,  3.1836e-01,  ...,  1.0703e+00,\n             1.2109e+00,  1.1641e+00],\n           [ 1.6172e+00,  1.1621e-01,  3.7305e-01,  ...,  9.0234e-01,\n             1.0469e+00,  1.3828e+00]],\n\n          [[ 4.2188e-01,  5.5469e-01,  8.3984e-01,  ...,  1.2031e+00,\n             1.2812e+00,  2.6406e+00],\n           [-1.0078e+00, -1.0078e+00, -3.5547e-01,  ...,  2.1250e+00,\n             8.8672e-01,  1.1475e-01],\n           [ 1.2793e-01,  3.2227e-01,  4.6484e-01,  ...,  1.4375e+00,\n             3.2227e-01,  7.5391e-01],\n           ...,\n           [ 1.4219e+00,  9.2969e-01,  4.9023e-01,  ..., -1.0791e-01,\n             8.3984e-01, -1.6724e-02],\n           [ 1.9453e+00,  1.1484e+00,  3.1836e-01,  ...,  7.3828e-01,\n             9.5703e-01,  4.0625e-01],\n           [-3.4375e-01,  3.8477e-01,  5.0391e-01,  ..., -3.1055e-01,\n             4.6094e-01,  8.6914e-02]],\n\n          [[ 5.3125e-01,  4.3555e-01,  6.8359e-01,  ...,  1.6016e+00,\n             1.3125e+00,  2.6719e+00],\n           [-8.7891e-01, -6.4844e-01, -2.2949e-01,  ...,  1.9766e+00,\n             6.0156e-01,  1.4355e-01],\n           [ 1.8945e-01,  3.1055e-01,  1.0469e+00,  ...,  1.4609e+00,\n             3.2617e-01,  8.3203e-01],\n           ...,\n           [ 4.7656e-01, -1.0059e-01, -2.8906e-01,  ..., -6.8359e-01,\n             4.4727e-01,  1.1230e-01],\n           [ 2.1562e+00,  1.0703e+00,  3.2617e-01,  ..., -3.3447e-02,\n            -1.8066e-01, -1.6797e-01],\n           [-1.6016e+00, -7.1289e-02,  8.2031e-01,  ..., -5.2734e-01,\n            -1.4355e-01,  2.6733e-02]],\n\n          [[ 2.8906e-01,  3.6328e-01,  6.6016e-01,  ...,  1.5703e+00,\n             1.5391e+00,  2.0312e+00],\n           [-9.8047e-01, -3.2617e-01, -1.6797e-01,  ...,  1.6953e+00,\n             3.2617e-01,  3.1006e-02],\n           [-1.1780e-02,  5.9766e-01,  1.2656e+00,  ...,  1.3359e+00,\n             3.0469e-01,  9.1406e-01],\n           ...,\n           [-4.0625e-01, -3.5547e-01,  7.5195e-02,  ..., -1.0000e+00,\n             1.2451e-01, -2.0801e-01],\n           [ 9.2969e-01,  2.8906e-01, -5.3516e-01,  ..., -8.7109e-01,\n            -9.4922e-01, -1.1250e+00],\n           [-7.7344e-01, -7.0312e-01,  4.1406e-01,  ..., -9.3359e-01,\n            -3.0078e-01, -1.6797e-01]]]]]), tensor([[[[-4.5000e-01, -6.0517e-02, -1.3992e+00,  ..., -9.1440e-01,\n           -1.8841e+00, -8.9522e-01],\n          [ 1.1555e+00,  1.0231e+00,  1.2701e-01,  ...,  9.7230e-01,\n            5.6295e-01,  4.4593e-01],\n          [ 1.0327e+00,  5.2990e-01, -4.5802e-03,  ..., -7.5973e-02,\n           -6.2989e-01, -3.7964e-01],\n          ...,\n          [ 7.8030e-01,  7.1191e-01, -2.6873e-01,  ..., -8.0273e-02,\n           -1.0815e-01, -1.3708e-01],\n          [ 8.7878e-01,  7.3782e-01, -3.6142e-01,  ...,  1.7299e-01,\n            1.1769e-01, -4.3298e-02],\n          [ 1.3745e+00,  1.4165e-01,  2.9073e-02,  ..., -1.2536e-01,\n            5.2111e-02, -1.4783e-01]],\n\n         [[ 1.5484e+00,  1.1073e+00, -1.5660e-01,  ...,  1.6667e+00,\n            1.0732e+00,  1.2051e-01],\n          [ 2.8275e+00,  1.8331e+00,  9.3170e-02,  ...,  2.0713e+00,\n            3.7713e-01, -9.8334e-02],\n          [ 1.0946e+00,  1.1251e+00,  3.4116e-01,  ...,  1.7595e+00,\n            5.8859e-02, -7.3666e-02],\n          ...,\n          [-3.1870e-01,  5.5249e-01,  2.5898e-01,  ...,  9.5420e-01,\n            2.7867e-01,  9.8506e-02],\n          [-5.0517e-01,  5.5546e-01,  1.5669e-01,  ...,  1.2175e+00,\n            3.3173e-01,  1.0369e+00],\n          [-1.2294e-01,  3.8478e-01,  3.6785e-01,  ...,  3.8597e-01,\n            2.3933e-01,  6.6482e-01]],\n\n         [[-1.5002e-02,  5.3903e-01, -1.3080e+00,  ...,  1.0602e-01,\n           -5.8574e-01, -1.7512e+00],\n          [-1.1289e-01,  5.6619e-02, -3.4501e-01,  ..., -3.2100e-01,\n           -3.2273e-01, -3.7426e-01],\n          [ 2.2865e-01,  1.9173e-01,  3.8509e-01,  ...,  7.5023e-01,\n            6.4236e-02, -9.9286e-04],\n          ...,\n          [-2.3326e-01,  4.7797e-02, -2.1319e-01,  ..., -8.8660e-03,\n           -8.6978e-02, -1.0821e-01],\n          [-1.9803e-01, -1.0133e-01, -5.0987e-01,  ..., -1.2289e-01,\n           -1.5114e-01, -1.3314e-02],\n          [-2.6650e-02, -6.2168e-01, -2.0166e-01,  ..., -2.2446e-02,\n           -2.1538e-01, -2.8543e-01]],\n\n         ...,\n\n         [[ 1.3834e+00,  6.4214e-01,  6.4784e-01,  ...,  1.1450e+00,\n            1.3566e+00, -4.5601e-01],\n          [-1.0949e+00, -2.4440e+00, -2.8042e+00,  ..., -1.7271e+00,\n           -2.1486e+00, -1.5003e+00],\n          [ 7.7957e-01, -2.0119e-01, -3.3624e-01,  ...,  5.5414e-01,\n           -9.6574e-03,  9.5558e-02],\n          ...,\n          [ 3.7740e-01, -6.4080e-01, -4.4988e-01,  ...,  2.0477e-01,\n           -6.3904e-02,  7.8213e-02],\n          [ 2.7644e-01, -8.4320e-01, -5.3581e-01,  ...,  2.4743e-01,\n           -9.9297e-02,  2.8476e-01],\n          [ 6.4764e-01, -8.9817e-01, -4.0293e-01,  ..., -1.1224e-01,\n            1.7284e-01,  3.1055e-01]],\n\n         [[-7.6685e-01, -1.0223e+00, -5.7028e-01,  ..., -1.7804e+00,\n           -1.0972e-01, -2.9116e+00],\n          [ 2.2660e+00,  1.6566e+00,  1.0914e+00,  ...,  3.3783e-01,\n            1.1046e+00,  1.8625e-01],\n          [-4.2519e-01, -9.2414e-01, -7.5586e-01,  ..., -6.2088e-01,\n            1.3836e-01,  5.3891e-02],\n          ...,\n          [-2.0902e-01, -3.7495e-01, -4.0904e-01,  ..., -2.5616e-01,\n           -2.3097e-01, -1.7855e-01],\n          [-1.3261e-02, -4.2827e-01, -4.8308e-01,  ..., -7.4763e-01,\n           -4.5234e-01, -1.6972e-01],\n          [-3.8595e-01, -1.7865e-01, -1.0717e+00,  ..., -1.3682e-01,\n           -1.1741e-01, -7.9501e-02]],\n\n         [[ 5.0262e-01,  4.0067e-01, -5.3137e-01,  ..., -5.0039e-01,\n           -8.5410e-01, -5.8396e-01],\n          [-1.2164e+00,  9.9415e-01,  1.2665e-01,  ..., -2.3863e-01,\n           -8.1342e-01,  9.3298e-02],\n          [ 6.3979e-01,  1.1631e+00,  6.4221e-01,  ...,  4.3890e-01,\n           -1.8019e-01, -1.3693e-01],\n          ...,\n          [-9.0507e-01,  8.6225e-01, -7.8667e-01,  ..., -9.0454e-02,\n            2.3511e-03, -4.3962e-01],\n          [-7.1947e-01,  6.4615e-01,  3.2133e-01,  ...,  2.2548e-01,\n           -2.8404e-01,  1.2126e-01],\n          [ 3.1029e-01, -1.0658e-01,  5.0863e-01,  ..., -5.1109e-02,\n           -3.5968e-01,  1.0679e-01]]]])]), 'noise_mask': NestedTensor([tensor([[[[[0.]],\n\n          [[1.]],\n\n          [[1.]],\n\n          [[1.]]]]]), tensor([[[[1., 1., 1.,  ..., 1., 1., 1.],\n          [1., 1., 1.,  ..., 1., 1., 1.],\n          [1., 1., 1.,  ..., 1., 1., 1.],\n          ...,\n          [1., 1., 1.,  ..., 1., 1., 1.],\n          [1., 1., 1.,  ..., 1., 1., 1.],\n          [1., 1., 1.,  ..., 1., 1., 1.]],\n\n         [[1., 1., 1.,  ..., 1., 1., 1.],\n          [1., 1., 1.,  ..., 1., 1., 1.],\n          [1., 1., 1.,  ..., 1., 1., 1.],\n          ...,\n          [1., 1., 1.,  ..., 1., 1., 1.],\n          [1., 1., 1.,  ..., 1., 1., 1.],\n          [1., 1., 1.,  ..., 1., 1., 1.]],\n\n         [[1., 1., 1.,  ..., 1., 1., 1.],\n          [1., 1., 1.,  ..., 1., 1., 1.],\n          [1., 1., 1.,  ..., 1., 1., 1.],\n          ...,\n          [1., 1., 1.,  ..., 1., 1., 1.],\n          [1., 1., 1.,  ..., 1., 1., 1.],\n          [1., 1., 1.,  ..., 1., 1., 1.]],\n\n         ...,\n\n         [[1., 1., 1.,  ..., 1., 1., 1.],\n          [1., 1., 1.,  ..., 1., 1., 1.],\n          [1., 1., 1.,  ..., 1., 1., 1.],\n          ...,\n          [1., 1., 1.,  ..., 1., 1., 1.],\n          [1., 1., 1.,  ..., 1., 1., 1.],\n          [1., 1., 1.,  ..., 1., 1., 1.]],\n\n         [[1., 1., 1.,  ..., 1., 1., 1.],\n          [1., 1., 1.,  ..., 1., 1., 1.],\n          [1., 1., 1.,  ..., 1., 1., 1.],\n          ...,\n          [1., 1., 1.,  ..., 1., 1., 1.],\n          [1., 1., 1.,  ..., 1., 1., 1.],\n          [1., 1., 1.,  ..., 1., 1., 1.]],\n\n         [[1., 1., 1.,  ..., 1., 1., 1.],\n          [1., 1., 1.,  ..., 1., 1., 1.],\n          [1., 1., 1.,  ..., 1., 1., 1.],\n          ...,\n          [1., 1., 1.,  ..., 1., 1., 1.],\n          [1., 1., 1.,  ..., 1., 1., 1.],\n          [1., 1., 1.,  ..., 1., 1., 1.]]]])]), 'type': 'audio'}"
+     ]
+    },
+    "current_outputs": [
+     "ups",
+     "i2v2",
+     "save",
+     "clip",
+     "avae",
+     "noise2",
+     "vae",
+     "video",
+     "up",
+     "guide2",
+     "sep2",
+     "resize",
+     "guide1",
+     "empty",
+     "cat1",
+     "pre",
+     "alat",
+     "noise1",
+     "adec",
+     "samp2",
+     "samp1",
+     "sca1",
+     "sig2",
+     "img",
+     "pos",
+     "neg",
+     "sig1",
+     "unet",
+     "sep1",
+     "sca2",
+     "cond",
+     "decode",
+     "i2v1",
+     "cat2"
+    ],
+    "timestamp": 1796674550890
+   },
+   "outputs": {},
+   "seed": 20261303
+  }
+ ],
+ "comfy_returncode_before_stop": null,
+ "state_after": {
+  "time": "2026-12-07 20:16:05 UTC",
+  "host": "rushuna",
+  "kernel": "6.8.0-155-generic",
+  "gpu": "NVIDIA GeForce RTX 3060, 580.196.07, 1 MiB, 12288 MiB, Enabled, 170.00 W, 170.00 W, 3, 16",
+  "compute_apps": "",
+  "free_b": "total        used        free      shared  buff/cache   available\nMem:     33579823104  1120018432 32124510208       28672   851730432 32459804672\nSwap:     4294963200   104214528  4190748672",
+  "swap": "NAME      TYPE       SIZE      USED PRIO\n/swap.img file 4294963200 104214528   -2",
+  "vmstat": {
+   "pswpin": 515794,
+   "pswpout": 2439895
+  },
+  "ollama_procs": "1046 /usr/local/bin/ollama serve",
+  "comfy_procs": "13690 /bin/sh -c pgrep -af 'main.py --port'",
+  "apt_timers": [
+   "inactive",
+   "inactive",
+   "inactive"
+  ]
+ }
+}

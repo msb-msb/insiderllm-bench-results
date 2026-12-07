@@ -1,0 +1,263 @@
+{
+ "arm": "V3-Q4",
+ "workflow": "V3-Q4",
+ "load_test": true,
+ "flags": [],
+ "workflow_sha256": "9fffa87d839eca658918e5a52996cdeb4d845448a653d795eaba3e3d3de81508",
+ "state_before": {
+  "time": "2026-12-07 20:06:38 UTC",
+  "host": "rushuna",
+  "kernel": "6.8.0-155-generic",
+  "gpu": "NVIDIA GeForce RTX 3060, 580.196.07, 1 MiB, 12288 MiB, Enabled, 170.00 W, 170.00 W, 3, 16",
+  "compute_apps": "",
+  "free_b": "total        used        free      shared  buff/cache   available\nMem:     33579823104  1046990848  9027125248       28672 23966126080 32532832256\nSwap:     4294963200    88342528  4206620672",
+  "swap": "NAME      TYPE       SIZE     USED PRIO\n/swap.img file 4294963200 88342528   -2",
+  "vmstat": {
+   "pswpin": 176212,
+   "pswpout": 1076562
+  },
+  "ollama_procs": "1046 /usr/local/bin/ollama serve",
+  "comfy_procs": "12343 /bin/sh -c pgrep -af 'main.py --port'",
+  "apt_timers": [
+   "inactive",
+   "inactive",
+   "inactive"
+  ]
+ },
+ "launch": "main.py --port 8188 --disable-auto-launch --preview-method none",
+ "system_stats": {
+  "system": {
+   "os": "linux",
+   "ram_total": 33579823104,
+   "ram_free": 31744360448,
+   "comfyui_version": "0.47.0",
+   "required_frontend_version": "1.59.15",
+   "installed_templates_version": "0.11.123",
+   "required_templates_version": "0.11.123",
+   "comfy_package_versions": [
+    {
+     "name": "comfyui-frontend-package",
+     "installed": "1.59.15",
+     "required": "1.59.15"
+    },
+    {
+     "name": "comfyui-workflow-templates",
+     "installed": "0.11.123",
+     "required": "0.11.123"
+    },
+    {
+     "name": "comfyui-embedded-docs",
+     "installed": "0.5.18",
+     "required": "0.5.18"
+    },
+    {
+     "name": "comfy-aimdo",
+     "installed": "0.6.0",
+     "required": "0.6.0"
+    },
+    {
+     "name": "comfy-kitchen",
+     "installed": "0.2.42",
+     "required": "0.2.42"
+    }
+   ],
+   "python_version": "3.13.18 (main, Nov 11 2026, 00:17:48) [Clang 23.1.3 ]",
+   "pytorch_version": "2.14.1+cu130",
+   "embedded_python": false,
+   "deploy_environment": "local-git",
+   "argv": [
+    "main.py",
+    "--port",
+    "8188",
+    "--disable-auto-launch",
+    "--preview-method",
+    "none"
+   ]
+  },
+  "devices": [
+   {
+    "name": "cuda:0 NVIDIA GeForce RTX 3060 : cudaMallocAsync",
+    "type": "cuda",
+    "index": 0,
+    "vram_total": 12487557120,
+    "vram_free": 12369133568,
+    "torch_vram_total": 0,
+    "torch_vram_free": 0
+   }
+  ]
+ },
+ "startup_seconds": 8.0,
+ "vmstat_scored_end": {
+  "pswpin": 176757,
+  "pswpout": 1077230
+ },
+ "runs": [
+  {
+   "label": "warmup",
+   "prompt_id": "3657468c-68b4-4fb3-b58d-b123cbaba9b4",
+   "wall_post": 1796674006.5845523,
+   "wall_done": 1796674271.9870298,
+   "seconds": 265.154,
+   "capped": false,
+   "error": {
+    "prompt_id": "3657468c-68b4-4fb3-b58d-b123cbaba9b4",
+    "node_id": "sca1",
+    "node_type": "SamplerCustomAdvanced",
+    "executed": [
+     "avae",
+     "vae",
+     "i2v1",
+     "unet",
+     "sig1",
+     "samp1",
+     "guide1",
+     "resize",
+     "pos",
+     "alat",
+     "clip",
+     "cond",
+     "pre",
+     "noise1",
+     "empty",
+     "cat1",
+     "neg",
+     "img"
+    ],
+    "exception_message": "Allocation on device 0 would exceed allowed memory. (out of memory)\nCurrently allocated     : 10.56 GiB\nRequested               : 576.00 MiB\nDevice limit            : 11.63 GiB\nFree (according to CUDA): 20.12 MiB\nPyTorch limit (set by user-supplied memory fraction)\n                        : 17179869184.00 GiB\nThis error means you ran out of memory on your GPU.\n\nTIPS: If the workflow worked before you might have accidentally set the batch_size to a large number.",
+    "exception_type": "torch.OutOfMemoryError",
+    "traceback": [
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/execution.py\", line 568, in execute\n    output_data, output_ui, has_subgraph, has_pending_tasks = await get_output_data(prompt_id, unique_id, obj, input_data_all, execution_block_cb=execution_block_cb, pre_execute_cb=pre_execute_cb, v3_data=v3_data)\n                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/execution.py\", line 353, in get_output_data\n    return_values = await _async_map_node_over_list(prompt_id, unique_id, obj, input_data_all, obj.FUNCTION, allow_interrupt=True, execution_block_cb=execution_block_cb, pre_execute_cb=pre_execute_cb, v3_data=v3_data)\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/execution.py\", line 327, in _async_map_node_over_list\n    await process_inputs(input_dict, i)\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/execution.py\", line 315, in process_inputs\n    result = f(**inputs)\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy_api/internal/__init__.py\", line 149, in wrapped_func\n    return method(locked_class, **inputs)\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy_api/latest/_io.py\", line 2219, in EXECUTE_NORMALIZED\n    to_return = cls.execute(*args, **kwargs)\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy_extras/nodes_custom_sampler.py\", line 1055, in execute\n    samples = guider.sample(noise.generate_noise(latent), latent_image, sampler, sigmas, denoise_mask=noise_mask, callback=callback, disable_pbar=disable_pbar, seed=noise.seed)\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy_extras/nodes_lt.py\", line 1229, in sample\n    return super().sample(noise, latent_image, *args, **kwargs)\n           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/samplers.py\", line 1336, in sample\n    output = executor.execute(noise, latent_image, sampler, sigmas, denoise_mask, callback, disable_pbar, seed, latent_shapes=latent_shapes)\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/patcher_extension.py\", line 113, in execute\n    return self.original(*args, **kwargs)\n           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/samplers.py\", line 1263, in outer_sample\n    output = self.inner_sample(noise, latent_image, device, sampler, sigmas, denoise_mask, callback, disable_pbar, seed, latent_shapes=latent_shapes)\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/samplers.py\", line 1238, in inner_sample\n    samples = executor.execute(self, sigmas, extra_args, callback, noise, latent_image, denoise_mask, disable_pbar)\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/patcher_extension.py\", line 113, in execute\n    return self.original(*args, **kwargs)\n           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/samplers.py\", line 1005, in sample\n    samples = self.sampler_function(model_k, noise, sigmas, extra_args=extra_args, callback=k_callback, disable=disable_pbar, **self.extra_options)\n",
+     "  File \"/home/minotaur/video-2026-12/venv/lib/python3.13/site-packages/torch/utils/_contextlib.py\", line 124, in decorate_context\n    return func(*args, **kwargs)\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/k_diffusion/sampling.py\", line 218, in sample_euler_ancestral\n    return sample_euler_ancestral_RF(model, x, sigmas, extra_args, callback, disable, eta, s_noise, noise_sampler)\n",
+     "  File \"/home/minotaur/video-2026-12/venv/lib/python3.13/site-packages/torch/utils/_contextlib.py\", line 124, in decorate_context\n    return func(*args, **kwargs)\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/k_diffusion/sampling.py\", line 248, in sample_euler_ancestral_RF\n    denoised = model(x, sigmas[i] * s_in, **extra_args)\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/samplers.py\", line 640, in __call__\n    out = self.inner_model(x, sigma, model_options=model_options, seed=seed)\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/samplers.py\", line 1208, in __call__\n    return self.outer_predict_noise(*args, **kwargs)\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/samplers.py\", line 1215, in outer_predict_noise\n    ).execute(x, timestep, model_options, seed)\n      ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/patcher_extension.py\", line 113, in execute\n    return self.original(*args, **kwargs)\n           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy_extras/nodes_lt.py\", line 1236, in predict_noise\n    return super().predict_noise(x, timestep, model_options, seed)\n           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/samplers.py\", line 1218, in predict_noise\n    return sampling_function(self.inner_model, x, timestep, self.conds.get(\"negative\", None), self.conds.get(\"positive\", None), self.cfg, model_options=model_options, seed=seed)\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/samplers.py\", line 620, in sampling_function\n    out = calc_cond_batch(model, conds, x, timestep, model_options)\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/samplers.py\", line 211, in calc_cond_batch\n    return _calc_cond_batch_outer(model, conds, x_in, timestep, model_options)\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/samplers.py\", line 219, in _calc_cond_batch_outer\n    return executor.execute(model, conds, x_in, timestep, model_options)\n           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/patcher_extension.py\", line 113, in execute\n    return self.original(*args, **kwargs)\n           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/samplers.py\", line 335, in _calc_cond_batch\n    output = model.apply_model(input_x, timestep_, **c).chunk(batch_chunks)\n             ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/model_base.py\", line 217, in apply_model\n    return comfy.patcher_extension.WrapperExecutor.new_class_executor(\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n    ...<2 lines>...\n        comfy.patcher_extension.get_all_wrappers(comfy.patcher_extension.WrappersMP.APPLY_MODEL, transformer_options)\n        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n    ).execute(x, t, c_concat, c_crossattn, control, transformer_options, **kwargs)\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/patcher_extension.py\", line 113, in execute\n    return self.original(*args, **kwargs)\n           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/model_base.py\", line 261, in _apply_model\n    model_output = self.diffusion_model(xc, t, context=context, control=control, transformer_options=transformer_options, **extra_conds)\n",
+     "  File \"/home/minotaur/video-2026-12/venv/lib/python3.13/site-packages/torch/nn/modules/module.py\", line 1783, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n",
+     "  File \"/home/minotaur/video-2026-12/venv/lib/python3.13/site-packages/torch/nn/modules/module.py\", line 1794, in _call_impl\n    return forward_call(*args, **kwargs)\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/ldm/lightricks/av_model.py\", line 1103, in forward\n    return super().forward(\n           ~~~~~~~~~~~~~~~^\n        x,\n        ^^\n    ...<6 lines>...\n        **kwargs,\n        ^^^^^^^^^\n    )\n    ^\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/ldm/lightricks/model.py\", line 967, in forward\n    return comfy.patcher_extension.WrapperExecutor.new_class_executor(\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n    ...<4 lines>...\n        ),\n        ~~\n    ).execute(x, timestep, context, attention_mask, frame_rate, transformer_options, keyframe_idxs, denoise_mask=denoise_mask, **kwargs)\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/patcher_extension.py\", line 113, in execute\n    return self.original(*args, **kwargs)\n           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/ldm/lightricks/model.py\", line 1006, in _forward\n    timestep, embedded_timestep, prompt_timestep = self._prepare_timestep(timestep, batch_size, input_dtype, **merged_args)\n                                                   ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/ldm/lightricks/av_model.py\", line 761, in _prepare_timestep\n    v_timestep, v_embedded_timestep = self.adaln_single(\n                                      ~~~~~~~~~~~~~~~~~^\n        ts_input.flatten(),\n        ^^^^^^^^^^^^^^^^^^^\n    ...<2 lines>...\n        hidden_dtype=hidden_dtype,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n",
+     "  File \"/home/minotaur/video-2026-12/venv/lib/python3.13/site-packages/torch/nn/modules/module.py\", line 1783, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n",
+     "  File \"/home/minotaur/video-2026-12/venv/lib/python3.13/site-packages/torch/nn/modules/module.py\", line 1794, in _call_impl\n    return forward_call(*args, **kwargs)\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/ldm/lightricks/model.py\", line 246, in forward\n    return self.linear(self.silu(embedded_timestep)), embedded_timestep\n           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n",
+     "  File \"/home/minotaur/video-2026-12/venv/lib/python3.13/site-packages/torch/nn/modules/module.py\", line 1783, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n",
+     "  File \"/home/minotaur/video-2026-12/venv/lib/python3.13/site-packages/torch/nn/modules/module.py\", line 1794, in _call_impl\n    return forward_call(*args, **kwargs)\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/comfy/ops.py\", line 657, in forward\n    return self.forward_comfy_cast_weights(*args, **kwargs)\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/custom_nodes/ComfyUI-GGUF/ops.py\", line 215, in forward_comfy_cast_weights\n    out = self.forward_ggml_cast_weights(input, *args, **kwargs)\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/custom_nodes/ComfyUI-GGUF/ops.py\", line 243, in forward_ggml_cast_weights\n    weight, bias = self.cast_bias_weight(input)\n                   ~~~~~~~~~~~~~~~~~~~~~^^^^^^^\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/custom_nodes/ComfyUI-GGUF/ops.py\", line 209, in cast_bias_weight\n    weight = s.get_weight(s.weight.to(device), dtype)\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/custom_nodes/ComfyUI-GGUF/ops.py\", line 177, in get_weight\n    weight = dequantize_tensor(tensor, dtype, self.dequant_dtype)\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/custom_nodes/ComfyUI-GGUF/dequant.py\", line 23, in dequantize_tensor\n    return dequantize(tensor.data, qtype, oshape, dtype=dequant_dtype).to(dtype)\n           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/custom_nodes/ComfyUI-GGUF/dequant.py\", line 43, in dequantize\n    blocks = dequantize_blocks(blocks, block_size, type_size, dtype)\n",
+     "  File \"/home/minotaur/video-2026-12/ComfyUI/custom_nodes/ComfyUI-GGUF/dequant.py\", line 62, in dequantize_blocks_BF16\n    return (blocks.view(torch.int16).to(torch.int32) << 16).view(torch.float32)\n            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^~~~\n",
+     "  File \"/home/minotaur/video-2026-12/venv/lib/python3.13/site-packages/torch/_tensor.py\", line 1540, in __torch_function__\n    ret = func(*args, **kwargs)\n"
+    ],
+    "current_inputs": {
+     "noise": [
+      "</home/minotaur/video-2026-12/ComfyUI/comfy_extras/nodes_custom_sampler.Noise_RandomNoise object at 0x7b1fb82f0590>"
+     ],
+     "guider": [
+      "</home/minotaur/video-2026-12/ComfyUI/comfy_extras/nodes_lt.Guider_LTXAVDualCFG object at 0x7b1fb82f02f0>"
+     ],
+     "sampler": [
+      "<comfy.samplers.KSAMPLER object at 0x7b292cc51550>"
+     ],
+     "sigmas": [
+      "tensor([1.0000, 0.7250, 0.0000])"
+     ],
+     "latent_image": [
+      "{'samples': NestedTensor([tensor([[[[[-0.8242,  0.2412, -0.2383,  ...,  1.3281,  1.8438,  1.6875],\n           [-0.5352, -0.3105, -0.5742,  ...,  0.6562,  0.0072,  0.0981],\n           [-0.1279,  0.0369,  0.4395,  ..., -0.7461, -0.1416, -0.5156],\n           ...,\n           [-0.4395, -0.3301,  0.1289,  ..., -0.6602, -0.2793,  0.4844],\n           [-1.1172, -0.5703, -0.5898,  ..., -0.7383, -0.6523, -0.3066],\n           [-0.4629,  0.4707, -0.6367,  ..., -0.1875,  0.1187, -0.5625]],\n\n          [[ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           ...,\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000]],\n\n          [[ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           ...,\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000]],\n\n          [[ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           ...,\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000]]],\n\n\n         [[[-2.2500,  0.3906, -0.3047,  ...,  0.9883,  0.9688, -1.4453],\n           [ 0.1709,  0.8242,  0.4082,  ...,  1.8281, -0.4805, -0.0098],\n           [ 0.6562, -0.4160, -0.2734,  ...,  0.3223, -1.7031, -0.1660],\n           ...,\n           [-0.2305, -0.6641, -0.8633,  ...,  2.5781, -0.9531, -2.6562],\n           [ 0.4668, -0.1138,  0.2354,  ..., -0.2432, -1.0859, -0.5000],\n           [-0.6875, -1.4453, -0.0684,  ...,  0.6797,  0.6250,  0.4375]],\n\n          [[ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           ...,\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000]],\n\n          [[ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           ...,\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000]],\n\n          [[ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           ...,\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000]]],\n\n\n         [[[ 0.6992,  0.3496, -0.5898,  ..., -0.8047,  0.8906, -0.8906],\n           [ 0.7266,  1.1953,  1.1172,  ..., -1.8359,  1.2891,  0.4629],\n           [ 1.1719, -0.1768, -0.8125,  ..., -1.5156,  0.8477,  0.4121],\n           ...,\n           [-0.3945,  1.6641, -0.1299,  ..., -0.2812, -0.0330,  0.1240],\n           [-0.7969,  0.7695,  2.1562,  ..., -0.0972,  1.5547,  0.5664],\n           [-0.4355, -1.6094, -0.0337,  ...,  0.2217,  1.2891,  0.0500]],\n\n          [[ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           ...,\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000]],\n\n          [[ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           ...,\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000]],\n\n          [[ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           ...,\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000]]],\n\n\n         ...,\n\n\n         [[[-0.9336,  0.0537,  0.3340,  ..., -1.2031, -0.3281, -1.6172],\n           [ 0.3203,  2.0469,  0.1074,  ..., -2.0156,  0.4219, -0.5039],\n           [ 0.6719,  1.0859, -0.1279,  ..., -1.3281,  1.3125,  0.6523],\n           ...,\n           [ 0.0623,  1.2969,  1.7344,  ...,  1.1094, -0.5039,  1.8750],\n           [-1.2734,  1.0547,  0.2637,  ...,  2.0469,  0.5352,  0.0957],\n           [ 2.1406,  0.0576, -1.0469,  ...,  0.1992,  1.3750,  0.5156]],\n\n          [[ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           ...,\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000]],\n\n          [[ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           ...,\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000]],\n\n          [[ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           ...,\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000]]],\n\n\n         [[[-0.3242, -0.0615, -0.2949,  ..., -0.4980, -0.5547, -0.2148],\n           [-1.5312, -1.3672, -0.8438,  ...,  1.6562, -0.0240, -0.6133],\n           [-1.0938, -1.1094,  0.1846,  ..., -0.2402,  0.1953, -0.6680],\n           ...,\n           [-0.9961, -0.9727, -1.4688,  ..., -1.1406, -2.0156, -0.8125],\n           [-0.7500, -0.5586, -1.2188,  ..., -0.7148, -0.2734, -0.8438],\n           [ 0.3105, -0.3008, -0.2559,  ..., -0.8789, -0.6328, -1.0078]],\n\n          [[ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           ...,\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000]],\n\n          [[ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           ...,\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000]],\n\n          [[ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           ...,\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000]]],\n\n\n         [[[ 0.8984,  0.4980,  1.0547,  ...,  0.9922,  1.3203,  0.8242],\n           [ 0.6602,  1.1406,  0.3691,  ...,  1.0859,  1.0000,  0.3848],\n           [ 0.9219,  1.7891,  1.1328,  ..., -0.7969, -1.2031, -0.1533],\n           ...,\n           [ 1.3203,  1.2422,  2.0938,  ..., -0.4473,  1.0312, -0.1631],\n           [ 0.8789,  0.9922,  0.9336,  ...,  0.8477,  0.9141, -0.3438],\n           [ 0.0825,  0.5781,  0.3516,  ...,  0.4648, -0.7031,  0.1904]],\n\n          [[ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           ...,\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000]],\n\n          [[ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           ...,\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000]],\n\n          [[ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           ...,\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000],\n           [ 0.0000,  0.0000,  0.0000,  ...,  0.0000,  0.0000,  0.0000]]]]]), tensor([[[[0., 0., 0.,  ..., 0., 0., 0.],\n          [0., 0., 0.,  ..., 0., 0., 0.],\n          [0., 0., 0.,  ..., 0., 0., 0.],\n          ...,\n          [0., 0., 0.,  ..., 0., 0., 0.],\n          [0., 0., 0.,  ..., 0., 0., 0.],\n          [0., 0., 0.,  ..., 0., 0., 0.]],\n\n         [[0., 0., 0.,  ..., 0., 0., 0.],\n          [0., 0., 0.,  ..., 0., 0., 0.],\n          [0., 0., 0.,  ..., 0., 0., 0.],\n          ...,\n          [0., 0., 0.,  ..., 0., 0., 0.],\n          [0., 0., 0.,  ..., 0., 0., 0.],\n          [0., 0., 0.,  ..., 0., 0., 0.]],\n\n         [[0., 0., 0.,  ..., 0., 0., 0.],\n          [0., 0., 0.,  ..., 0., 0., 0.],\n          [0., 0., 0.,  ..., 0., 0., 0.],\n          ...,\n          [0., 0., 0.,  ..., 0., 0., 0.],\n          [0., 0., 0.,  ..., 0., 0., 0.],\n          [0., 0., 0.,  ..., 0., 0., 0.]],\n\n         ...,\n\n         [[0., 0., 0.,  ..., 0., 0., 0.],\n          [0., 0., 0.,  ..., 0., 0., 0.],\n          [0., 0., 0.,  ..., 0., 0., 0.],\n          ...,\n          [0., 0., 0.,  ..., 0., 0., 0.],\n          [0., 0., 0.,  ..., 0., 0., 0.],\n          [0., 0., 0.,  ..., 0., 0., 0.]],\n\n         [[0., 0., 0.,  ..., 0., 0., 0.],\n          [0., 0., 0.,  ..., 0., 0., 0.],\n          [0., 0., 0.,  ..., 0., 0., 0.],\n          ...,\n          [0., 0., 0.,  ..., 0., 0., 0.],\n          [0., 0., 0.,  ..., 0., 0., 0.],\n          [0., 0., 0.,  ..., 0., 0., 0.]],\n\n         [[0., 0., 0.,  ..., 0., 0., 0.],\n          [0., 0., 0.,  ..., 0., 0., 0.],\n          [0., 0., 0.,  ..., 0., 0., 0.],\n          ...,\n          [0., 0., 0.,  ..., 0., 0., 0.],\n          [0., 0., 0.,  ..., 0., 0., 0.],\n          [0., 0., 0.,  ..., 0., 0., 0.]]]])]), 'noise_mask': NestedTensor([tensor([[[[[0.3000]],\n\n          [[1.0000]],\n\n          [[1.0000]],\n\n          [[1.0000]]]]]), tensor([[[[1., 1., 1.,  ..., 1., 1., 1.],\n          [1., 1., 1.,  ..., 1., 1., 1.],\n          [1., 1., 1.,  ..., 1., 1., 1.],\n          ...,\n          [1., 1., 1.,  ..., 1., 1., 1.],\n          [1., 1., 1.,  ..., 1., 1., 1.],\n          [1., 1., 1.,  ..., 1., 1., 1.]],\n\n         [[1., 1., 1.,  ..., 1., 1., 1.],\n          [1., 1., 1.,  ..., 1., 1., 1.],\n          [1., 1., 1.,  ..., 1., 1., 1.],\n          ...,\n          [1., 1., 1.,  ..., 1., 1., 1.],\n          [1., 1., 1.,  ..., 1., 1., 1.],\n          [1., 1., 1.,  ..., 1., 1., 1.]],\n\n         [[1., 1., 1.,  ..., 1., 1., 1.],\n          [1., 1., 1.,  ..., 1., 1., 1.],\n          [1., 1., 1.,  ..., 1., 1., 1.],\n          ...,\n          [1., 1., 1.,  ..., 1., 1., 1.],\n          [1., 1., 1.,  ..., 1., 1., 1.],\n          [1., 1., 1.,  ..., 1., 1., 1.]],\n\n         ...,\n\n         [[1., 1., 1.,  ..., 1., 1., 1.],\n          [1., 1., 1.,  ..., 1., 1., 1.],\n          [1., 1., 1.,  ..., 1., 1., 1.],\n          ...,\n          [1., 1., 1.,  ..., 1., 1., 1.],\n          [1., 1., 1.,  ..., 1., 1., 1.],\n          [1., 1., 1.,  ..., 1., 1., 1.]],\n\n         [[1., 1., 1.,  ..., 1., 1., 1.],\n          [1., 1., 1.,  ..., 1., 1., 1.],\n          [1., 1., 1.,  ..., 1., 1., 1.],\n          ...,\n          [1., 1., 1.,  ..., 1., 1., 1.],\n          [1., 1., 1.,  ..., 1., 1., 1.],\n          [1., 1., 1.,  ..., 1., 1., 1.]],\n\n         [[1., 1., 1.,  ..., 1., 1., 1.],\n          [1., 1., 1.,  ..., 1., 1., 1.],\n          [1., 1., 1.,  ..., 1., 1., 1.],\n          ...,\n          [1., 1., 1.,  ..., 1., 1., 1.],\n          [1., 1., 1.,  ..., 1., 1., 1.],\n          [1., 1., 1.,  ..., 1., 1., 1.]]]])]), 'type': 'audio'}"
+     ]
+    },
+    "current_outputs": [
+     "cat2",
+     "sca1",
+     "sep2",
+     "save",
+     "noise1",
+     "cat1",
+     "up",
+     "i2v1",
+     "sig1",
+     "sig2",
+     "adec",
+     "pos",
+     "clip",
+     "cond",
+     "pre",
+     "samp2",
+     "img",
+     "i2v2",
+     "ups",
+     "guide2",
+     "sep1",
+     "decode",
+     "video",
+     "empty",
+     "neg",
+     "avae",
+     "vae",
+     "unet",
+     "guide1",
+     "samp1",
+     "resize",
+     "alat",
+     "noise2",
+     "sca2"
+    ],
+    "timestamp": 1796674271730
+   },
+   "outputs": {},
+   "seed": 20261303
+  }
+ ],
+ "comfy_returncode_before_stop": null,
+ "state_after": {
+  "time": "2026-12-07 20:11:16 UTC",
+  "host": "rushuna",
+  "kernel": "6.8.0-155-generic",
+  "gpu": "NVIDIA GeForce RTX 3060, 580.196.07, 1 MiB, 12288 MiB, Enabled, 170.00 W, 170.00 W, 3, 16",
+  "compute_apps": "",
+  "free_b": "total        used        free      shared  buff/cache   available\nMem:     33579823104  1114329088 18030813184       28672 14919618560 32465494016\nSwap:     4294963200    87818240  4207144960",
+  "swap": "NAME      TYPE       SIZE     USED PRIO\n/swap.img file 4294963200 87818240   -2",
+  "vmstat": {
+   "pswpin": 176757,
+   "pswpout": 1077230
+  },
+  "ollama_procs": "1046 /usr/local/bin/ollama serve",
+  "comfy_procs": "13006 /bin/sh -c pgrep -af 'main.py --port'",
+  "apt_timers": [
+   "inactive",
+   "inactive",
+   "inactive"
+  ]
+ }
+}
