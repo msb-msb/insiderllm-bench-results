@@ -1,6 +1,6 @@
-# Qwen4-35B-A3B on low-end hardware (GTX 1650 4 GB, luvia, uncho): preparation only
+# Qwen4-35B-A3B on low-end hardware (GTX 1650 4 GB, luvia, uncho): preparation and load tests
 
-Pre-registration **DRAFT** (not locked, nothing run): `docs/candidates/qwen4-35b-a3b-lowend-2026-12.md`.
+Pre-registration **LOCKED 2026-12-09** (no scored invocation yet): `docs/candidates/qwen4-35b-a3b-lowend-2026-12.md`.
 
 So far this holds:
 - `miu-copy/`: the working copies on Miu's NVMe (`~/bench-models/qwen4-lowend-2026-12/`), copied 2026-12-07 from the LLM_repo mirror
@@ -11,3 +11,5 @@ So far this holds:
   bands.
 - `miu/` (2026-12-08): the Miu build at `1579b025` for sm_75 (`build-miu.sh`, `build-miu.out`, cmake/build logs) and the G11 load tests
   (`loadtest-miu.py`, `loadtest/`: run.log, results.jsonl, stderr per arm). The tests are not scored.
+- `cpu/` (2026-12-09): the CPU builds at `1579b025` and the G11 load tests on luvia and uncho (`loadtest-cpu.py`, results per rig). Not scored.
+- `harness/` (2026-12-09): the scored-run harness (`lowbench.py`, runs on each rig), the Miu-side stager for luvia's control (G7 steps 3-4) and Miu's user services.
