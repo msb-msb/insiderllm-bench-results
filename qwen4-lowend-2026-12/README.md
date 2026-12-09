@@ -9,3 +9,5 @@ So far this holds:
 - `active_bytes.py`, `active-bytes.txt`: per-token read bytes from the GGUF headers. Dense tensors are read every token; routed experts
   count at 8/256; `token_embd` and the n-gram table are row lookups; the MTP layer is excluded. These are the basis of the draft's speed
   bands.
+- `miu/` (2026-12-08): the Miu build at `1579b025` for sm_75 (`build-miu.sh`, `build-miu.out`, cmake/build logs) and the G11 load tests
+  (`loadtest-miu.py`, `loadtest/`: run.log, results.jsonl, stderr per arm). The tests are not scored.

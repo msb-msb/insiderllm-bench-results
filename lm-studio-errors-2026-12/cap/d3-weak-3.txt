@@ -1,0 +1,43 @@
+# 2026-12-07T23:16:18Z POST /v1/chat/completions tool-q08.json run 3
+{
+  "id": "chatcmpl-nhaxgonra5avk4cok9zjq",
+  "object": "chat.completion",
+  "created": 1796685378,
+  "model": "qwen_qwen3.5-0.8b",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "reasoning_content": "The user is asking for the current weather in Lisbon, Portugal in Celsius. I need to use the get_weather function with:\n- city name: \"Lisbon\" \n- unit: \"celsius\"\n\nThis is straightforward as no parameters are required from the user other than these specific values. I'll call the tool now.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "id": "bTIXyq6RnPQvhLSwisuqIPOtR2sjGedE",
+            "function": {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Lisbon\",\"unit\":\"celsius\"}"
+            }
+          }
+        ]
+      },
+      "logprobs": null,
+      "finish_reason": "tool_calls"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 325,
+    "completion_tokens": 112,
+    "total_tokens": 437,
+    "completion_tokens_details": {
+      "reasoning_tokens": 67
+    }
+  },
+  "stats": {
+    "total_draft_tokens_count": 123,
+    "accepted_draft_tokens_count": 70,
+    "rejected_draft_tokens_count": 53
+  },
+  "system_fingerprint": "qwen_qwen3.5-0.8b"
+}

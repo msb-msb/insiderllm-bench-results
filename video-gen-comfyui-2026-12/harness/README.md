@@ -16,6 +16,8 @@ committed (`9039f67e`) before any of this touched a GPU.
 | `prompts.json` | P-V, P-AN, NEG_AN, and the two template negatives verbatim (Wan, LTX). |
 | `run_arm.py` | One arm: machine state (kernel, driver, persistence, compute apps, apt timers), nvidia-smi at 200 ms, RAM at 1 s, fresh ComfyUI with the arm's flags, warm-up + 3 scored (or one load-test run), seconds from `/prompt` POST to `execution_success`, 120 min run cap, clips hashed and smoke-checked with PyAV. |
 | `run_loadtests.sh` | The load test for the rig it runs on. |
+| `run_scored.sh` | The scored arms for the rig it runs on, in G7 order (D11: both rigs at once), each arm through `void_check.py` with one re-run on a void (G6); Cell B arms climb the `--reserve-vram` 2 → 3 → 4 ladder (D8). Rushuna waits for its Ollama service to be stopped. Status line per event in `~/video-2026-12/runs/STATUS`. |
+| `void_check.py` | G6 void check per arm: errors (an OOM where completing is the question is a result), > 25% from the median, swap-in > 64 MiB, PCIe gate. |
 | `inputs/` | `vid-in-1280x704.png`, `vid-in-832x480.png`, `vid-in-768x512.png`, made by `inputs/make_video_inputs.py` from the image-gen CC0 photo (sha1 checked). |
 
 **Input hashes (sha256):** 1280×704 `285f77e9…eac19e0`, 832×480 `81e7e2dc…3dee49`, 768×512 `61f17e69…6d957`.

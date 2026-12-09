@@ -46,7 +46,9 @@ ARM_ROWS = {
     "V4-Q4": [13, 14, 11, 12, 4, 6], "V4-Q8": [15, 16, 11, 12, 4, 6],
     "V3-I8": [17, 19, 20, 21, 22], "V3-Q4": [18, 19, 20, 21, 22],
     "V5": [23, 24, 25, 26, 27], "V5-6G": [23, 24, 25, 26, 27], "V3-Q4-L": [18, 19, 20, 21, 22],
+    "V3-Q4-RV": [18, 19, 20, 21, 22], "V3-Q4-L-RV": [18, 19, 20, 21, 22],   # Cell B (D8), N from the ladder
 }
 # Workflow file per arm, and the ComfyUI launch flags G5 names.
-ARM_WORKFLOW = {"V3-Q4-L": "V3-Q4"}   # every other arm has its own workflows/<arm>.json
-ARM_FLAGS = {"V1-8G": ["--reserve-vram", "4"], "V5-6G": ["--reserve-vram", "6"], "V3-Q4-L": ["--disable-dynamic-vram"]}
+ARM_WORKFLOW = {"V3-Q4-L": "V3-Q4", "V3-Q4-RV": "V3-Q4", "V3-Q4-L-RV": "V3-Q4"}   # every other arm has its own workflows/<arm>.json
+ARM_FLAGS = {"V1-8G": ["--reserve-vram", "4"], "V5-6G": ["--reserve-vram", "6"], "V3-Q4-L": ["--disable-dynamic-vram"],
+             "V3-Q4-L-RV": ["--disable-dynamic-vram"]}   # Cell B adds --reserve-vram=N per rung (run_scored.sh)

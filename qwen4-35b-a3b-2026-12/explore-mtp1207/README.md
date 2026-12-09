@@ -18,8 +18,8 @@ Not scored and outside the pre-registration, so P6 stays a miss as scored.
   - All files were verified against the sha256 that HF publishes at 400b9113 (`SHA256SUMS`). The 12-04 files were not modified.
 - LLM_repo (ae):
   - Mirror: Miu `Storage_Disk_1/LLM_repo/unsloth-Qwen4-35B-A3B-GGUF-400b9113/`, hashed on Miu (MIRROR_VERIFIED 12-07).
-  - **Canonical copy on Rushuna: pending.** Rushuna was off-limits during CC#3's run, so under (ae) the download isn't finished until
-    that copy is hashed.
+  - Canonical: Rushuna `/mnt/llmdata/LLM_repo/unsloth-Qwen4-35B-A3B-GGUF-400b9113/`, copied from the Miu mirror 2026-12-07 14:46–14:51 PT
+    in a window CC#3 granted, then `sha256sum -c` on Rushuna (all OK, 14:53). The download is finished under (ae).
 
 ## Run
 - **Where:** Tamanna, RTX 3090, driver 580.196.07, llama.cpp b13012 (4066b9d4).
