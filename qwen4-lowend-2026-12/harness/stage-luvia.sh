@@ -12,6 +12,9 @@ while :; do
   case "$st" in staged) log "already staged"; exit 0;; need) break;; esac
   sleep 300
 done
+# 2026-12-09 (Mark): wait for Miu's own slot, i.e. until Miu's first scored result exists, so nothing runs while he's working on Miu.
+[ -e "$HOME/qwen4-lowend-2026-12/scored/results.jsonl" ] || log "luvia is waiting for its control; holding until Miu's run starts"
+until [ -e "$HOME/qwen4-lowend-2026-12/scored/results.jsonl" ]; do sleep 60; done
 until rsync -a "luvia:$RO/" "$REC/"; do log "results copy failed, retrying"; sleep 60; done
 [ "$(sha256sum < "$REC/results.jsonl")" = "$($X "sha256sum < $RO/results.jsonl")" ] || { log "STOP results.jsonl differs"; exit 1; }
 n=$(grep -cE '"tag": "L-IQ1-(lazy|ram)-[123]"' "$REC/results.jsonl"); [ "$n" = 6 ] || { log "STOP only $n of 6 IQ1_S results saved"; exit 1; }

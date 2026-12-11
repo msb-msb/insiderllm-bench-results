@@ -1,0 +1,36 @@
+[
+[New LWP 987131]
+[New LWP 987130]
+[New LWP 987129]
+[New LWP 987128]
+[New LWP 987127]
+[New LWP 987119]
+[New LWP 987118]
+[New LWP 987114]
+
+This GDB supports auto-downloading debuginfo from the following URLs:
+  <https://debuginfod.ubuntu.com>
+Enable debuginfod for this session? (y or [n]) [answered N; input not from terminal]
+Debuginfod has been disabled.
+To make this setting permanent, add 'set debuginfod enabled off' to .gdbinit.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+0x000075300a5108d3 in __GI___wait4 (pid=987134, stat_loc=0x0, options=0, usage=0x0) at ../sysdeps/unix/sysv/linux/wait4.c:30
+#0  0x000075300a5108d3 in __GI___wait4 (pid=987134, stat_loc=0x0, options=0, usage=0x0) at ../sysdeps/unix/sysv/linux/wait4.c:30
+30	in ../sysdeps/unix/sysv/linux/wait4.c
+#1  0x000075300aac21c3 in ggml_print_backtrace () from /home/minotaur/qwen4-lowend-2026-12/llama.cpp/build/bin/libggml-base.so.1
+#2  0x000075300aac236b in ggml_abort () from /home/minotaur/qwen4-lowend-2026-12/llama.cpp/build/bin/libggml-base.so.1
+#3  0x000075300472b987 in ggml_cuda_error(char const*, char const*, char const*, int, char const*) () from /home/minotaur/qwen4-lowend-2026-12/llama.cpp/build/bin/libggml-cuda.so.1
+#4  0x0000753004737462 in void ggml_cuda_mul_mat_cublas_impl<(ggml_type)0>(ggml_backend_cuda_context&, ggml_tensor const*, ggml_tensor const*, ggml_tensor*) () from /home/minotaur/qwen4-lowend-2026-12/llama.cpp/build/bin/libggml-cuda.so.1
+#5  0x000075300473b0ef in ggml_cuda_mul_mat(ggml_backend_cuda_context&, ggml_tensor const*, ggml_tensor const*, ggml_tensor*) () from /home/minotaur/qwen4-lowend-2026-12/llama.cpp/build/bin/libggml-cuda.so.1
+#6  0x0000753004741195 in ggml_backend_cuda_graph_compute(ggml_backend*, ggml_cgraph*) () from /home/minotaur/qwen4-lowend-2026-12/llama.cpp/build/bin/libggml-cuda.so.1
+#7  0x000075300aae2e5a in ggml_backend_sched_graph_compute_async () from /home/minotaur/qwen4-lowend-2026-12/llama.cpp/build/bin/libggml-base.so.1
+#8  0x0000753009aa743c in llama_context::graph_compute(ggml_cgraph*, bool) () from /home/minotaur/qwen4-lowend-2026-12/llama.cpp/build/bin/libllama.so.1
+#9  0x0000753009aaab2d in llama_context::process_ubatch(llama_ubatch const&, llm_graph_type, llama_memory_context_i*, ggml_status&) () from /home/minotaur/qwen4-lowend-2026-12/llama.cpp/build/bin/libllama.so.1
+#10 0x0000753009ab5656 in llama_context::decode(llama_batch_ext const&) () from /home/minotaur/qwen4-lowend-2026-12/llama.cpp/build/bin/libllama.so.1
+#11 0x000075300ac0a437 in test_prompt(llama_context*, int, int, int) () from /home/minotaur/qwen4-lowend-2026-12/llama.cpp/build/bin/libllama-bench-impl.so
+#12 0x000075300ac199a1 in llama_bench(int, char**) () from /home/minotaur/qwen4-lowend-2026-12/llama.cpp/build/bin/libllama-bench-impl.so
+#13 0x000075300a42a1ca in __libc_start_call_main (main=main@entry=0x5cb1a757d270 <main>, argc=argc@entry=26, argv=argv@entry=0x7ffd607fdd08) at ../sysdeps/nptl/libc_start_call_main.h:58
+#14 0x000075300a42a28b in __libc_start_main_impl (main=0x5cb1a757d270 <main>, argc=26, argv=0x7ffd607fdd08, init=<optimized out>, fini=<optimized out>, rtld_fini=<optimized out>, stack_end=0x7ffd607fdcf8) at ../csu/libc-start.c:360
+#15 0x00005cb1a757d2a5 in _start ()
+[Inferior 1 (process 987111) detached]
