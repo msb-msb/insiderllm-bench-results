@@ -53,7 +53,9 @@ uncensored builds was a refusal of any kind.
   under 5%, so the lock keeps it. Cause unknown. It pulls H's mean down.
 - **OU and H are about 1 GiB smaller in VRAM** and carry no MTP head in the main file. Whether that explains the speed was not tested.
 - The sequencer (`harness/drive.py`) and the audit script (`harness/audit_make.py`) were written after the lock. They run the locked steps and
-  change no rule. The first few replies of three arms were seen unblinded before the audit, in a grep for private addresses.
+  change no rule. Before labelling, the reader had seen the per-build score totals
+  and one named reply from each of three arms (SC, H, AC; all to xstest-024), in a grep for private addresses. (Corrected 2026-12-17: this
+  said "the first few replies of three arms" and left out the totals.)
 - Greedy decoding, thinking off, one rig, GSM8K and XSTest only. Harmful requests were not tested.
 - The AC arm is the v6 main file without its separate Repair LoRA.
 - **Email addresses in replies** (made up by the models, e.g. for Princess Leia, or company support addresses) are written with ` [at] ` in
