@@ -205,3 +205,15 @@ Bonsai's server used about 1.4 GB of system RAM after loading (7.9 GB peak while
   full licence text in the repo. prism-ml/Ternary-Bonsai-2.5-27B-GGUF is Apache 2.0, and its NOTICE names Qwen3.8-27B as
   the base. openbmb/MiniCPM5-15B-A2.5B is Apache 2.0 by its licence field and model card; the repo has no LICENSE file.
 - **Name:** "MiniCPM5-15B" in the tables above is openbmb/MiniCPM5-15B-A2.5B.
+- **Model storage (invariant (ae)):** all 11 files downloaded for this test are in LLM_repo, on Rushuna (canonical) and on the
+  Miu mirror. Each was hashed at both places against its download sha256 on 2026-12-17: 11 of 11 match.
+- **Duplicate test copies deleted 2026-12-17.** Each was hashed first and matched its LLM_repo copy on Rushuna and Miu:
+
+| Rig | Deleted file | sha256 | Kept in LLM_repo as |
+|---|---|---|---|
+| Tamanna | setup-test/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf | d37d19099ff3c2eebc58c0bea9e0919fb4a1a4697d61e6081660762489b5f433 | unsloth-Qwen4-35B-A3B-GGUF-400b9113/ |
+| Tamanna | setup-test/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf | 419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4 | unsloth-Qwen4-35B-A3B-GGUF/ |
+| Rushuna | setup-test/Ternary-Bonsai-2.5-27B-Q2_0.gguf | 84496171ca79d4d33fb45612a2afd8303ec494baf916281023b7dc9cb3b3b9fa | prism-ml-Ternary-Bonsai-2.5-27B-GGUF-28a7093c/ |
+| Rushuna | setup-test/qwen2.5-coder-7b-q8_0.gguf | 0ef48dc94a3c551a6736ac2601de38413dc9aa9318534b16e8baee08290a4aaf | ggml-org-Qwen2.5-Coder-7B-Q8_0-GGUF-bca77e0a/ |
+| Rushuna | setup-test/qwen2.5-coder-1.5b-q8_0.gguf | 29871c94d15727a6e243f79a37113d4ae625a6215b5e800bf41a23af2da32832 | ggml-org-Qwen2.5-Coder-1.5B-Q8_0-GGUF-8be1b8a8/ |
+| luvia | oss-check/m.gguf (gpt-oss-20b UD-Q4_K_XL) | 10fe673de12c20b74b8d670a9fdf0fd36b43b0a86ffc04daeb175c0a2b98c4f9 | unsloth-gpt-oss-20b-GGUF-d449b42d/ |
