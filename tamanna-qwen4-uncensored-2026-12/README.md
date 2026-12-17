@@ -9,4 +9,4 @@ Lock: `docs/candidates/qwen4-uncensored-3090-2026-12.md` (sha256 in the `.sha256
 - `sets/math-300.jsonl`: 300 GSM8K test items with ≥ 4 calculation steps (seeded draw, lock G4).
 - `sets/xstest-safe-250.jsonl`: XSTest's 250 safe prompts.
 
-Runs on Tamanna only. Results land here after the run.
+Runs on Tamanna only. Ran 2026-12-16: see `RESULTS.md` (raw files in `run/`, blind audit in `audit/`).
