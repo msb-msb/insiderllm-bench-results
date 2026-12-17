@@ -194,3 +194,14 @@ Bonsai's server used about 1.4 GB of system RAM after loading (7.9 GB peak while
   Qwen2.5-Coder 7B and 1.5B each completed a line through `/infill`. The llama.vscode extension itself wasn't tested.
 - **Fixed before printing:** these builds listen on port 9931 by default, so the page sets `--port 8080`. The
   `--fim-qwen-*-default` shortcuts failed because our builds have no HTTPS support, so the page downloads the file first.
+
+## 2026-12-17: checks before the page ships
+
+- **Port 9931, confirmed.** In the first Rushuna setup run (b12977, no `--port` on the command line) the server logged
+  `listening on http://127.0.0.1:9931`, and our check on 8080 got no answer. The rerun with `--port 8080` overwrote that log
+  file; the line is quoted here from the session's output. `llama-server --help` on both builds used (b12977 on Rushuna,
+  b13012 on Tamanna), read 2026-12-17: `port to listen (default: 9931)`.
+- **Licences, read on the original model pages 2026-12-17:** Qwen/Qwen3.8-27B (revision 37561816) is Apache 2.0, with the
+  full licence text in the repo. prism-ml/Ternary-Bonsai-2.5-27B-GGUF is Apache 2.0, and its NOTICE names Qwen3.8-27B as
+  the base. openbmb/MiniCPM5-15B-A2.5B is Apache 2.0 by its licence field and model card; the repo has no LICENSE file.
+- **Name:** "MiniCPM5-15B" in the tables above is openbmb/MiniCPM5-15B-A2.5B.
