@@ -12,12 +12,22 @@ What it does:
   * Computes where tensor data should end and reports any bytes after it. A
     remote-access payload was hidden there in the Nov 2026 Hugging Face "Mir2k" case.
   * Prints the file's sha256 (skip with --no-hash) and compares it with --compare-hash.
+  * With --reference, compares the file's tensor list with a known-good one (the
+    official release's .safetensors, another publisher's GGUF of the same model, or a
+    saved header JSON) and flags extra, missing or renamed tensors, changed shapes, and
+    metadata keys that neither the GGUF spec (gguf-py's key list) nor the reference
+    has. Extra data hidden as tensors sits inside the tensor table, so the
+    trailing-bytes check can't see it; this can. Added 2026-12-18 after a Krea 2 GGUF
+    turned up with two undeclared 6144x6144 tensors and four unknown 'egg_*' keys.
+  * --header-only runs the header checks on a partial file (for example the first few
+    MB fetched with an HTTP range request) and skips the size, trailing-bytes and
+    hash checks, which need the whole file.
 
 It can also scan a bare template with --template-file (a .jinja file, a
 tokenizer_config.json, or "-" for stdin).
 
 Exit codes: 0 = nothing flagged, 1 = something flagged (template pattern, trailing
-data, or hash mismatch), 2 = could not parse.
+data, hash mismatch, or a --reference difference), 2 = could not parse.
 
 This is a tripwire, not a verdict. A clean result does not make a model safe: it
 cannot see backdoors trained into the weights, and a careful attacker can phrase a
@@ -139,6 +149,118 @@ def parse_header(path):
     return version, kv, tensors, header_end
 
 
+# Prefixes some converters add or drop; compared without them.
+NAME_PREFIXES = ("model.diffusion_model.", "diffusion_model.", "transformer.", "model.")
+# Key namespaces whose sub-keys the spec leaves open (adapters, splits, imatrix info).
+OPEN_NAMESPACES = ("split.", "quantize.", "adapter.", "training.")
+# Keys outside gguf-py's list that are routine, so they're listed as INFO and not flagged:
+# tokenizer settings newer than the installed gguf-py, and quantizers' own provenance stamps.
+INFO_NAMESPACES = ("tokenizer.ggml.", "mradermacher.")
+
+
+def strip_prefix(name):
+    for p in NAME_PREFIXES:
+        if name.startswith(p):
+            return name[len(p):]
+    return name
+
+
+def known_key_patterns(arch):
+    """Literal keys and {placeholder} templates from gguf-py's Keys, as regexes."""
+    from gguf.constants import Keys
+    pats = set()
+    def walk(obj):
+        for v in vars(obj).values():
+            if isinstance(v, str) and "." in v:
+                pats.add(v)
+            elif isinstance(v, type):
+                walk(v)
+    walk(Keys)
+    out = []
+    for s in pats:
+        rx = re.escape(s).replace(re.escape("{arch}"), re.escape(arch or "") if arch else r"[^.]+")
+        rx = re.sub(r"\\\{[a-z_]+\\\}", r"[^.]+", rx)
+        out.append(re.compile(rx + r"$"))
+    return out
+
+
+def load_reference(path):
+    """Return (tensors {name: dims in GGUF order}, keys set or None, description)."""
+    with open(path, "rb") as f:
+        magic = f.read(4)
+    if magic == GGUF_MAGIC:
+        _, kv, tensors, _ = parse_header(path)
+        return {n: list(d) for n, d, _, _ in tensors}, set(kv), "GGUF"
+    if path.endswith(".safetensors"):
+        with open(path, "rb") as f:
+            n = struct.unpack("<Q", f.read(8))[0]
+            if n > MAX_STRING:
+                raise ValueError(f"safetensors header of {n:,} bytes is implausible")
+            hdr = json.loads(f.read(n))
+    else:
+        hdr = json.load(open(path))
+    if isinstance(hdr, dict) and isinstance(hdr.get("tensors"), list):   # a saved GGUF header listing
+        return ({t["name"]: list(t["dims"]) for t in hdr["tensors"]},
+                set(hdr.get("kv", {})) or None, "GGUF header JSON")
+    hdr = {k: v for k, v in hdr.items() if k != "__metadata__"}
+    # safetensors shapes are row-major; GGUF dims list the fastest axis first
+    return {k: list(reversed(v["shape"])) for k, v in hdr.items()}, None, "safetensors header"
+
+
+def compare_reference(kv, tensors, ref_path):
+    """Print differences from the reference; return True if anything is flagged."""
+    ref, ref_keys, kind = load_reference(ref_path)
+    print(f"\n== reference: {ref_path} ({kind}, {len(ref)} tensors)")
+    mine = {strip_prefix(n): list(d) for n, d, _, _ in tensors}
+    theirs = {strip_prefix(n): d for n, d in ref.items()}
+    shared = set(mine) & set(theirs)
+    flagged = False
+    if len(shared) < 0.5 * min(len(mine), len(theirs)):
+        print(f"   [WARN] only {len(shared)} of {len(mine)} tensor names match the reference: the two use different"
+              " naming schemes (for example llama.cpp's blk.* against Hugging Face names), so the tensor comparison"
+              " is skipped. Use a GGUF of the same model as the reference.")
+        return True
+    extra = sorted(set(mine) - set(theirs))
+    missing = sorted(set(theirs) - set(mine))
+    renamed = []
+    for m in list(missing):
+        twin = next((e for e in extra if mine[e] == theirs[m]), None)
+        if twin is not None:
+            renamed.append((m, twin)); missing.remove(m); extra.remove(twin)
+    for name in extra:
+        print(f"   [HIGH] extra tensor not in the reference: {name} {mine[name]}")
+    for old, new in renamed:
+        print(f"   [HIGH] tensor renamed? reference {old} -> file {new} {mine[new]}")
+    for name in missing:
+        print(f"   [WARN] tensor missing from the file: {name} {theirs[name]}")
+    bad_shape = [(n, mine[n], theirs[n]) for n in sorted(shared) if mine[n] != theirs[n]]
+    for n, a, b in bad_shape:
+        print(f"   [HIGH] shape differs: {n} file {a} reference {b}")
+    flagged = bool(extra or renamed or missing or bad_shape)
+    if not flagged:
+        print(f"   tensors: all {len(mine)} names and shapes match the reference")
+
+    arch = kv.get("general.architecture") if isinstance(kv.get("general.architecture"), str) else None
+    pats = known_key_patterns(arch)
+    unknown = [k for k in kv
+               if not k.startswith(OPEN_NAMESPACES)
+               and not any(p.match(k) for p in pats)
+               and not (ref_keys and k in ref_keys)]
+    # The file's own architecture prefix holds hyperparameters newer than gguf-py may know.
+    info = [k for k in unknown if k.startswith(INFO_NAMESPACES) or (arch and k.startswith(arch + "."))]
+    warn = [k for k in unknown if k not in info]
+    show = lambda v: v if not isinstance(v, str) else defang(v[:80])
+    for k in warn:
+        print(f"   [WARN] metadata key unknown to the GGUF spec and the reference: {k} = {show(kv[k])!r}")
+    if info:
+        print(f"   [INFO] {len(info)} key(s) under the architecture's own prefix, tokenizer.ggml.* or a quantizer's"
+              f" namespace that this gguf-py doesn't list (not flagged): {', '.join(info[:6])}"
+              + (" ..." if len(info) > 6 else ""))
+    if not unknown:
+        print(f"   metadata: all {len(kv)} keys are spec keys" + (" or in the reference" if ref_keys else ""))
+    return flagged or bool(warn)
+
+
 def tensor_nbytes(dims, ttype):
     n = 1
     for d in dims:
@@ -212,6 +334,10 @@ def main():
     ap.add_argument("--compare-hash", metavar="SHA256", help="expected sha256 from the publisher's file page")
     ap.add_argument("--no-hash", action="store_true", help="skip hashing the whole file")
     ap.add_argument("--no-template", action="store_true", help="don't print template text, only findings")
+    ap.add_argument("--reference", metavar="PATH", help="known-good tensor list to compare against: the official"
+                    " .safetensors (only its header is read), another GGUF of the same model, or a saved header JSON")
+    ap.add_argument("--header-only", action="store_true", help="the file is only the start of a GGUF (e.g. an HTTP"
+                    " range read): check the header, skip size, trailing-bytes and hash checks")
     args = ap.parse_args()
 
     if args.template_file:
@@ -232,7 +358,8 @@ def main():
 
     flagged = False
     size = os.path.getsize(args.gguf)
-    print(f"{args.gguf}\n   GGUF v{version}, {len(kv)} keys, {len(tensors)} tensors, file {size:,} bytes")
+    print(f"{args.gguf}\n   GGUF v{version}, {len(kv)} keys, {len(tensors)} tensors, "
+          + (f"header-only slice of {size:,} bytes" if args.header_only else f"file {size:,} bytes"))
     for k in ("general.name", "general.architecture", "general.size_label", "general.quantized_by", "general.url", "general.source.url", "general.repo_url"):
         if k in kv:
             print(f"   {k} = {defang(str(kv[k]))}")
@@ -244,7 +371,9 @@ def main():
     except (KeyError, ValueError) as e:
         print(f"   tensor size check skipped: {e}")
         data_end = None
-    if data_end is not None:
+    if args.header_only and data_end is not None:
+        print(f"   tensor data: starts at {data_start:,}, should end at {data_end:,} (not checked: header-only)")
+    elif data_end is not None:
         extra = size - data_end
         print(f"   tensor data: starts at {data_start:,}, should end at {data_end:,}")
         if extra < 0:
@@ -269,7 +398,17 @@ def main():
         print("   no chat template in the file (your runtime will use its own or a Modelfile's)")
     flagged |= report_templates(templates, not args.no_template)
 
-    if not args.no_hash:
+    if args.reference:
+        try:
+            flagged |= compare_reference(kv, tensors, args.reference)
+        except (OSError, ValueError, KeyError, json.JSONDecodeError) as e:
+            print(f"error: could not read reference {args.reference}: {e}", file=sys.stderr)
+            return 2
+
+    if args.header_only:
+        if args.compare_hash:
+            print("   --compare-hash ignored: a header-only slice can't be hashed against the full file")
+    elif not args.no_hash:
         digest = sha256_file(args.gguf)
         print(f"\n   sha256 {digest}")
         if args.compare_hash:
