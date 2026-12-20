@@ -1,5 +1,5 @@
 {
- "_status": "STAGED 2026-12-20, not merged. Merge when the photorealism page ships with these figures; set changelog_entry.date to the ship date. Needs the benchmark-table change in docs/drafts/benchmarks-image-rows/.",
+ "_status": "Merged into benchmarks.json v1.23.0 on 2026-12-20.",
  "_meta_changes": {
   "version": "1.23.0",
   "methodology_add": {
@@ -10,11 +10,11 @@
    "result.seconds_per_image": "Median wall-clock seconds per image over result.seconds_per_image_runs. Image rows only. result.first_image_cold_s is the discarded first image, model loading included.",
    "config.prompt_rewriter": "off | on (model) | null where the template has none. config.prompt_encoding_cached is true where the prompt repeated between runs, so text encoding is outside the figure.",
    "model.files": "Every file an image row loaded, with role, repo, commit, bytes and sha256. model.sha256 and file_size_* describe the diffusion model only.",
-   "model.license": "Licence name and what it allows for commercial use of the images, as read on the date given. Image rows only."
+   "model.license": "Licence name and what it allows for personal and for commercial use of the model and its images, plus any other conditions, as read on the date given. Image rows only."
   },
   "changelog_entry": {
    "version": "1.23.0",
-   "date": null,
+   "date": "2026-12-20",
    "changes": [
     "Added 5 image-generation rows, the first in this file, measured 2026-12-18 on rushuna's RTX 3060 12GB with ComfyUI v0.46.0: Z-Image-Turbo, Krea 2 Turbo, MOSS-Image-SFT and Qwen-Image-2.1-Turbo with and without its prompt enhancer (provenance.comparison_set image-gen-rushuna-2026-12-18).",
     "New fields for image rows: modality, result.seconds_per_image, result.seconds_per_image_runs, result.first_image_cold_s, config.steps, cfg, sampler, scheduler, prompt_rewriter and prompt_encoding_cached, model.files and model.license. Their tok/s fields are null by design.",
@@ -87,7 +87,8 @@
     ],
     "license": {
      "name": "Apache-2.0",
-     "commercial_use_of_images": "yes",
+     "personal_use": "yes",
+     "commercial_use": "yes",
      "read": "2026-12-18"
     }
    },
@@ -205,7 +206,9 @@
     ],
     "license": {
      "name": "Krea 2 Community License Agreement v.1",
-     "commercial_use_of_images": "only if company-wide annual revenue is under US$1,000,000; content filters required for any deployment",
+     "personal_use": "yes, free",
+     "commercial_use": "only if company-wide annual revenue (trailing 12 months, affiliates included) is under US$1,000,000",
+     "conditions": "content filters required for any deployment, commercial or not",
      "read": "2026-12-18"
     }
    },
@@ -325,7 +328,8 @@
     ],
     "license": {
      "name": "Apache-2.0",
-     "commercial_use_of_images": "yes",
+     "personal_use": "yes",
+     "commercial_use": "yes",
      "read": "2026-12-18"
     }
    },
@@ -443,7 +447,8 @@
     ],
     "license": {
      "name": "Qwen Research License Agreement",
-     "commercial_use_of_images": "no (research and evaluation only)",
+     "personal_use": "research/evaluation only",
+     "commercial_use": "no",
      "read": "2026-12-18"
     }
    },
@@ -571,7 +576,8 @@
     ],
     "license": {
      "name": "Qwen Research License Agreement",
-     "commercial_use_of_images": "no (research and evaluation only)",
+     "personal_use": "research/evaluation only",
+     "commercial_use": "no",
      "read": "2026-12-18"
     }
    },
