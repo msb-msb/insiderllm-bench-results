@@ -210,3 +210,33 @@ purpose. A prediction **hits** if the measured median falls inside its band.
   430 = 430, no name missing or added, every shape equal (GGUF dims reversed). KV keys are only
   `general.architecture = qwen_image`, `general.quantization_version = 2`, `general.file_type = 30`: no extra keys.
 - Not loaded into anything; the loader-node load test stays a go condition (G11.3).
+
+## Fill-in F2 (after the lock, before any file was loaded or any arm ran, 2026-12-18)
+
+Harness choices where the lock was silent. None changes an arm, a file, a band or a rule.
+
+- **Prompt rewriters.** Krea's and MOSS's templates also switch on a prompt rewriter by default (run on their own text
+  encoder). G5 says every arm uses prompt P1 and the G8 bases contain no rewriter time, so K-GG and M send P1 straight
+  to the text encoder. Only Q-PE runs a rewriter. A reader who runs those templates unchanged will wait longer.
+- **Q-PE seed.** The enhancer's sampling seed is set to the run's seed, as well as the noise seed. With a fixed seed
+  ComfyUI would cache the rewrite after the warm-up and the scored runs would time no enhancer. Each scored run
+  therefore has its own rewritten prompt, and all of them are kept in the record.
+- **M's negative prompt** is the template's own ("nsfw, worst quality, bad anatomy, watermark, jpeg artifact").
+- **Load lines.** v0.46.0's DynamicVRAM loader prints "N MB Staged", not "loaded completely/partially", for native
+  files (image-gen lock, A2 (a)). GGUF files still print the old line. So K-GG's and Q-GG's load predictions and R-C3
+  can be scored, and M's can't from the log: M's load is reported as staged MB and peak VRAM, not scored.
+- **Templates:** the installed templates (0.1.137) and the ones read for the lock have the same sampler settings; they
+  differ only in the text-generation node (`TextGenerate` against `TextGenerateV2`), with the same values. The harness uses V2.
+- **Transfer:** split into three `stream.py canon` processes with separate rows (3-8, 10-12, 13-15), same script and manifest.
+
+## Fill-in F3 (go conditions, before any scored arm, 2026-12-18)
+
+- **Transfer (G11.2):** all 13 rows on Rushuna's canonical store, stream hash = disk hash = table (finished 01:08:47 UTC
+  2026-12-19); all 13 mirrored to Miu with verified markers, no partials left. Re-hashed on Rushuna before linking: 13 of 13
+  match (`prep/rehash-before.jsonl`).
+- **Vetting:** `vet_gguf.py` (`e3a68cd8`) with `--reference` against Comfy-Org's official bf16 headers: Krea 430/430 and
+  Qwen Turbo 265/265 tensor names and shapes match, 0 trailing bytes, nothing flagged, for both.
+- **Load test (G11.3):** every file of all five arms loaded to its loader node on the pinned stack, and every graph
+  checked against `/object_info` with no problems (`prep/load-test.json`). No sampling was done.
+- **Stack:** fresh `uv pip freeze` is identical to the 2026-12-01 one. **State:** Ollama `inactive`, GPU 1 MiB with no
+  processes, persistence on, 170 W, swap 77 MiB already in use before the runs.

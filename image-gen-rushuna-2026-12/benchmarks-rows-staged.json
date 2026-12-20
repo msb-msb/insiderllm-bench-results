@@ -1,0 +1,631 @@
+{
+ "_status": "STAGED 2026-12-20, not merged. Merge when the photorealism page ships with these figures; set changelog_entry.date to the ship date. Needs the benchmark-table change in docs/drafts/benchmarks-image-rows/.",
+ "_meta_changes": {
+  "version": "1.23.0",
+  "methodology_add": {
+   "image_rows": "Rows with modality image-generation (from v1.23.0) are timed in seconds per image, not tokens per second, so generation_tok_s and prompt_tok_s are null by design. Each is the median of three seeds on one prompt after a discarded cold image. They measure speed and memory and say nothing about image quality."
+  },
+  "schema_add": {
+   "modality": "image-generation on image rows. Absent on every other row, which means text generation. Present from v1.23.0.",
+   "result.seconds_per_image": "Median wall-clock seconds per image over result.seconds_per_image_runs. Image rows only. result.first_image_cold_s is the discarded first image, model loading included.",
+   "config.prompt_rewriter": "off | on (model) | null where the template has none. config.prompt_encoding_cached is true where the prompt repeated between runs, so text encoding is outside the figure.",
+   "model.files": "Every file an image row loaded, with role, repo, commit, bytes and sha256. model.sha256 and file_size_* describe the diffusion model only.",
+   "model.license": "Licence name and what it allows for commercial use of the images, as read on the date given. Image rows only."
+  },
+  "changelog_entry": {
+   "version": "1.23.0",
+   "date": null,
+   "changes": [
+    "Added 5 image-generation rows, the first in this file, measured 2026-12-18 on rushuna's RTX 3060 12GB with ComfyUI v0.46.0: Z-Image-Turbo, Krea 2 Turbo, MOSS-Image-SFT and Qwen-Image-2.1-Turbo with and without its prompt enhancer (provenance.comparison_set image-gen-rushuna-2026-12-18).",
+    "New fields for image rows: modality, result.seconds_per_image, result.seconds_per_image_runs, result.first_image_cold_s, config.steps, cfg, sampler, scheduler, prompt_rewriter and prompt_encoding_cached, model.files and model.license. Their tok/s fields are null by design.",
+    "row_count 363 to 368. No existing row changed."
+   ]
+  }
+ },
+ "rows": [
+  {
+   "id": "rushuna-comfyui0460-z-image-turbo-bf16-1024-20261218",
+   "modality": "image-generation",
+   "measurement_type": "measured",
+   "date_measured": "2026-12-18",
+   "date_measured_precision": "day",
+   "hardware": {
+    "rig": "rushuna",
+    "gpu_count": 1,
+    "driver": "580.196.07",
+    "cpu": "Intel Core i7-7700 (4c/8t)",
+    "system_ram_gb": 32,
+    "system_ram_type": "DDR4-2133",
+    "system_ram_channels": 2,
+    "system_ram_bandwidth_gbs": 34,
+    "pcie": "3.0 x16 (gen 3 x16 at warm-up in every arm)",
+    "os": "Ubuntu 24.04, kernel 6.8.0-155",
+    "display_attached": null,
+    "gpu": "NVIDIA GeForce RTX 3060 12GB",
+    "vram_gb": 12,
+    "display_note": "Not recorded for this run; 1 MiB of VRAM in use at idle.",
+    "power_limit_w": 170
+   },
+   "model": {
+    "name": "Z-Image-Turbo",
+    "repo": "Tongyi-MAI/Z-Image-Turbo",
+    "architecture": "diffusion-transformer",
+    "params_total_b": 6,
+    "quant": "BF16",
+    "quant_source": "Comfy-Org",
+    "file_size_value": 12.31,
+    "file_size_unit": "GB",
+    "file_size_bytes": 12309866400,
+    "sha256": "2407613050b809ffdff18a4ac99af83ea6b95443ecebdf80e064a79c825574a6",
+    "sha256_verified_against": "upstream-lfs-oid",
+    "sha256_verified_at": "2026-12-18",
+    "files": [
+     {
+      "role": "diffusion_model",
+      "repo": "Comfy-Org/Z-Image-Turbo",
+      "commit": "6fc90a3b1b653e935a0d175e260736de25b84df5",
+      "path": "split_files/diffusion_models/z_image_turbo_bf16.safetensors",
+      "bytes": 12309866400,
+      "sha256": "2407613050b809ffdff18a4ac99af83ea6b95443ecebdf80e064a79c825574a6"
+     },
+     {
+      "role": "text_encoder",
+      "repo": "Comfy-Org/Z-Image-Turbo",
+      "commit": "6fc90a3b1b653e935a0d175e260736de25b84df5",
+      "path": "split_files/text_encoders/qwen_3_4b.safetensors",
+      "bytes": 8044982048,
+      "sha256": "6c671498573ac2f7a5501502ccce8d2b08ea6ca2f661c458e708f36b36edfc5a"
+     },
+     {
+      "role": "vae",
+      "repo": "Comfy-Org/Z-Image-Turbo",
+      "commit": "6fc90a3b1b653e935a0d175e260736de25b84df5",
+      "path": "split_files/vae/ae.safetensors",
+      "bytes": 335304388,
+      "sha256": "afc8e28272cd15db3919bacdb6918ce9c1ed22e96cb12c4d5ed0fba823529e38"
+     }
+    ],
+    "license": {
+     "name": "Apache-2.0",
+     "commercial_use_of_images": "yes",
+     "read": "2026-12-18"
+    }
+   },
+   "config": {
+    "flags": "main.py --port 8188 --disable-auto-launch --preview-method none",
+    "width": 1024,
+    "height": 1024,
+    "batch": 1,
+    "steps": 8,
+    "cfg": 1,
+    "sampler": "res_multistep",
+    "scheduler": "simple",
+    "comfyui_template": "image_z_image_turbo",
+    "prompt_rewriter": null,
+    "prompt_encoding_cached": true,
+    "context_depth_tokens": null,
+    "speculative_decoding": null
+   },
+   "result": {
+    "generation_tok_s": null,
+    "prompt_tok_s": null,
+    "seconds_per_image": 19.369,
+    "seconds_per_image_runs": [
+     19.357,
+     19.369,
+     19.389
+    ],
+    "first_image_cold_s": 184.558,
+    "status": "ok",
+    "vram_peak_mib": 11663,
+    "vram_used_gb": 12.2,
+    "system_ram_used_gb": null
+   },
+   "provenance": {
+    "engine": "ComfyUI",
+    "engine_build": "v0.46.0",
+    "engine_commit": "a277b5bf",
+    "custom_nodes": {},
+    "compute": "torch 2.14.1+cu130",
+    "harness": "run_arm.py: seconds from the /prompt POST to execution_success, median of three seeds after one discarded cold image",
+    "repetitions": 3,
+    "arm": "Z",
+    "comparison_set": "image-gen-rushuna-2026-12-18",
+    "prereg": {
+     "path": "docs/candidates/image-gen-rushuna-krea2-moss-qwenturbo-2026-12.md",
+     "sha256_at_lock_prefix": "6aedd2e2"
+    },
+    "methodology_note": "Pre-registered. One prompt, three seeds: a speed measurement, not a quality comparison. The prompt repeats, so its text encoding is cached after the first image and a new prompt takes longer. date_measured is US Pacific; the logs are UTC (2026-12-19).",
+    "source_article": "https://insiderllm.com/guides/best-photorealism-checkpoints-local-image-generation/",
+    "raw_log": "https://github.com/msb-msb/insiderllm-bench-results/tree/main/image-gen-rushuna-2026-12/rushuna-2026-12-18/Z"
+   },
+   "notes": "Bridge arm: 19.362 s on 2026-12-01 on the same rig and ComfyUI version."
+  },
+  {
+   "id": "rushuna-comfyui0460-krea2-turbo-q4km-1024-20261218",
+   "modality": "image-generation",
+   "measurement_type": "measured",
+   "date_measured": "2026-12-18",
+   "date_measured_precision": "day",
+   "hardware": {
+    "rig": "rushuna",
+    "gpu_count": 1,
+    "driver": "580.196.07",
+    "cpu": "Intel Core i7-7700 (4c/8t)",
+    "system_ram_gb": 32,
+    "system_ram_type": "DDR4-2133",
+    "system_ram_channels": 2,
+    "system_ram_bandwidth_gbs": 34,
+    "pcie": "3.0 x16 (gen 3 x16 at warm-up in every arm)",
+    "os": "Ubuntu 24.04, kernel 6.8.0-155",
+    "display_attached": null,
+    "gpu": "NVIDIA GeForce RTX 3060 12GB",
+    "vram_gb": 12,
+    "display_note": "Not recorded for this run; 1 MiB of VRAM in use at idle.",
+    "power_limit_w": 170
+   },
+   "model": {
+    "name": "Krea 2 Turbo",
+    "repo": "krea/Krea-2-Turbo",
+    "architecture": "diffusion-transformer",
+    "params_total_b": 12,
+    "quant": "Q4_K_M (4.93 bpw)",
+    "quant_source": "byteshape",
+    "file_size_value": 7.9,
+    "file_size_unit": "GB",
+    "file_size_bytes": 7896364064,
+    "sha256": "1b4ddd78579a2ebee4b1b5c7fddc179d5cc1c13f654ca640a502ded266152df0",
+    "sha256_verified_against": "upstream-lfs-oid",
+    "sha256_verified_at": "2026-12-18",
+    "files": [
+     {
+      "role": "diffusion_model",
+      "repo": "byteshape/Krea-2-Turbo-GGUF",
+      "commit": "086f4b961740a430c8799cdf8441dc3bea57a47a",
+      "path": "Krea-2-Turbo-Q4_K_M-4.93bpw.gguf",
+      "bytes": 7896364064,
+      "sha256": "1b4ddd78579a2ebee4b1b5c7fddc179d5cc1c13f654ca640a502ded266152df0"
+     },
+     {
+      "role": "text_encoder",
+      "repo": "Comfy-Org/Krea-2",
+      "commit": "588feaf955b08b9ac4723eeb751752ab045dba71",
+      "path": "text_encoders/qwen3vl_4b_fp8_scaled.safetensors",
+      "bytes": 5242467968,
+      "sha256": "54bd5144df0bbc25dd6ccadfcb826b521445a1b06ae5a42570bdd2974ca87094"
+     },
+     {
+      "role": "vae",
+      "repo": "Comfy-Org/Krea-2",
+      "commit": "588feaf955b08b9ac4723eeb751752ab045dba71",
+      "path": "vae/qwen_image_vae.safetensors",
+      "bytes": 253806246,
+      "sha256": "a70580f0213e67967ee9c95f05bb400e8fb08307e017a924bf3441223e023d1f"
+     }
+    ],
+    "license": {
+     "name": "Krea 2 Community License Agreement v.1",
+     "commercial_use_of_images": "only if company-wide annual revenue is under US$1,000,000; content filters required for any deployment",
+     "read": "2026-12-18"
+    }
+   },
+   "config": {
+    "flags": "main.py --port 8188 --disable-auto-launch --preview-method none",
+    "width": 1024,
+    "height": 1024,
+    "batch": 1,
+    "steps": 8,
+    "cfg": 1,
+    "sampler": "euler",
+    "scheduler": "simple",
+    "comfyui_template": "image_krea2_turbo_t2i",
+    "prompt_rewriter": "off",
+    "prompt_encoding_cached": true,
+    "context_depth_tokens": null,
+    "speculative_decoding": null
+   },
+   "result": {
+    "generation_tok_s": null,
+    "prompt_tok_s": null,
+    "seconds_per_image": 50.259,
+    "seconds_per_image_runs": [
+     50.445,
+     50.259,
+     50.254
+    ],
+    "first_image_cold_s": 141.739,
+    "status": "ok",
+    "vram_peak_mib": 10609,
+    "vram_used_gb": 11.1,
+    "system_ram_used_gb": null
+   },
+   "provenance": {
+    "engine": "ComfyUI",
+    "engine_build": "v0.46.0",
+    "engine_commit": "a277b5bf",
+    "custom_nodes": {
+     "ComfyUI-GGUF": "6ea2651e"
+    },
+    "compute": "torch 2.14.1+cu130",
+    "harness": "run_arm.py: seconds from the /prompt POST to execution_success, median of three seeds after one discarded cold image",
+    "repetitions": 3,
+    "arm": "K-GG",
+    "comparison_set": "image-gen-rushuna-2026-12-18",
+    "prereg": {
+     "path": "docs/candidates/image-gen-rushuna-krea2-moss-qwenturbo-2026-12.md",
+     "sha256_at_lock_prefix": "6aedd2e2"
+    },
+    "methodology_note": "Pre-registered. One prompt, three seeds: a speed measurement, not a quality comparison. The prompt repeats, so its text encoding is cached after the first image and a new prompt takes longer. date_measured is US Pacific; the logs are UTC (2026-12-19).",
+    "source_article": "https://insiderllm.com/guides/best-photorealism-checkpoints-local-image-generation/",
+    "raw_log": "https://github.com/msb-msb/insiderllm-bench-results/tree/main/image-gen-rushuna-2026-12/rushuna-2026-12-18/K-GG"
+   },
+   "notes": "The template's prompt rewriter, on by default, was off. The transformer loaded completely; about 0.9 GB of it moved out for each VAE decode. The template's style LoRA was left out."
+  },
+  {
+   "id": "rushuna-comfyui0460-moss-image-sft-int8-1024-20261218",
+   "modality": "image-generation",
+   "measurement_type": "measured",
+   "date_measured": "2026-12-18",
+   "date_measured_precision": "day",
+   "hardware": {
+    "rig": "rushuna",
+    "gpu_count": 1,
+    "driver": "580.196.07",
+    "cpu": "Intel Core i7-7700 (4c/8t)",
+    "system_ram_gb": 32,
+    "system_ram_type": "DDR4-2133",
+    "system_ram_channels": 2,
+    "system_ram_bandwidth_gbs": 34,
+    "pcie": "3.0 x16 (gen 3 x16 at warm-up in every arm)",
+    "os": "Ubuntu 24.04, kernel 6.8.0-155",
+    "display_attached": null,
+    "gpu": "NVIDIA GeForce RTX 3060 12GB",
+    "vram_gb": 12,
+    "display_note": "Not recorded for this run; 1 MiB of VRAM in use at idle.",
+    "power_limit_w": 170
+   },
+   "model": {
+    "name": "MOSS-Image-SFT",
+    "repo": "OpenMOSS-Team/MOSS-Image-SFT",
+    "architecture": "diffusion-transformer",
+    "params_total_b": 5.1,
+    "quant": "INT8 (convrot)",
+    "quant_source": "Comfy-Org",
+    "file_size_value": 5.41,
+    "file_size_unit": "GB",
+    "file_size_bytes": 5413698958,
+    "sha256": "b4d1475bc7eeffd7b809e82ea13a1fba1fb85c4e18365af3813722faa5c0fe4f",
+    "sha256_verified_against": "upstream-lfs-oid",
+    "sha256_verified_at": "2026-12-18",
+    "files": [
+     {
+      "role": "diffusion_model",
+      "repo": "Comfy-Org/MOSS-Image",
+      "commit": "2929efe3cdd506c0a430bcfca70a9a8d805cc095",
+      "path": "diffusion_models/moss_image_sft_int8_convrot.safetensors",
+      "bytes": 5413698958,
+      "sha256": "b4d1475bc7eeffd7b809e82ea13a1fba1fb85c4e18365af3813722faa5c0fe4f"
+     },
+     {
+      "role": "text_encoder",
+      "repo": "Comfy-Org/MOSS-Image",
+      "commit": "2929efe3cdd506c0a430bcfca70a9a8d805cc095",
+      "path": "text_encoders/qwen3.5_9b_w4a8_gptq.safetensors",
+      "bytes": 7343591088,
+      "sha256": "4cc6a1543ad2061806da46f35f90cadb4801dcba246c44782cf42ec0feb6407c"
+     },
+     {
+      "role": "vae",
+      "repo": "Comfy-Org/MOSS-Image",
+      "commit": "2929efe3cdd506c0a430bcfca70a9a8d805cc095",
+      "path": "vae/flux2-vae_small.safetensors",
+      "bytes": 249521340,
+      "sha256": "d8d52ba036475f5fb07c8b435e176d3d97ebfa82f0d1a1c317f9cc1e25bd013b"
+     }
+    ],
+    "license": {
+     "name": "Apache-2.0",
+     "commercial_use_of_images": "yes",
+     "read": "2026-12-18"
+    }
+   },
+   "config": {
+    "flags": "main.py --port 8188 --disable-auto-launch --preview-method none",
+    "width": 1024,
+    "height": 1024,
+    "batch": 1,
+    "steps": 25,
+    "cfg": 2.5,
+    "sampler": "er_sde",
+    "scheduler": "simple",
+    "comfyui_template": "image_moss_image_t2i",
+    "prompt_rewriter": "off",
+    "prompt_encoding_cached": true,
+    "context_depth_tokens": null,
+    "speculative_decoding": null
+   },
+   "result": {
+    "generation_tok_s": null,
+    "prompt_tok_s": null,
+    "seconds_per_image": 39.446,
+    "seconds_per_image_runs": [
+     39.393,
+     39.446,
+     39.452
+    ],
+    "first_image_cold_s": 130.248,
+    "status": "ok",
+    "vram_peak_mib": 10881,
+    "vram_used_gb": 11.4,
+    "system_ram_used_gb": null
+   },
+   "provenance": {
+    "engine": "ComfyUI",
+    "engine_build": "v0.46.0",
+    "engine_commit": "a277b5bf",
+    "custom_nodes": {},
+    "compute": "torch 2.14.1+cu130",
+    "harness": "run_arm.py: seconds from the /prompt POST to execution_success, median of three seeds after one discarded cold image",
+    "repetitions": 3,
+    "arm": "M",
+    "comparison_set": "image-gen-rushuna-2026-12-18",
+    "prereg": {
+     "path": "docs/candidates/image-gen-rushuna-krea2-moss-qwenturbo-2026-12.md",
+     "sha256_at_lock_prefix": "6aedd2e2"
+    },
+    "methodology_note": "Pre-registered. One prompt, three seeds: a speed measurement, not a quality comparison. The prompt repeats, so its text encoding is cached after the first image and a new prompt takes longer. date_measured is US Pacific; the logs are UTC (2026-12-19).",
+    "source_article": "https://insiderllm.com/guides/best-photorealism-checkpoints-local-image-generation/",
+    "raw_log": "https://github.com/msb-msb/insiderllm-bench-results/tree/main/image-gen-rushuna-2026-12/rushuna-2026-12-18/M"
+   },
+   "notes": "The template's prompt rewriter, on by default, was off. 25 steps and CFG 2.5 are the ComfyUI template's; the model card defaults to 50 steps and CFG 3, not run."
+  },
+  {
+   "id": "rushuna-comfyui0460-qwen-image-21-turbo-q4km-1024-20261218",
+   "modality": "image-generation",
+   "measurement_type": "measured",
+   "date_measured": "2026-12-18",
+   "date_measured_precision": "day",
+   "hardware": {
+    "rig": "rushuna",
+    "gpu_count": 1,
+    "driver": "580.196.07",
+    "cpu": "Intel Core i7-7700 (4c/8t)",
+    "system_ram_gb": 32,
+    "system_ram_type": "DDR4-2133",
+    "system_ram_channels": 2,
+    "system_ram_bandwidth_gbs": 34,
+    "pcie": "3.0 x16 (gen 3 x16 at warm-up in every arm)",
+    "os": "Ubuntu 24.04, kernel 6.8.0-155",
+    "display_attached": null,
+    "gpu": "NVIDIA GeForce RTX 3060 12GB",
+    "vram_gb": 12,
+    "display_note": "Not recorded for this run; 1 MiB of VRAM in use at idle.",
+    "power_limit_w": 170
+   },
+   "model": {
+    "name": "Qwen-Image-2.1-Turbo",
+    "repo": "Qwen/Qwen-Image-2.1-Turbo",
+    "architecture": "diffusion-transformer",
+    "params_total_b": 7,
+    "quant": "Q4_K_M",
+    "quant_source": "unsloth",
+    "file_size_value": 4.2,
+    "file_size_unit": "GB",
+    "file_size_bytes": 4199565120,
+    "sha256": "8940e8b522af886e0c0f5afddf720e82dd223cb9a43580b5f61c4d740452ac20",
+    "sha256_verified_against": "upstream-lfs-oid",
+    "sha256_verified_at": "2026-12-18",
+    "files": [
+     {
+      "role": "diffusion_model",
+      "repo": "unsloth/Qwen-Image-2.1-Turbo-GGUF",
+      "commit": "bd53e520a64472adaff780da0b2f2d7eb1605e30",
+      "path": "qwen-image-2.1-turbo-Q4_K_M.gguf",
+      "bytes": 4199565120,
+      "sha256": "8940e8b522af886e0c0f5afddf720e82dd223cb9a43580b5f61c4d740452ac20"
+     },
+     {
+      "role": "text_encoder",
+      "repo": "Comfy-Org/Qwen-Image-2.1",
+      "commit": "aacf31a6d48e707f352ecba714cee0680da3479b",
+      "path": "text_encoders/qwen3vl_8b_int8_convrot.safetensors",
+      "bytes": 9350798360,
+      "sha256": "8bfd0f6e12abf2d2d697ecc888e5e90b0d6741d6708f05799f53afa560452e8f"
+     },
+     {
+      "role": "vae",
+      "repo": "Comfy-Org/Qwen-Image-2.1",
+      "commit": "aacf31a6d48e707f352ecba714cee0680da3479b",
+      "path": "vae/qwen_image_2.1_vae_bf16.safetensors",
+      "bytes": 675509688,
+      "sha256": "bb21f7473051e1ac368515dd3f2e15cd44d7a11748ee8823e1ddca3e4876b7c9"
+     }
+    ],
+    "license": {
+     "name": "Qwen Research License Agreement",
+     "commercial_use_of_images": "no (research and evaluation only)",
+     "read": "2026-12-18"
+    }
+   },
+   "config": {
+    "flags": "main.py --port 8188 --disable-auto-launch --preview-method none",
+    "width": 1024,
+    "height": 1024,
+    "batch": 1,
+    "steps": 8,
+    "cfg": 1,
+    "sampler": "euler",
+    "scheduler": "ManualSigmas from the template",
+    "comfyui_template": "image_qwen_image_2_1_turbo_t2i",
+    "prompt_rewriter": "off",
+    "prompt_encoding_cached": true,
+    "context_depth_tokens": null,
+    "speculative_decoding": null
+   },
+   "result": {
+    "generation_tok_s": null,
+    "prompt_tok_s": null,
+    "seconds_per_image": 27.505,
+    "seconds_per_image_runs": [
+     27.458,
+     27.505,
+     27.539
+    ],
+    "first_image_cold_s": 124.308,
+    "status": "ok",
+    "vram_peak_mib": 11575,
+    "vram_used_gb": 12.1,
+    "system_ram_used_gb": null
+   },
+   "provenance": {
+    "engine": "ComfyUI",
+    "engine_build": "v0.46.0",
+    "engine_commit": "a277b5bf",
+    "custom_nodes": {
+     "ComfyUI-GGUF": "6ea2651e"
+    },
+    "compute": "torch 2.14.1+cu130",
+    "harness": "run_arm.py: seconds from the /prompt POST to execution_success, median of three seeds after one discarded cold image",
+    "repetitions": 3,
+    "arm": "Q-GG",
+    "comparison_set": "image-gen-rushuna-2026-12-18",
+    "prereg": {
+     "path": "docs/candidates/image-gen-rushuna-krea2-moss-qwenturbo-2026-12.md",
+     "sha256_at_lock_prefix": "6aedd2e2"
+    },
+    "methodology_note": "Pre-registered. One prompt, three seeds: a speed measurement, not a quality comparison. The prompt repeats, so its text encoding is cached after the first image and a new prompt takes longer. date_measured is US Pacific; the logs are UTC (2026-12-19).",
+    "source_article": "https://insiderllm.com/guides/best-photorealism-checkpoints-local-image-generation/",
+    "raw_log": "https://github.com/msb-msb/insiderllm-bench-results/tree/main/image-gen-rushuna-2026-12/rushuna-2026-12-18/Q-GG"
+   },
+   "notes": "The template's prompt enhancer was off. The transformer loaded completely."
+  },
+  {
+   "id": "rushuna-comfyui0460-qwen-image-21-turbo-q4km-enhancer-1024-20261218",
+   "modality": "image-generation",
+   "measurement_type": "measured",
+   "date_measured": "2026-12-18",
+   "date_measured_precision": "day",
+   "hardware": {
+    "rig": "rushuna",
+    "gpu_count": 1,
+    "driver": "580.196.07",
+    "cpu": "Intel Core i7-7700 (4c/8t)",
+    "system_ram_gb": 32,
+    "system_ram_type": "DDR4-2133",
+    "system_ram_channels": 2,
+    "system_ram_bandwidth_gbs": 34,
+    "pcie": "3.0 x16 (gen 3 x16 at warm-up in every arm)",
+    "os": "Ubuntu 24.04, kernel 6.8.0-155",
+    "display_attached": null,
+    "gpu": "NVIDIA GeForce RTX 3060 12GB",
+    "vram_gb": 12,
+    "display_note": "Not recorded for this run; 1 MiB of VRAM in use at idle.",
+    "power_limit_w": 170
+   },
+   "model": {
+    "name": "Qwen-Image-2.1-Turbo",
+    "repo": "Qwen/Qwen-Image-2.1-Turbo",
+    "architecture": "diffusion-transformer",
+    "params_total_b": 7,
+    "quant": "Q4_K_M",
+    "quant_source": "unsloth",
+    "file_size_value": 4.2,
+    "file_size_unit": "GB",
+    "file_size_bytes": 4199565120,
+    "sha256": "8940e8b522af886e0c0f5afddf720e82dd223cb9a43580b5f61c4d740452ac20",
+    "sha256_verified_against": "upstream-lfs-oid",
+    "sha256_verified_at": "2026-12-18",
+    "files": [
+     {
+      "role": "diffusion_model",
+      "repo": "unsloth/Qwen-Image-2.1-Turbo-GGUF",
+      "commit": "bd53e520a64472adaff780da0b2f2d7eb1605e30",
+      "path": "qwen-image-2.1-turbo-Q4_K_M.gguf",
+      "bytes": 4199565120,
+      "sha256": "8940e8b522af886e0c0f5afddf720e82dd223cb9a43580b5f61c4d740452ac20"
+     },
+     {
+      "role": "text_encoder",
+      "repo": "Comfy-Org/Qwen-Image-2.1",
+      "commit": "aacf31a6d48e707f352ecba714cee0680da3479b",
+      "path": "text_encoders/qwen3vl_8b_int8_convrot.safetensors",
+      "bytes": 9350798360,
+      "sha256": "8bfd0f6e12abf2d2d697ecc888e5e90b0d6741d6708f05799f53afa560452e8f"
+     },
+     {
+      "role": "vae",
+      "repo": "Comfy-Org/Qwen-Image-2.1",
+      "commit": "aacf31a6d48e707f352ecba714cee0680da3479b",
+      "path": "vae/qwen_image_2.1_vae_bf16.safetensors",
+      "bytes": 675509688,
+      "sha256": "bb21f7473051e1ac368515dd3f2e15cd44d7a11748ee8823e1ddca3e4876b7c9"
+     },
+     {
+      "role": "prompt_enhancer",
+      "repo": "Comfy-Org/Qwen-Image-2.1",
+      "commit": "aacf31a6d48e707f352ecba714cee0680da3479b",
+      "path": "text_encoders/qwen3.5_9b_qwen_image_2.1_pe_t2i_w4a8.safetensors",
+      "bytes": 6724090764,
+      "sha256": "bdc244869e71e91f9e66638dd85872d8906ac26ce24ef9f32fecbc488e6bc708"
+     }
+    ],
+    "license": {
+     "name": "Qwen Research License Agreement",
+     "commercial_use_of_images": "no (research and evaluation only)",
+     "read": "2026-12-18"
+    }
+   },
+   "config": {
+    "flags": "main.py --port 8188 --disable-auto-launch --preview-method none",
+    "width": 1024,
+    "height": 1024,
+    "batch": 1,
+    "steps": 8,
+    "cfg": 1,
+    "sampler": "euler",
+    "scheduler": "ManualSigmas from the template",
+    "comfyui_template": "image_qwen_image_2_1_turbo_t2i",
+    "prompt_rewriter": "on (9B, w4a8)",
+    "prompt_encoding_cached": false,
+    "context_depth_tokens": null,
+    "speculative_decoding": null
+   },
+   "result": {
+    "generation_tok_s": null,
+    "prompt_tok_s": null,
+    "seconds_per_image": 87.147,
+    "seconds_per_image_runs": [
+     89.803,
+     85.509,
+     87.147
+    ],
+    "first_image_cold_s": 160.637,
+    "status": "ok",
+    "vram_peak_mib": 11631,
+    "vram_used_gb": 12.2,
+    "system_ram_used_gb": null
+   },
+   "provenance": {
+    "engine": "ComfyUI",
+    "engine_build": "v0.46.0",
+    "engine_commit": "a277b5bf",
+    "custom_nodes": {
+     "ComfyUI-GGUF": "6ea2651e"
+    },
+    "compute": "torch 2.14.1+cu130",
+    "harness": "run_arm.py: seconds from the /prompt POST to execution_success, median of three seeds after one discarded cold image",
+    "repetitions": 3,
+    "arm": "Q-PE",
+    "comparison_set": "image-gen-rushuna-2026-12-18",
+    "prereg": {
+     "path": "docs/candidates/image-gen-rushuna-krea2-moss-qwenturbo-2026-12.md",
+     "sha256_at_lock_prefix": "6aedd2e2"
+    },
+    "methodology_note": "Pre-registered. One prompt, three seeds: a speed measurement, not a quality comparison. The prompt is rewritten and encoded inside every timed run. date_measured is US Pacific; the logs are UTC (2026-12-19).",
+    "source_article": "https://insiderllm.com/guides/best-photorealism-checkpoints-local-image-generation/",
+    "raw_log": "https://github.com/msb-msb/insiderllm-bench-results/tree/main/image-gen-rushuna-2026-12/rushuna-2026-12-18/Q-PE"
+   },
+   "notes": "Rewrites and re-encodes the prompt for every image. In the first scored run about 9 s went on generating 360 tokens, 25 s on sampling and, by subtraction, about 55 s on loading, unloading, encoding and decoding: the three models don't fit in 12 GB together."
+  }
+ ]
+}
