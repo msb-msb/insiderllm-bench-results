@@ -1,0 +1,5 @@
+EXPLORATORY, NOT PRE-REGISTERED. start 2026-12-23T13:07:48+00:00
+cooldown waited 0s (before the 20-min cap starts)
+bench rc=0 2026-12-23T13:14:16+00:00
+cli rc=0 (124 = cap) 2026-12-23T13:18:09+00:00
+EXPLORE_DONE 2026-12-23T13:18:09+00:00
