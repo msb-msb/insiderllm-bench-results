@@ -18,7 +18,7 @@ One run each at each engine's default sampling, so the token counts move between
 
 The chat template decides. With nothing set, the prompt it builds ends in an open `<think>` tag, the same as when thinking is switched on. With `enable_thinking` false it ends in an empty, closed pair. The rendered prompts are at the top of `llamacpp.txt`.
 
-The template inside the file we ran is byte-identical to the one Qwen publishes for the 9B (7,756 bytes, sha256 `a4aee8afcf2e…`). Qwen publishes that same template for the 4B, 27B and 35B-A3B. The 0.8B and 2B have a different one (`273d8e0e683b…`) that leaves thinking off unless asked. We read those templates but ran only the 9B here. Ollama goes its own way on the 2B: in our run on 2026-12-04, Ollama 0.40.21 had it thinking by default (`under-3b-article-commands-2026-12-04`).
+The template inside the file we ran is byte-identical to the one Qwen publishes for the 9B (7,756 bytes, sha256 `a4aee8afcf2e…`). Qwen publishes that same template for the 4B, 27B and 35B-A3B. The 0.8B and 2B have a different one (`273d8e0e683b…`) that leaves thinking off unless asked. We read those templates but ran only the 9B here. The engines don't follow that on the 2B: in our runs on 2026-12-04, both llama.cpp and Ollama 0.40.21 had it thinking by default (`under-3b-article-commands-2026-12-04`).
 
 ## Setup
 
