@@ -1,0 +1,248 @@
+=== MIU HEADLESS BENCH  2026-07-28T09:41:26-07:00 ===
+
+=== DMIDECODE MEMORY ===
+	Error Correction Type: None
+	Size: 16 GB
+	Locator: ChannelA-DIMM0
+	Bank Locator: BANK 0
+	Type: DDR4
+	Type Detail: Synchronous Unbuffered (Unregistered)
+	Speed: 2667 MT/s
+	Manufacturer: Samsung
+	Part Number: M378A2K43DB1-CTD    
+	Rank: 2
+	Configured Memory Speed: 2667 MT/s
+	Configured Voltage: 1.2 V
+	Size: 16 GB
+	Locator: ChannelA-DIMM1
+	Bank Locator: BANK 1
+	Type: DDR4
+	Type Detail: Synchronous Unbuffered (Unregistered)
+	Speed: 2667 MT/s
+	Manufacturer: Samsung
+	Part Number: M378A2K43DB1-CTD    
+	Rank: 2
+	Configured Memory Speed: 2667 MT/s
+	Configured Voltage: 1.2 V
+	Size: 16 GB
+	Locator: ChannelB-DIMM0
+	Bank Locator: BANK 2
+	Type: DDR4
+	Type Detail: Synchronous Unbuffered (Unregistered)
+	Speed: 2667 MT/s
+	Manufacturer: Samsung
+	Part Number: M378A2K43DB1-CTD    
+	Rank: 2
+	Configured Memory Speed: 2667 MT/s
+	Configured Voltage: 1.2 V
+	Size: 16 GB
+	Locator: ChannelB-DIMM1
+	Bank Locator: BANK 3
+	Type: DDR4
+	Type Detail: Synchronous Unbuffered (Unregistered)
+	Speed: 2667 MT/s
+	Manufacturer: Samsung
+	Part Number: M378A2K43DB1-CTD    
+	Rank: 2
+	Configured Memory Speed: 2667 MT/s
+	Configured Voltage: 1.2 V
+
+=== BASEBOARD ===
+	Manufacturer: ASRock
+	Product Name: B365M Pro4
+
+=== stopping lightdm ===
+lightdm is-active: inactive
+Xorg processes still up: 0
+=== resetting swap (may take a minute) ===
+
+=== HEADLESS BASELINE ===
+memory.total [MiB], memory.used [MiB], memory.free [MiB], pcie.link.gen.max, pcie.link.width.max, driver_version
+24576 MiB, 9 MiB, 24115 MiB, 3, 16, 580.159.03
+MemTotal:       65774440 kB
+MemAvailable:   63009620 kB
+SwapTotal:      10485752 kB
+SwapFree:       10485752 kB
+lightdm: inactive | Xorg: 0
+processes on GPU:
+pid, used_gpu_memory [MiB]
+
+===== -ncmoe 0  -d 0,4096,8192 =====
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 24123 MiB):
+  Device 0: NVIDIA GeForce RTX 3090, compute capability 8.6, VMM: yes, VRAM: 24123 MiB
+| model                          |       size |     params | backend    | ngl |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | --: | --------------: | -------------------: |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |   1 |           pp512 |      3674.27 ± 22.52 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |   1 |           tg128 |        157.66 ± 0.97 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |   1 |   pp512 @ d4096 |      3469.25 ± 30.38 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |   1 |   tg128 @ d4096 |        156.25 ± 0.66 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |   1 |   pp512 @ d8192 |      3340.47 ± 26.73 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |   1 |   tg128 @ d8192 |        153.24 ± 0.67 |
+
+build: 67b9b0e (1)
+[VRAM peak 21652 MiB | temp 73C | sm 1905 MHz | pwr 382.39 W | rc=0]
+MemAvailable:   62911964 kB SwapFree:       10485752 kB 
+
+===== -ncmoe 1  -d 0,4096,8192 =====
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 24123 MiB):
+  Device 0: NVIDIA GeForce RTX 3090, compute capability 8.6, VMM: yes, VRAM: 24123 MiB
+| model                          |       size |     params | backend    | ngl |  n_cpu_moe |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ---------: | --: | --------------: | -------------------: |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |          1 |   1 |           pp512 |      2766.34 ± 42.93 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |          1 |   1 |           tg128 |        146.45 ± 0.98 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |          1 |   1 |   pp512 @ d4096 |      2661.56 ± 31.39 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |          1 |   1 |   tg128 @ d4096 |        144.93 ± 0.60 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |          1 |   1 |   pp512 @ d8192 |      2587.03 ± 30.51 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |          1 |   1 |   tg128 @ d8192 |        141.25 ± 0.59 |
+
+build: 67b9b0e (1)
+[VRAM peak 21220 MiB | temp 72C | sm 1905 MHz | pwr 364.15 W | rc=0]
+MemAvailable:   62787396 kB SwapFree:       10485752 kB 
+
+===== -ncmoe 2  -d 0,4096,8192 =====
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 24123 MiB):
+  Device 0: NVIDIA GeForce RTX 3090, compute capability 8.6, VMM: yes, VRAM: 24123 MiB
+| model                          |       size |     params | backend    | ngl |  n_cpu_moe |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ---------: | --: | --------------: | -------------------: |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |          2 |   1 |           pp512 |      2221.43 ± 36.40 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |          2 |   1 |           tg128 |        136.03 ± 0.79 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |          2 |   1 |   pp512 @ d4096 |      2161.39 ± 24.71 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |          2 |   1 |   tg128 @ d4096 |        132.71 ± 0.82 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |          2 |   1 |   pp512 @ d8192 |      2112.16 ± 14.31 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |          2 |   1 |   tg128 @ d8192 |        131.85 ± 0.58 |
+
+build: 67b9b0e (1)
+[VRAM peak 20756 MiB | temp 71C | sm 1905 MHz | pwr 346.11 W | rc=0]
+MemAvailable:   62797868 kB SwapFree:       10485752 kB 
+
+===== -ncmoe 3  -d 0,4096,8192 =====
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 24123 MiB):
+  Device 0: NVIDIA GeForce RTX 3090, compute capability 8.6, VMM: yes, VRAM: 24123 MiB
+| model                          |       size |     params | backend    | ngl |  n_cpu_moe |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ---------: | --: | --------------: | -------------------: |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |          3 |   1 |           pp512 |      1844.76 ± 24.31 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |          3 |   1 |           tg128 |        127.25 ± 0.66 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |          3 |   1 |   pp512 @ d4096 |      1809.43 ± 20.88 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |          3 |   1 |   tg128 @ d4096 |        126.83 ± 0.55 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |          3 |   1 |   pp512 @ d8192 |      1768.86 ± 15.95 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |          3 |   1 |   tg128 @ d8192 |        124.29 ± 0.43 |
+
+build: 67b9b0e (1)
+[VRAM peak 20290 MiB | temp 70C | sm 1905 MHz | pwr 335.79 W | rc=0]
+MemAvailable:   62940016 kB SwapFree:       10485752 kB 
+
+===== -ncmoe 4  -d 0,4096,8192 =====
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 24123 MiB):
+  Device 0: NVIDIA GeForce RTX 3090, compute capability 8.6, VMM: yes, VRAM: 24123 MiB
+| model                          |       size |     params | backend    | ngl |  n_cpu_moe |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ---------: | --: | --------------: | -------------------: |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |          4 |   1 |           pp512 |      1581.93 ± 17.06 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |          4 |   1 |           tg128 |        118.90 ± 0.49 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |          4 |   1 |   pp512 @ d4096 |      1555.35 ± 17.04 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |          4 |   1 |   tg128 @ d4096 |        117.71 ± 0.93 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |          4 |   1 |   pp512 @ d8192 |      1529.95 ± 12.58 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |          4 |   1 |   tg128 @ d8192 |        117.24 ± 0.51 |
+
+build: 67b9b0e (1)
+[VRAM peak 19826 MiB | temp 70C | sm 1920 MHz | pwr 322.70 W | rc=0]
+MemAvailable:   62922084 kB SwapFree:       10485752 kB 
+
+===== -ncmoe 6  -d 0,4096,8192 =====
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 24123 MiB):
+  Device 0: NVIDIA GeForce RTX 3090, compute capability 8.6, VMM: yes, VRAM: 24123 MiB
+| model                          |       size |     params | backend    | ngl |  n_cpu_moe |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ---------: | --: | --------------: | -------------------: |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |          6 |   1 |           pp512 |      1272.87 ± 14.31 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |          6 |   1 |           tg128 |        106.56 ± 0.49 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |          6 |   1 |   pp512 @ d4096 |      1249.96 ± 13.25 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |          6 |   1 |   tg128 @ d4096 |        105.89 ± 0.26 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |          6 |   1 |   pp512 @ d8192 |      1236.96 ± 11.41 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |          6 |   1 |   tg128 @ d8192 |         99.79 ± 0.31 |
+
+build: 67b9b0e (1)
+[VRAM peak 18898 MiB | temp 67C | sm 1920 MHz | pwr 292.64 W | rc=0]
+MemAvailable:   62892652 kB SwapFree:       10485752 kB 
+
+===== -ncmoe 8  -d 0,4096,8192 =====
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 24123 MiB):
+  Device 0: NVIDIA GeForce RTX 3090, compute capability 8.6, VMM: yes, VRAM: 24123 MiB
+| model                          |       size |     params | backend    | ngl |  n_cpu_moe |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ---------: | --: | --------------: | -------------------: |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |          8 |   1 |           pp512 |      1061.75 ± 19.81 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |          8 |   1 |           tg128 |         94.54 ± 0.57 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |          8 |   1 |   pp512 @ d4096 |      1052.38 ± 11.65 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |          8 |   1 |   tg128 @ d4096 |         94.16 ± 0.27 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |          8 |   1 |   pp512 @ d8192 |      1049.69 ± 13.88 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |          8 |   1 |   tg128 @ d8192 |         94.50 ± 0.18 |
+
+build: 67b9b0e (1)
+[VRAM peak 17970 MiB | temp 67C | sm 1920 MHz | pwr 285.70 W | rc=0]
+MemAvailable:   62959884 kB SwapFree:       10485752 kB 
+
+===== -ncmoe 16  -d 0,4096,8192 =====
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 24123 MiB):
+  Device 0: NVIDIA GeForce RTX 3090, compute capability 8.6, VMM: yes, VRAM: 24123 MiB
+| model                          |       size |     params | backend    | ngl |  n_cpu_moe |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ---------: | --: | --------------: | -------------------: |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |         16 |   1 |           pp512 |        679.50 ± 9.91 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |         16 |   1 |           tg128 |         66.96 ± 0.61 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |         16 |   1 |   pp512 @ d4096 |        655.59 ± 8.30 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |         16 |   1 |   tg128 @ d4096 |         68.56 ± 0.19 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |         16 |   1 |   pp512 @ d8192 |       659.13 ± 10.04 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |         16 |   1 |   tg128 @ d8192 |         67.99 ± 0.17 |
+
+build: 67b9b0e (1)
+[VRAM peak 14260 MiB | temp 64C | sm 1920 MHz | pwr 244.23 W | rc=0]
+MemAvailable:   62994380 kB SwapFree:       10485752 kB 
+
+===== -ncmoe 24  -d 0,4096,8192 =====
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 24123 MiB):
+  Device 0: NVIDIA GeForce RTX 3090, compute capability 8.6, VMM: yes, VRAM: 24123 MiB
+| model                          |       size |     params | backend    | ngl |  n_cpu_moe |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ---------: | --: | --------------: | -------------------: |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |         24 |   1 |           pp512 |        502.29 ± 9.45 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |         24 |   1 |           tg128 |         52.76 ± 0.81 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |         24 |   1 |   pp512 @ d4096 |        483.24 ± 6.33 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |         24 |   1 |   tg128 @ d4096 |         53.52 ± 0.13 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |         24 |   1 |   pp512 @ d8192 |        480.87 ± 7.06 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |         24 |   1 |   tg128 @ d8192 |         52.64 ± 0.61 |
+
+build: 67b9b0e (1)
+[VRAM peak 10550 MiB | temp 60C | sm 1800 MHz | pwr 188.12 W | rc=0]
+MemAvailable:   62933180 kB SwapFree:       10485752 kB 
+
+===== -ncmoe 32  -d 0,4096,8192 =====
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 24123 MiB):
+  Device 0: NVIDIA GeForce RTX 3090, compute capability 8.6, VMM: yes, VRAM: 24123 MiB
+| model                          |       size |     params | backend    | ngl |  n_cpu_moe |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ---------: | --: | --------------: | -------------------: |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |         32 |   1 |           pp512 |        412.29 ± 7.98 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |         32 |   1 |           tg128 |         43.90 ± 0.05 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |         32 |   1 |   pp512 @ d4096 |        384.60 ± 6.03 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |         32 |   1 |   tg128 @ d4096 |         43.01 ± 0.48 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |         32 |   1 |   pp512 @ d8192 |        389.49 ± 5.32 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |         32 |   1 |   tg128 @ d8192 |         43.00 ± 0.71 |
+
+build: 67b9b0e (1)
+[VRAM peak 6838 MiB | temp 59C | sm 1800 MHz | pwr 173.70 W | rc=0]
+MemAvailable:   62992416 kB SwapFree:       10485752 kB 
+
+===== -ncmoe 40  -d 0,4096,8192 =====
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 24123 MiB):
+  Device 0: NVIDIA GeForce RTX 3090, compute capability 8.6, VMM: yes, VRAM: 24123 MiB
+| model                          |       size |     params | backend    | ngl |  n_cpu_moe |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ---------: | --: | --------------: | -------------------: |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |         40 |   1 |           pp512 |        340.67 ± 3.55 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |         40 |   1 |           tg128 |         36.11 ± 0.02 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |         40 |   1 |   pp512 @ d4096 |        329.12 ± 5.51 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |         40 |   1 |   tg128 @ d4096 |         35.09 ± 0.46 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |         40 |   1 |   pp512 @ d8192 |        326.46 ± 4.18 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |         40 |   1 |   tg128 @ d8192 |         35.51 ± 0.50 |
+
+build: 67b9b0e (1)
+[VRAM peak 3022 MiB | temp 59C | sm 1800 MHz | pwr 165.02 W | rc=0]
+MemAvailable:   62977672 kB SwapFree:       10485752 kB 
+
+SWEEP_COMPLETE 2026-07-28T09:52:12-07:00
+
+=== restarting lightdm ===
