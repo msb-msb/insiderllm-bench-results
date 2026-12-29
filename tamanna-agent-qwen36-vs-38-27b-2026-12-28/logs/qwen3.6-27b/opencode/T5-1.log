@@ -1,0 +1,79 @@
+[0m
+> build · qwen3.6-27b
+[0m→ [0mRead roman.py 
+> build · qwen3.6-27b
+Now let me write a comprehensive test suite covering all the documented behavior.
+[0m← [0mWrite test_roman.py
+Created file successfully: test_roman.py
+> build · qwen3.6-27b
+[0m$ [0mcd /mnt/repo && python3 -m unittest test_roman -v 2>&1
+test_just_above_upper_bound (test_roman.TestToRomanLimits.test_just_above_upper_bound) ... ok
+test_just_below_lower_bound (test_roman.TestToRomanLimits.test_just_below_lower_bound) ... ok
+test_large_negative_value (test_roman.TestToRomanLimits.test_large_negative_value) ... ok
+test_lower_bound_inclusive (test_roman.TestToRomanLimits.test_lower_bound_inclusive)
+1 is the documented lower limit and must be accepted. ... ok
+test_negative_value (test_roman.TestToRomanLimits.test_negative_value) ... ok
+test_upper_bound_inclusive (test_roman.TestToRomanLimits.test_upper_bound_inclusive)
+3999 is the documented upper limit and must be accepted. ... ok
+test_very_large_positive_value (test_roman.TestToRomanLimits.test_very_large_positive_value) ... ok
+test_1000_M (test_roman.TestToRomanNormalValues.test_1000_M) ... ok
+test_100_C (test_roman.TestToRomanNormalValues.test_100_C) ... ok
+test_10_X (test_roman.TestToRomanNormalValues.test_10_X) ... ok
+test_1484_MCDLXXXIV (test_roman.TestToRomanNormalValues.test_1484_MCDLXXXIV) ... ok
+test_14_XIV (test_roman.TestToRomanNormalValues.test_14_XIV) ... ok
+test_1994_MCMXCIV (test_roman.TestToRomanNormalValues.test_1994_MCMXCIV) ... ok
+test_2_II (test_roman.TestToRomanNormalValues.test_2_II) ... ok
+test_3888_MMMDCCCLXXXVIII (test_roman.TestToRomanNormalValues.test_3888_MMMDCCCLXXXVIII) ... ok
+test_3999_MAX (test_roman.TestToRomanNormalValues.test_3999_MAX) ... ok
+test_3_III (test_roman.TestToRomanNormalValues.test_3_III) ... ok
+test_42_XLII (test_roman.TestToRomanNormalValues.test_42_XLII) ... ok
+test_6_VI (test_roman.TestToRomanNormalValues.test_6_VI) ... ok
+test_7_VII (test_roman.TestToRomanNormalValues.test_7_VII) ... ok
+test_8_VIII (test_roman.TestToRomanNormalValues.test_8_VIII) ... ok
+test_99_XCIX (test_roman.TestToRomanNormalValues.test_99_XCIX) ... ok
+test_c_100 (test_roman.TestToRomanNormalValues.test_c_100) ... ok
+test_cd_400 (test_roman.TestToRomanNormalValues.test_cd_400) ... ok
+test_cm_900 (test_roman.TestToRomanNormalValues.test_cm_900) ... ok
+test_d_500 (test_roman.TestToRomanNormalValues.test_d_500) ... ok
+test_i_1 (test_roman.TestToRomanNormalValues.test_i_1) ... ok
+test_iv_4 (test_roman.TestToRomanNormalValues.test_iv_4) ... ok
+test_ix_9 (test_roman.TestToRomanNormalValues.test_ix_9) ... ok
+test_l_50 (test_roman.TestToRomanNormalValues.test_l_50) ... ok
+test_m_1000 (test_roman.TestToRomanNormalValues.test_m_1000) ... ok
+test_v_5 (test_roman.TestToRomanNormalValues.test_v_5) ... ok
+test_x_10 (test_roman.TestToRomanNormalValues.test_x_10) ... ok
+test_xc_90 (test_roman.TestToRomanNormalValues.test_xc_90) ... ok
+test_xl_40 (test_roman.TestToRomanNormalValues.test_xl_40) ... ok
+test_non_empty (test_roman.TestToRomanReturnValue.test_non_empty) ... ok
+test_only_valid_chars (test_roman.TestToRomanReturnValue.test_only_valid_chars)
+Result must contain only the seven Roman-letter characters. ... ok
+test_returns_str (test_roman.TestToRomanReturnValue.test_returns_str) ... ok
+test_bool_false (test_roman.TestToRomanTypeError.test_bool_false) ... ok
+test_bool_true (test_roman.TestToRomanTypeError.test_bool_true)
+bool is a subclass of int but the doc says it must be rejected. ... ok
+test_bytes (test_roman.TestToRomanTypeError.test_bytes) ... ok
+test_complex (test_roman.TestToRomanTypeError.test_complex) ... ok
+test_dict (test_roman.TestToRomanTypeError.test_dict) ... ok
+test_float (test_roman.TestToRomanTypeError.test_float) ... ok
+test_float_exact_int (test_roman.TestToRomanTypeError.test_float_exact_int)
+Even a float that represents an integer exactly is rejected. ... ok
+test_list (test_roman.TestToRomanTypeError.test_list) ... ok
+test_none (test_roman.TestToRomanTypeError.test_none) ... ok
+test_set (test_roman.TestToRomanTypeError.test_set) ... ok
+test_string (test_roman.TestToRomanTypeError.test_string) ... ok
+test_string_digit (test_roman.TestToRomanTypeError.test_string_digit) ... ok
+test_tuple (test_roman.TestToRomanTypeError.test_tuple) ... ok
+
+----------------------------------------------------------------------
+Ran 51 tests in 0.001s
+
+OK
+> build · qwen3.6-27b
+All **51 tests pass**. The suite is organized into four test classes:
+
+| Class | Tests | What it covers |
+|---|---|---|
+| `TestToRomanNormalValues` | 22 | Every `_PAIRS` table entry, compound/multi-symbol numerals (99, 1484, 1994, 3888, 3999), and powers of ten |
+| `TestToRomanLimits` | 7 | Lower bound (1), upper bound (3999), and out-of-range neighbours (0, 4000, negatives, large positives) |
+| `TestToRomanTypeError` | 13 | Every non-int type the code should reject: `bool`, `float`, `str`, `None`, `list`, `dict`, `tuple`, `set`, `bytes`, `complex` |
+| `TestToRomanReturnValue` | 3 | Return type is `str`, string is non-empty, and only valid Roman characters (`IVXLCDM`) appear |

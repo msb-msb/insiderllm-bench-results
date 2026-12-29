@@ -1,0 +1,71 @@
+[0m
+> build · qwen3.8-27b
+[0m→ [0mRead roman.py 
+> build · qwen3.8-27b
+[0m✱ [0mGlob "**/*.py" [90m1 match[0m
+[0m✱ [0mGrep "to_roman|roman" [90min . · 1 match[0m
+> build · qwen3.8-27b
+[0m← [0mWrite test_roman.py
+Created file successfully: test_roman.py
+> build · qwen3.8-27b
+[0m← [0mEdit test_roman.py
+Index: test_roman.py
+===================================================================
+--- test_roman.py
++++ test_roman.py
+@@ -200,12 +200,11 @@
+             with self.subTest(number=number):
+                 self.assertTrue(numeral)
+                 self.assertTrue(set(numeral) <= set("MDCLXVI"))
+ 
+-    def test_no_consecutive_subtractive_pairs(self):
+-        """Forms like "IIV" or "XXX" overuse are not allowed; a subtractive
+-        pair may never be repeated, and "IIII"/"VVVV" style runs of the same
+-        symbol longer than three must not occur."""
++    def test_no_invalid_repetition(self):
++        """A subtractive pair may never repeat, and no symbol may appear
++        more than three times in a row (no "IIII"/"VVVV" style forms)."""
+         for number in range(1, 4000):
+             numeral = to_roman(number)
+             with self.subTest(number=number):
+                 for pair in ("IV", "IX", "XL", "XC", "CD", "CM"):
+
+> build · qwen3.8-27b
+[0m$ [0mpython3 -m unittest -v test_roman
+test_every_symbol_appears (test_roman.TestToRomanKnownValues.test_every_symbol_appears)
+Each Roman symbol must occur in some valid conversion. ... ok
+test_known_conversions (test_roman.TestToRomanKnownValues.test_known_conversions) ... ok
+test_just_above_upper_bound_raises_value_error (test_roman.TestToRomanLimits.test_just_above_upper_bound_raises_value_error) ... ok
+test_just_below_lower_bound_raises_value_error (test_roman.TestToRomanLimits.test_just_below_lower_bound_raises_value_error) ... ok
+test_large_numbers_raise_value_error (test_roman.TestToRomanLimits.test_large_numbers_raise_value_error) ... ok
+test_lower_bound_is_valid (test_roman.TestToRomanLimits.test_lower_bound_is_valid) ... ok
+test_negative_numbers_raise_value_error (test_roman.TestToRomanLimits.test_negative_numbers_raise_value_error) ... ok
+test_out_of_range_error_message (test_roman.TestToRomanLimits.test_out_of_range_error_message) ... ok
+test_upper_bound_is_valid (test_roman.TestToRomanLimits.test_upper_bound_is_valid) ... ok
+test_no_invalid_repetition (test_roman.TestToRomanOutputFormat.test_no_invalid_repetition)
+A subtractive pair may never repeat, and no symbol may appear ... ok
+test_output_is_non_empty_and_uses_only_roman_symbols (test_roman.TestToRomanOutputFormat.test_output_is_non_empty_and_uses_only_roman_symbols) ... ok
+test_round_trip_full_range (test_roman.TestToRomanRoundTrip.test_round_trip_full_range) ... ok
+test_bools_raise_type_error (test_roman.TestToRomanTypeErrors.test_bools_raise_type_error) ... ok
+test_containers_and_other_types_raise_type_error (test_roman.TestToRomanTypeErrors.test_containers_and_other_types_raise_type_error) ... ok
+test_floats_raise_type_error (test_roman.TestToRomanTypeErrors.test_floats_raise_type_error) ... ok
+test_none_raises_type_error (test_roman.TestToRomanTypeErrors.test_none_raises_type_error) ... ok
+test_strings_raise_type_error (test_roman.TestToRomanTypeErrors.test_strings_raise_type_error) ... ok
+test_type_error_message (test_roman.TestToRomanTypeErrors.test_type_error_message) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.046s
+
+OK
+> build · qwen3.8-27b
+All 18 tests pass (`Ran 18 tests ... OK` in 0.046s), and `roman.py` was left untouched.
+
+Created `/mnt/repo/test_roman.py` with five test classes:
+
+- **`TestToRomanKnownValues`** — 57 well-known conversions covering every symbol and all six subtractive forms (IV, IX, XL, XC, CD, CM), plus a check that all of `MDCLXVI` appear across the results.
+- **`TestToRomanLimits`** — the documented range 1..3999: both boundaries succeed (`1` → `I`, `3999` → `MMMCMXCIX`), and `0`, `4000`, negatives, and large positives raise `ValueError`. Also verifies the documented error message contains "out of range".
+- **`TestToRomanTypeErrors`** — the documented `TypeError` for non-integers: floats, strings, `None`, lists/tuples/sets/bytes, and — since the code explicitly rejects them — `bool` (`True`/`False`). Also checks the message mentions "int".
+- **`TestToRomanOutputFormat`** — property checks across the entire range: every numeral is non-empty, uses only Roman symbols, never repeats a subtractive pair, and never runs a symbol more than three times in a row.
+- **`TestToRomanRoundTrip`** — for every integer 1..3999, a small decode helper confirms `decode(to_roman(n)) == n`.
+
+The suite uses only `unittest` and `subTest` for readable per-case failures.

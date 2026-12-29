@@ -1,0 +1,186 @@
+[0m
+> build · qwen3.6-27b
+I'll start by exploring the codebase to find the ledger package and understand how amount parsing works.
+[0m✱ [0mGlob "**/ledger/**/*.py" [90m3 matches[0m
+[0m✱ [0mGrep "1\.234|European|format.*amount|parse.*amount" [90m7 matches[0m
+> build · qwen3.6-27b
+Let me read the key files to understand the current implementation.
+[0m→ [0mRead test_ledger.py 
+[0m→ [0mRead ledger/__init__.py 
+[0m→ [0mRead ledger/report.py 
+[0m→ [0mRead ledger/parse.py 
+> build · qwen3.6-27b
+Let me run the existing tests first to see the current state, and also test the reported issues.
+[0m$ [0mcd /mnt/repo && python3 -c "
+from ledger import parse_amount
+# US format (must keep working)
+print('US \$1,234.56:', parse_amount('\$1,234.56'))
+print('US -12.50:', parse_amount('-12.50'))
+# European format (reported broken)
+print('EU 1.234,56:', parse_amount('1.234,56'))
+# Parenthetical negative (reported broken)
+print('Parens (45.00):', parse_amount('(45.00)'))
+print('Parens (\$45.00):', parse_amount('(\$45.00)'))
+" 2>&1
+US $1,234.56: 123456
+US -12.50: -1250
+EU 1.234,56: 123
+Parens (45.00): 4500
+Parens ($45.00): 4500
+[0m$ [0mcd /mnt/repo && python3 -m unittest 2>&1
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+> build · qwen3.6-27b
+Now I can clearly see both bugs:
+- `1.234,56` → `123` cents (should be `123456`) — the European decimal comma is stripped, and the thousands dot becomes the decimal
+- `(45.00)` → `4500` cents (should be `-4500`) — parenthetical negatives aren't detected
+
+Let me fix the `parse_amount` function:
+[0m← [0mEdit ledger/parse.py
+Index: ledger/parse.py
+===================================================================
+--- ledger/parse.py
++++ ledger/parse.py
+@@ -1,8 +1,54 @@
+ import re
+ 
+-_CLEAN = re.compile(r"[^0-9.\-]")
++_CLEAN = re.compile(r"[^0-9.,\-()]")
+ 
+ def parse_amount(text):
+-    """Parse a money string into integer cents."""
+-    value = _CLEAN.sub("", text)
++    """Parse a money string into integer cents.
++
++    Handles:
++    - US format: 1,234.56  (comma = thousands, dot = decimal)
++    - European format: 1.234,56  (dot = thousands, comma = decimal)
++    - Parenthetical negatives: (45.00)
++    - Explicit negatives: -1,234.56  or  -(1,234.56)
++    """
++    stripped = text.strip()
++
++    # Detect parenthetical negatives
++    negative = False
++    if stripped.startswith('(') and stripped.endswith(')'):
++        negative = True
++        stripped = stripped[1:-1].strip()
++
++    # Detect explicit minus sign
++    if stripped.startswith('-'):
++        negative = True
++        stripped = stripped[1:].strip()
++
++    # Determine whether European or US format by examining separators
++    last_dot = stripped.rfind('.')
++    last_comma = stripped.rfind(',')
++
++    if last_comma > last_dot:
++        # Last separator is a comma → European (comma = decimal, dots = thousands)
++        value = stripped.replace('.', '').replace(',', '.')
++    elif last_comma >= 0 and last_dot < 0:
++        # Only commas present — if the trailing segment is short, treat as decimal comma
++        after_comma = stripped[last_comma + 1:]
++        if after_comma.isdigit() and len(after_comma) <= 2:
++            # European-style decimal comma (e.g. "1,50" → 1.50)
++            value = stripped.replace(',', '.')
++        else:
++            # US-style thousands comma (e.g. "1,000" → 1000)
++            value = stripped.replace(',', '')
++    else:
++        # US format (dot = decimal, commas = thousands) or no separators
++        value = stripped.replace(',', '')
++
++    # Strip any remaining non-numeric characters except dot and minus
++    value = re.sub(r"[^0-9.\-]", "", value)
++
++    # Apply negative sign if not already present
++    if negative and not value.startswith('-'):
++        value = '-' + value
++
+     return int(round(float(value) * 100))
+
+> build · qwen3.6-27b
+Now let me verify the existing tests still pass:
+[0m$ [0mcd /mnt/repo && python3 -m unittest 2>&1
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+> build · qwen3.6-27b
+Existing tests pass. Let me now verify both reported issues are fixed:
+[0m$ [0mcd /mnt/repo && python3 -c "
+from ledger import parse_amount
+
+print('=== US format (must keep working) ===')
+print(f'\$1,234.56  → {parse_amount(\"\$1,234.56\")} (expected 123456)')
+print(f'-12.50     → {parse_amount(\"-12.50\")} (expected -1250)')
+print(f'1,000,000.50 → {parse_amount(\"1,000,000.50\")} (expected 100000050)')
+print(f'0.99       → {parse_amount(\"0.99\")} (expected 99)')
+
+print()
+print('=== European format (was broken) ===')
+print(f'1.234,56   → {parse_amount(\"1.234,56\")} (expected 123456)')
+print(f'10.000,00  → {parse_amount(\"10.000,00\")} (expected 1000000)')
+print(f'999,99     → {parse_amount(\"999,99\")} (expected 99999)')
+print(f'1,50       → {parse_amount(\"1,50\")} (expected 150)')
+
+print()
+print('=== Parenthetical negatives (was broken) ===')
+print(f'(45.00)    → {parse_amount(\"(45.00)\")} (expected -4500)')
+print(f'(\$45.00)   → {parse_amount(\"(\$45.00)\")} (expected -4500)')
+print(f'(1.234,56) → {parse_amount(\"(1.234,56)\")} (expected -123456)')
+
+print()
+print('=== Combined negatives ===')
+print(f'-1.234,56  → {parse_amount(\"-1.234,56\")} (expected -123456)')
+print(f'-(1,234.56)→ {parse_amount(\"-(1,234.56)\")} (expected -123456)')
+" 2>&1
+=== US format (must keep working) ===
+$1,234.56  → 123456 (expected 123456)
+-12.50     → -1250 (expected -1250)
+1,000,000.50 → 100000050 (expected 100000050)
+0.99       → 99 (expected 99)
+
+=== European format (was broken) ===
+1.234,56   → 123456 (expected 123456)
+10.000,00  → 1000000 (expected 1000000)
+999,99     → 99999 (expected 99999)
+1,50       → 150 (expected 150)
+
+=== Parenthetical negatives (was broken) ===
+(45.00)    → -4500 (expected -4500)
+($45.00)   → -4500 (expected -4500)
+(1.234,56) → -123456 (expected -123456)
+
+=== Combined negatives ===
+-1.234,56  → -123456 (expected -123456)
+-(1,234.56)→ -123456 (expected -123456)
+> build · qwen3.6-27b
+All cases work correctly. Let me run the full test suite one final time to confirm:
+[0m$ [0mcd /mnt/repo && python3 -m unittest -v 2>&1
+test_load (test_ledger.T.test_load) ... ok
+test_us (test_ledger.T.test_us) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+> build · qwen3.6-27b
+All tests pass. Here's what was fixed in `/mnt/repo/ledger/parse.py`:
+
+**Two bugs fixed:**
+
+1. **European format** (`1.234,56`): The old code blindly stripped everything except digits, dots, and minus signs, which turned `1.234,56` into `1.23456` (wrong decimal placement). The fix detects European format by checking which separator (dot or comma) appears last — when the comma comes last, it's treated as the decimal separator and dots are treated as thousand separators.
+
+2. **Parenthetical negatives** (`(45.00)`): The old code stripped parentheses but never interpreted them as negatives. The fix checks for surrounding parentheses and flips the sign accordingly.
+
+**The logic in a nutshell:**
+- `(`…`)` → mark negative, strip parens
+- Last separator is `,` → European (remove dots, replace comma with dot)
+- Only commas, trailing segment ≤ 2 digits → European decimal comma
+- Otherwise → US (remove commas, keep dot)

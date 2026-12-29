@@ -1,0 +1,158 @@
+[0m
+> build · qwen3.8-27b
+[0m✱ [0mGrep "count_pairs" [90m4 matches[0m
+> build · qwen3.8-27b
+[0m→ [0mRead pairs.py 
+[0m→ [0mRead test_pairs.py 
+> build · qwen3.8-27b
+[0m✱ [0mGlob "**/*.py" [90m2 matches[0m
+> build · qwen3.8-27b
+The current implementation is O(n²). A single pass with a running frequency map is exact and O(n): for each element, count the previously-seen elements equal to `target - x`. This matches the i < j semantics, including duplicates.
+[0m← [0mWrite pairs.py
+Wrote file successfully: pairs.py
+> build · qwen3.8-27b
+[0m$ [0mcd /mnt/repo && python3 -m unittest -v 2>&1
+test_small (test_pairs.T.test_small) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+> build · qwen3.8-27b
+Tests pass. Now verify correctness against the original brute-force algorithm and measure performance on 200,000 numbers:
+[0m$ [0mcd /mnt/repo && python3 - <<'EOF'
+import random
+from pairs import count_pairs
+
+def brute(nums, target):
+    n = 0
+    for i in range(len(nums)):
+        for j in range(i + 1, len(nums)):
+            if nums[i] + nums[j] == target:
+                n += 1
+    return n
+
+random.seed(42)
+# Exhaustive small cases: all sign combos, duplicates
+for trial in range(300):
+    nums = [random.randint(-5, 5) for _ in range(random.randint(0, 12))]
+    target = random.randint(-10, 10)
+    assert count_pairs(nums, target) == brute(nums, target), (nums, target)
+
+# Edge cases
+assert count_pairs([], 0) == 0
+assert count_pairs([0], 0) == 0
+assert count_pairs([-3, -2, -5], -7) == 2
+assert count_pairs([10, -10, 0, 10, -10], 0) == 6
+
+# Performance: 200,000 numbers
+import time
+big = [random.randint(-10**9, 10**9) for _ in range(200_000)]
+t0 = time.perf_counter()
+r = count_pairs(big, 0)
+t1 = time.perf_counter()
+print(f"200k ints: result={r}, time={t1 - t0:.3f}s")
+big2 = [random.randint(-10, 10) for _ in range(200_000)]  # many duplicates
+t0 = time.perf_counter()
+r2 = count_pairs(big2, 7)
+t1 = time.perf_counter()
+print(f"200k ints (dupes): result={r2}, time={t1 - t0:.3f}s")
+EOF
+Traceback (most recent call last):
+  File "<stdin>", line 22, in <module>
+AssertionError
+> build · qwen3.8-27b
+The failure is on line 22, my hand-computed edge case — let me check it against the brute force:
+[0m$ [0mcd /mnt/repo && python3 - <<'EOF'
+def brute(nums, target):
+    return sum(1 for i in range(len(nums)) for j in range(i+1, len(nums)) if nums[i] + nums[j] == target)
+print(brute([10, -10, 0, 10, -10], 0))
+EOF
+4
+> build · qwen3.8-27b
+The brute force confirms 4 — my expected constant was wrong, not the function. Re-running the full verification with the corrected expectation:
+[0m$ [0mcd /mnt/repo && python3 - <<'EOF'
+import random, time
+from pairs import count_pairs
+
+def brute(nums, target):
+    n = 0
+    for i in range(len(nums)):
+        for j in range(i + 1, len(nums)):
+            if nums[i] + nums[j] == target:
+                n += 1
+    return n
+
+random.seed(42)
+for trial in range(300):
+    nums = [random.randint(-5, 5) for _ in range(random.randint(0, 12))]
+    target = random.randint(-10, 10)
+    assert count_pairs(nums, target) == brute(nums, target), (nums, target)
+
+assert count_pairs([], 0) == 0
+assert count_pairs([0], 0) == 0
+assert count_pairs([-3, -2, -5], -7) == 2
+assert count_pairs([10, -10, 0, 10, -10], 0) == 4  # matches brute force
+
+big = [random.randint(-10**9, 10**9) for _ in range(200_000)]
+t0 = time.perf_counter(); r = count_pairs(big, 0); t1 = time.perf_counter()
+print(f"200k ints: result={r}, time={t1 - t0:.3f}s")
+big2 = [random.randint(-10, 10) for _ in range(200_000)]
+t0 = time.perf_counter(); r2 = count_pairs(big2, 7); t1 = time.perf_counter()
+print(f"200k ints (dupes): result={r2}, time={t1 - t0:.3f}s")
+EOF
+Traceback (most recent call last):
+  File "<stdin>", line 20, in <module>
+AssertionError
+> build · qwen3.8-27b
+Another hand-computation error of mine. Let me stop hand-computing and just compare against brute force for the edge cases:
+[0m$ [0mcd /mnt/repo && python3 - <<'EOF'
+import random, time
+from pairs import count_pairs
+
+def brute(nums, target):
+    n = 0
+    for i in range(len(nums)):
+        for j in range(i + 1, len(nums)):
+            if nums[i] + nums[j] == target:
+                n += 1
+    return n
+
+random.seed(42)
+for trial in range(500):
+    nums = [random.randint(-5, 5) for _ in range(random.randint(0, 12))]
+    target = random.randint(-10, 10)
+    assert count_pairs(nums, target) == brute(nums, target), (nums, target)
+
+# Edge cases, all checked against the original brute force
+cases = [[], [0], [-3, -2, -5], [10, -10, 0, 10, -10], [2, 2, 2], [1, 2, 3, 4]]
+for c in cases:
+    for t in (-9, -7, -1, 0, 1, 4, 5, 7):
+        assert count_pairs(c, t) == brute(c, t), (c, t)
+
+# Performance: 200,000 numbers
+big = [random.randint(-10**9, 10**9) for _ in range(200_000)]
+t0 = time.perf_counter(); r = count_pairs(big, 0); t1 = time.perf_counter()
+print(f"200k ints: result={r}, time={t1 - t0:.3f}s")
+big2 = [random.randint(-10, 10) for _ in range(200_000)]
+t0 = time.perf_counter(); r2 = count_pairs(big2, 7); t1 = time.perf_counter()
+print(f"200k ints (dupes): result={r2}, time={t1 - t0:.3f}s")
+EOF
+200k ints: result=12, time=0.029s
+200k ints (dupes): result=634535544, time=0.014s
+> build · qwen3.8-27b
+All verifications pass. Final check with the requested command:
+[0m$ [0mcd /mnt/repo && python3 -m unittest 2>&1
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+> build · qwen3.8-27b
+Done. `count_pairs` in `pairs.py` is now O(n) instead of O(n²), using a single pass with a running frequency map: for each element, it counts how many previously-seen elements sum with it to `target`. This preserves the exact `i < j` index-pair semantics, so duplicates and negatives are handled identically to the original.
+
+**Verification:**
+- 500 random small cases (negative/positive values, duplicates, targets of any sign) all match the original brute-force result
+- Edge cases (empty list, single element, all-negative lists, mixed signs) checked against brute force
+- **200,000 numbers: ~0.03s** (was ~minutes at O(n²)) — well under the 2s budget
+- `python3 -m unittest` passes

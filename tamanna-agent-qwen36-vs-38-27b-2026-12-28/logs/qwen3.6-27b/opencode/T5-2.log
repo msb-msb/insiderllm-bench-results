@@ -1,0 +1,171 @@
+[0m
+> build · qwen3.6-27b
+[0m→ [0mRead roman.py 
+> build · qwen3.6-27b
+Now I have a clear picture of the module. Let me write the test suite.
+[0m← [0mWrite test_roman.py
+Created file successfully: test_roman.py
+> build · qwen3.6-27b
+[0m$ [0mcd /mnt/repo && python3 -m unittest test_roman -v 2>&1
+test_type_error_message (test_roman.TestToRomanErrorMessages.test_type_error_message) ... ok
+test_value_error_message (test_roman.TestToRomanErrorMessages.test_value_error_message) ... ok
+test_above_upper_boundary_4000_raises_ValueError (test_roman.TestToRomanLimits.test_above_upper_boundary_4000_raises_ValueError) ... ok
+test_below_lower_boundary_0_raises_ValueError (test_roman.TestToRomanLimits.test_below_lower_boundary_0_raises_ValueError) ... ok
+test_below_lower_boundary_negative_raises_ValueError (test_roman.TestToRomanLimits.test_below_lower_boundary_negative_raises_ValueError) ... ok
+test_lower_boundary_1_ok (test_roman.TestToRomanLimits.test_lower_boundary_1_ok) ... ok
+test_upper_boundary_3999_ok (test_roman.TestToRomanLimits.test_upper_boundary_3999_ok) ... ok
+test_way_above_upper_boundary_raises_ValueError (test_roman.TestToRomanLimits.test_way_above_upper_boundary_raises_ValueError) ... ok
+test_way_below_lower_boundary_raises_ValueError (test_roman.TestToRomanLimits.test_way_below_lower_boundary_raises_ValueError) ... ok
+test_1000_M (test_roman.TestToRomanNormal.test_1000_M) ... ok
+test_1006_MVI (test_roman.TestToRomanNormal.test_1006_MVI) ... ok
+test_100_C (test_roman.TestToRomanNormal.test_100_C) ... ok
+test_10_X (test_roman.TestToRomanNormal.test_10_X) ... ok
+test_14_XIV (test_roman.TestToRomanNormal.test_14_XIV) ... ok
+test_1994_MCMXIV (test_roman.TestToRomanNormal.test_1994_MCMXIV) ... FAIL
+test_199_CXCIX (test_roman.TestToRomanNormal.test_199_CXCIX) ... ok
+test_1_I (test_roman.TestToRomanNormal.test_1_I) ... ok
+test_2024_MMXXIV (test_roman.TestToRomanNormal.test_2024_MMXXIV) ... ok
+test_245_CCXLV (test_roman.TestToRomanNormal.test_245_CCXLV) ... ok
+test_3000_MMM (test_roman.TestToRomanNormal.test_3000_MMM) ... ok
+test_3999_maximum (test_roman.TestToRomanNormal.test_3999_maximum) ... ok
+test_399_CCCXCIX (test_roman.TestToRomanNormal.test_399_CCCXCIX) ... ok
+test_3_III (test_roman.TestToRomanNormal.test_3_III) ... ok
+test_400_CD (test_roman.TestToRomanNormal.test_400_CD) ... ok
+test_40_XL (test_roman.TestToRomanNormal.test_40_XL) ... ok
+test_42_XLII (test_roman.TestToRomanNormal.test_42_XLII) ... ok
+test_4_IV (test_roman.TestToRomanNormal.test_4_IV) ... ok
+test_500_D (test_roman.TestToRomanNormal.test_500_D) ... ok
+test_50_L (test_roman.TestToRomanNormal.test_50_L) ... ok
+test_599_DXCIX (test_roman.TestToRomanNormal.test_599_DXCIX) ... ok
+test_5_V (test_roman.TestToRomanNormal.test_5_V) ... ok
+test_6_VI (test_roman.TestToRomanNormal.test_6_VI) ... ok
+test_8_VIII (test_roman.TestToRomanNormal.test_8_VIII) ... ok
+test_900_CM (test_roman.TestToRomanNormal.test_900_CM) ... ok
+test_90_XC (test_roman.TestToRomanNormal.test_90_XC) ... ok
+test_999_CMXCIX (test_roman.TestToRomanNormal.test_999_CMXCIX) ... ok
+test_99_XCIX (test_roman.TestToRomanNormal.test_99_XCIX) ... ok
+test_9_IX (test_roman.TestToRomanNormal.test_9_IX) ... ok
+test_returns_str (test_roman.TestToRomanNormal.test_returns_str) ... ok
+test_bool_false_raises_TypeError (test_roman.TestToRomanTypeErrors.test_bool_false_raises_TypeError) ... ok
+test_bool_true_raises_TypeError (test_roman.TestToRomanTypeErrors.test_bool_true_raises_TypeError)
+Booleans are a subclass of int but are explicitly excluded. ... ok
+test_bytes_raises_TypeError (test_roman.TestToRomanTypeErrors.test_bytes_raises_TypeError) ... ok
+test_class_instance_raises_TypeError (test_roman.TestToRomanTypeErrors.test_class_instance_raises_TypeError) ... ok
+test_complex_raises_TypeError (test_roman.TestToRomanTypeErrors.test_complex_raises_TypeError) ... ok
+test_dict_raises_TypeError (test_roman.TestToRomanTypeErrors.test_dict_raises_TypeError) ... ok
+test_empty_str_raises_TypeError (test_roman.TestToRomanTypeErrors.test_empty_str_raises_TypeError) ... ok
+test_float_raises_TypeError (test_roman.TestToRomanTypeErrors.test_float_raises_TypeError) ... ok
+test_int_float_raises_TypeError (test_roman.TestToRomanTypeErrors.test_int_float_raises_TypeError) ... ok
+test_list_raises_TypeError (test_roman.TestToRomanTypeErrors.test_list_raises_TypeError) ... ok
+test_none_raises_TypeError (test_roman.TestToRomanTypeErrors.test_none_raises_TypeError) ... ok
+test_set_raises_TypeError (test_roman.TestToRomanTypeErrors.test_set_raises_TypeError) ... ok
+test_str_raises_TypeError (test_roman.TestToRomanTypeErrors.test_str_raises_TypeError) ... ok
+test_tuple_raises_TypeError (test_roman.TestToRomanTypeErrors.test_tuple_raises_TypeError) ... ok
+
+======================================================================
+FAIL: test_1994_MCMXIV (test_roman.TestToRomanNormal.test_1994_MCMXIV)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/repo/test_roman.py", line 89, in test_1994_MCMXIV
+    self.assertEqual(roman.to_roman(1994), "MCMXIV")
+AssertionError: 'MCMXCIV' != 'MCMXIV'
+- MCMXCIV
+?     -
++ MCMXIV
+
+
+----------------------------------------------------------------------
+Ran 53 tests in 0.001s
+
+FAILED (failures=1)
+> build · qwen3.6-27b
+One test had an incorrect expected value — 1994 is `MCMXCIV` (1000 + 900 + 90 + 4). Let me fix that.
+[0m← [0mEdit test_roman.py
+Index: test_roman.py
+===================================================================
+--- test_roman.py
++++ test_roman.py
+@@ -84,10 +84,10 @@
+ 
+     def test_1006_MVI(self):
+         self.assertEqual(roman.to_roman(1006), "MVI")
+ 
+-    def test_1994_MCMXIV(self):
+-        self.assertEqual(roman.to_roman(1994), "MCMXIV")
++    def test_1994_MCMXCIV(self):
++        self.assertEqual(roman.to_roman(1994), "MCMXCIV")
+ 
+     def test_2024_MMXXIV(self):
+         self.assertEqual(roman.to_roman(2024), "MMXXIV")
+ 
+
+> build · qwen3.6-27b
+[0m$ [0mcd /mnt/repo && python3 -m unittest test_roman -v 2>&1
+test_type_error_message (test_roman.TestToRomanErrorMessages.test_type_error_message) ... ok
+test_value_error_message (test_roman.TestToRomanErrorMessages.test_value_error_message) ... ok
+test_above_upper_boundary_4000_raises_ValueError (test_roman.TestToRomanLimits.test_above_upper_boundary_4000_raises_ValueError) ... ok
+test_below_lower_boundary_0_raises_ValueError (test_roman.TestToRomanLimits.test_below_lower_boundary_0_raises_ValueError) ... ok
+test_below_lower_boundary_negative_raises_ValueError (test_roman.TestToRomanLimits.test_below_lower_boundary_negative_raises_ValueError) ... ok
+test_lower_boundary_1_ok (test_roman.TestToRomanLimits.test_lower_boundary_1_ok) ... ok
+test_upper_boundary_3999_ok (test_roman.TestToRomanLimits.test_upper_boundary_3999_ok) ... ok
+test_way_above_upper_boundary_raises_ValueError (test_roman.TestToRomanLimits.test_way_above_upper_boundary_raises_ValueError) ... ok
+test_way_below_lower_boundary_raises_ValueError (test_roman.TestToRomanLimits.test_way_below_lower_boundary_raises_ValueError) ... ok
+test_1000_M (test_roman.TestToRomanNormal.test_1000_M) ... ok
+test_1006_MVI (test_roman.TestToRomanNormal.test_1006_MVI) ... ok
+test_100_C (test_roman.TestToRomanNormal.test_100_C) ... ok
+test_10_X (test_roman.TestToRomanNormal.test_10_X) ... ok
+test_14_XIV (test_roman.TestToRomanNormal.test_14_XIV) ... ok
+test_1994_MCMXCIV (test_roman.TestToRomanNormal.test_1994_MCMXCIV) ... ok
+test_199_CXCIX (test_roman.TestToRomanNormal.test_199_CXCIX) ... ok
+test_1_I (test_roman.TestToRomanNormal.test_1_I) ... ok
+test_2024_MMXXIV (test_roman.TestToRomanNormal.test_2024_MMXXIV) ... ok
+test_245_CCXLV (test_roman.TestToRomanNormal.test_245_CCXLV) ... ok
+test_3000_MMM (test_roman.TestToRomanNormal.test_3000_MMM) ... ok
+test_3999_maximum (test_roman.TestToRomanNormal.test_3999_maximum) ... ok
+test_399_CCCXCIX (test_roman.TestToRomanNormal.test_399_CCCXCIX) ... ok
+test_3_III (test_roman.TestToRomanNormal.test_3_III) ... ok
+test_400_CD (test_roman.TestToRomanNormal.test_400_CD) ... ok
+test_40_XL (test_roman.TestToRomanNormal.test_40_XL) ... ok
+test_42_XLII (test_roman.TestToRomanNormal.test_42_XLII) ... ok
+test_4_IV (test_roman.TestToRomanNormal.test_4_IV) ... ok
+test_500_D (test_roman.TestToRomanNormal.test_500_D) ... ok
+test_50_L (test_roman.TestToRomanNormal.test_50_L) ... ok
+test_599_DXCIX (test_roman.TestToRomanNormal.test_599_DXCIX) ... ok
+test_5_V (test_roman.TestToRomanNormal.test_5_V) ... ok
+test_6_VI (test_roman.TestToRomanNormal.test_6_VI) ... ok
+test_8_VIII (test_roman.TestToRomanNormal.test_8_VIII) ... ok
+test_900_CM (test_roman.TestToRomanNormal.test_900_CM) ... ok
+test_90_XC (test_roman.TestToRomanNormal.test_90_XC) ... ok
+test_999_CMXCIX (test_roman.TestToRomanNormal.test_999_CMXCIX) ... ok
+test_99_XCIX (test_roman.TestToRomanNormal.test_99_XCIX) ... ok
+test_9_IX (test_roman.TestToRomanNormal.test_9_IX) ... ok
+test_returns_str (test_roman.TestToRomanNormal.test_returns_str) ... ok
+test_bool_false_raises_TypeError (test_roman.TestToRomanTypeErrors.test_bool_false_raises_TypeError) ... ok
+test_bool_true_raises_TypeError (test_roman.TestToRomanTypeErrors.test_bool_true_raises_TypeError)
+Booleans are a subclass of int but are explicitly excluded. ... ok
+test_bytes_raises_TypeError (test_roman.TestToRomanTypeErrors.test_bytes_raises_TypeError) ... ok
+test_class_instance_raises_TypeError (test_roman.TestToRomanTypeErrors.test_class_instance_raises_TypeError) ... ok
+test_complex_raises_TypeError (test_roman.TestToRomanTypeErrors.test_complex_raises_TypeError) ... ok
+test_dict_raises_TypeError (test_roman.TestToRomanTypeErrors.test_dict_raises_TypeError) ... ok
+test_empty_str_raises_TypeError (test_roman.TestToRomanTypeErrors.test_empty_str_raises_TypeError) ... ok
+test_float_raises_TypeError (test_roman.TestToRomanTypeErrors.test_float_raises_TypeError) ... ok
+test_int_float_raises_TypeError (test_roman.TestToRomanTypeErrors.test_int_float_raises_TypeError) ... ok
+test_list_raises_TypeError (test_roman.TestToRomanTypeErrors.test_list_raises_TypeError) ... ok
+test_none_raises_TypeError (test_roman.TestToRomanTypeErrors.test_none_raises_TypeError) ... ok
+test_set_raises_TypeError (test_roman.TestToRomanTypeErrors.test_set_raises_TypeError) ... ok
+test_str_raises_TypeError (test_roman.TestToRomanTypeErrors.test_str_raises_TypeError) ... ok
+test_tuple_raises_TypeError (test_roman.TestToRomanTypeErrors.test_tuple_raises_TypeError) ... ok
+
+----------------------------------------------------------------------
+Ran 53 tests in 0.001s
+
+OK
+> build · qwen3.6-27b
+All **53 tests pass**. Here's a summary of what `test_roman.py` covers:
+
+| Test class | Tests | Coverage |
+|---|---|---|
+| **`TestToRomanNormal`** | 28 | Correct conversions for single symbols (I, V, X, L, C, D, M), all 6 subtractive pairs (IV, IX, XL, XC, CD, CM), compound values, boundary values (1, 3999), and return type |
+| **`TestToRomanLimits`** | 7 | The documented 1..3999 range: lower boundary (1 OK), upper boundary (3999 OK), below lower (0, -1, -9999 → `ValueError`), above upper (4000, 100000 → `ValueError`) |
+| **`TestToRomanTypeErrors`** | 14 | Non-integer inputs: `float`, `str`, `None`, `list`, `tuple`, `dict`, `bool` (True/False), `bytes`, `set`, `complex`, arbitrary class → all raise `TypeError` |
+| **`TestToRomanErrorMessages`** | 2 | Verifies error messages contain expected text ("out of range" / "int") |

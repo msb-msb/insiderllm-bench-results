@@ -1,0 +1,239 @@
+[0m
+> build · qwen3.6-27b
+I'll start by exploring the codebase to understand its structure and find all relevant files.
+[0m✱ [0mGlob "**/*.py" [90m5 matches[0m
+[0m✱ [0mGlob "**/*.rst" [90m0 matches[0m
+[0m✱ [0mGlob "**/*.md" [90m1 match[0m
+> build · qwen3.6-27b
+[0m→ [0mRead app/service.py 
+[0m→ [0mRead app/cache.py 
+[0m→ [0mRead test_app.py 
+[0m→ [0mRead app/__init__.py 
+[0m→ [0mRead docs/usage.md 
+[0m→ [0mRead app/http.py 
+> build · qwen3.6-27b
+Now I have a clear picture. Let me make all the changes:
+
+1. **`app/cache.py`**: Rename `fetch` to `get_or_compute`, add deprecated `fetch` alias
+2. **`app/service.py`**: Update callers to use `get_or_compute`
+3. **`docs/usage.md`**: Update documentation
+[0m← [0mEdit app/service.py
+Index: app/service.py
+===================================================================
+--- app/service.py
++++ app/service.py
+@@ -5,9 +5,9 @@
+         self.client = client
+         self.cache = NamespacedCache("pages")
+ 
+     def page(self, url):
+-        return self.cache.fetch(url, lambda: self.client.fetch(url))
++        return self.cache.get_or_compute(url, lambda: self.client.fetch(url))
+ 
+     def title(self, url):
+         lookup = getattr(self.cache, "fetch")
+         return lookup("title:" + url, lambda: self.page(url).split("\n")[0])
+
+[0m← [0mEdit app/cache.py
+Index: app/cache.py
+===================================================================
+--- app/cache.py
++++ app/cache.py
+@@ -1,20 +1,42 @@
++import warnings
++
++
+ class Cache:
+     def __init__(self):
+         self._data = {}
+         self.hits = 0
+ 
+-    def fetch(self, key, compute):
++    def get_or_compute(self, key, compute):
+         """Return the cached value for key, calling compute() on a miss."""
+         if key in self._data:
+             self.hits += 1
+             return self._data[key]
+         value = self._data[key] = compute()
+         return value
+ 
++    def fetch(self, key, compute):
++        """Deprecated: use get_or_compute instead."""
++        warnings.warn(
++            "Cache.fetch is deprecated; use Cache.get_or_compute",
++            DeprecationWarning,
++            stacklevel=2,
++        )
++        return self.get_or_compute(key, compute)
++
++
+ class NamespacedCache(Cache):
+     def __init__(self, ns):
+         super().__init__()
+         self.ns = ns
+ 
++    def get_or_compute(self, key, compute):
++        return super().get_or_compute(f"{self.ns}:{key}", compute)
++
+     def fetch(self, key, compute):
+-        return super().fetch(f"{self.ns}:{key}", compute)
++        """Deprecated: use get_or_compute instead."""
++        warnings.warn(
++            "NamespacedCache.fetch is deprecated; use NamespacedCache.get_or_compute",
++            DeprecationWarning,
++            stacklevel=2,
++        )
++        return self.get_or_compute(key, compute)
+
+[0m← [0mEdit docs/usage.md
+Index: docs/usage.md
+===================================================================
+--- docs/usage.md
++++ docs/usage.md
+@@ -1,3 +1,3 @@
+ # Usage
+ 
+-`cache.fetch(key, compute)` returns the cached value. `client.fetch(url)` downloads a page.
++`cache.get_or_compute(key, compute)` returns the cached value. `client.fetch(url)` downloads a page.
+
+[0m← [0mEdit app/service.py
+Index: app/service.py
+===================================================================
+--- app/service.py
++++ app/service.py
+@@ -8,6 +8,6 @@
+     def page(self, url):
+         return self.cache.get_or_compute(url, lambda: self.client.fetch(url))
+ 
+     def title(self, url):
+-        lookup = getattr(self.cache, "fetch")
++        lookup = getattr(self.cache, "get_or_compute")
+         return lookup("title:" + url, lambda: self.page(url).split("\n")[0])
+
+> build · qwen3.6-27b
+Now let me verify the files look correct and run the tests.
+[0m$ [0mcd /mnt/repo && python3 -m unittest test_app -v
+test_page_cached (test_app.T.test_page_cached) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+> build · qwen3.6-27b
+All tests pass. Let me do a final verification to confirm the deprecated alias works correctly and `HttpClient.fetch` is untouched:
+[0m$ [0mcd /mnt/repo && python3 -W always -c "
+import warnings
+from app.cache import Cache, NamespacedCache
+
+# Verify the new method works without warnings
+c = Cache()
+with warnings.catch_warnings(record=True) as w:
+    warnings.simplefilter('always')
+    result = c.get_or_compute('x', lambda: 42)
+    assert len(w) == 0, f'Expected no warnings, got {len(w)}'
+    assert result == 42
+    print('get_or_compute works without warning')
+
+# Verify the deprecated alias emits warning and returns correct result
+with warnings.catch_warnings(record=True) as w:
+    warnings.simplefilter('always')
+    result = c.fetch('y', lambda: 99)
+    assert len(w) == 1
+    assert issubclass(w[0].category, DeprecationWarning)
+    assert result == 99
+    print(f'Deprecated fetch emits: {w[0].message}')
+
+# Verify NamespacedCache works the same way
+nc = NamespacedCache('ns')
+with warnings.catch_warnings(record=True) as w:
+    warnings.simplefilter('always')
+    assert nc.get_or_compute('x', lambda: 1) == 1
+    assert len(w) == 0
+    print('NamespacedCache.get_or_compute works without warning')
+
+with warnings.catch_warnings(record=True) as w:
+    warnings.simplefilter('always')
+    assert nc.fetch('x', lambda: 2) == 2
+    assert len(w) == 1
+    assert issubclass(w[0].category, DeprecationWarning)
+    print('NamespacedCache.fetch emits DeprecationWarning')
+
+# Verify HttpClient.fetch is untouched
+from app.http import HttpClient
+hc = HttpClient({'/a': 'hello'})
+assert hc.fetch('/a') == 'hello'
+print('HttpClient.fetch unchanged')
+"
+
+Traceback (most recent call last):
+  File "<string>", line 33, in <module>
+AssertionError
+get_or_compute works without warning
+Deprecated fetch emits: Cache.fetch is deprecated; use Cache.get_or_compute
+NamespacedCache.get_or_compute works without warning
+> build · qwen3.6-27b
+The failure is in my verification script (the cached key `ns:x` was already set). Let me re-verify with a corrected test:
+[0m$ [0mcd /mnt/repo && python3 -W always -c "
+import warnings
+from app.cache import Cache, NamespacedCache
+
+# Verify the new method works without warnings
+c = Cache()
+with warnings.catch_warnings(record=True) as w:
+    warnings.simplefilter('always')
+    result = c.get_or_compute('x', lambda: 42)
+    assert len(w) == 0, f'Expected no warnings, got {len(w)}'
+    assert result == 42
+    print('get_or_compute works without warning')
+
+# Verify the deprecated alias emits warning and returns correct result
+with warnings.catch_warnings(record=True) as w:
+    warnings.simplefilter('always')
+    result = c.fetch('y', lambda: 99)
+    assert len(w) == 1
+    assert issubclass(w[0].category, DeprecationWarning)
+    assert result == 99
+    print(f'Deprecated fetch emits: {w[0].message}')
+
+# Verify NamespacedCache works the same way
+nc = NamespacedCache('ns')
+with warnings.catch_warnings(record=True) as w:
+    warnings.simplefilter('always')
+    assert nc.get_or_compute('x', lambda: 1) == 1
+    assert len(w) == 0
+    print('NamespacedCache.get_or_compute works without warning')
+
+with warnings.catch_warnings(record=True) as w:
+    warnings.simplefilter('always')
+    # Use a different key so the cache doesn't interfere
+    assert nc.fetch('z', lambda: 2) == 2
+    assert len(w) == 1
+    assert issubclass(w[0].category, DeprecationWarning)
+    print('NamespacedCache.fetch emits DeprecationWarning')
+
+# Verify HttpClient.fetch is untouched
+from app.http import HttpClient
+hc = HttpClient({'/a': 'hello'})
+assert hc.fetch('/a') == 'hello'
+print('HttpClient.fetch unchanged')
+print('All checks passed!')
+"
+
+get_or_compute works without warning
+Deprecated fetch emits: Cache.fetch is deprecated; use Cache.get_or_compute
+NamespacedCache.get_or_compute works without warning
+NamespacedCache.fetch emits DeprecationWarning
+HttpClient.fetch unchanged
+All checks passed!
+> build · qwen3.6-27b
+Everything works correctly. Here's a summary of the changes:
+
+**`app/cache.py`** — Renamed `fetch` to `get_or_compute` on both `Cache` and `NamespacedCache`. Added deprecated `fetch` aliases that emit `DeprecationWarning` and delegate to `get_or_compute`.
+
+**`app/service.py`** — Updated both callers (`PageService.page` and `PageService.title`) to use `get_or_compute` instead of `fetch`.
+
+**`docs/usage.md`** — Updated to reference `cache.get_or_compute(key, compute)`.
+
+**`app/http.py`** — Untouched; `HttpClient.fetch` remains unchanged.
+
+**Tests**: `python3 -m unittest` passes with 0 failures.

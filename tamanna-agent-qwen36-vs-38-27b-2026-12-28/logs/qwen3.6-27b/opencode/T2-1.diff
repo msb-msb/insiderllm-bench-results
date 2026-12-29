@@ -1,0 +1,78 @@
+diff --git a/__pycache__/test_ledger.cpython-312.pyc b/__pycache__/test_ledger.cpython-312.pyc
+new file mode 100644
+index 0000000..d7d1276
+Binary files /dev/null and b/__pycache__/test_ledger.cpython-312.pyc differ
+diff --git a/ledger/__pycache__/__init__.cpython-312.pyc b/ledger/__pycache__/__init__.cpython-312.pyc
+new file mode 100644
+index 0000000..1139630
+Binary files /dev/null and b/ledger/__pycache__/__init__.cpython-312.pyc differ
+diff --git a/ledger/__pycache__/parse.cpython-312.pyc b/ledger/__pycache__/parse.cpython-312.pyc
+new file mode 100644
+index 0000000..48a4d75
+Binary files /dev/null and b/ledger/__pycache__/parse.cpython-312.pyc differ
+diff --git a/ledger/__pycache__/report.cpython-312.pyc b/ledger/__pycache__/report.cpython-312.pyc
+new file mode 100644
+index 0000000..9d51a5f
+Binary files /dev/null and b/ledger/__pycache__/report.cpython-312.pyc differ
+diff --git a/ledger/parse.py b/ledger/parse.py
+index f04cfea..434531d 100644
+--- a/ledger/parse.py
++++ b/ledger/parse.py
+@@ -1,8 +1,54 @@
+ import re
+ 
+-_CLEAN = re.compile(r"[^0-9.\-]")
++_CLEAN = re.compile(r"[^0-9.,\-()]")
+ 
+ def parse_amount(text):
+-    """Parse a money string into integer cents."""
+-    value = _CLEAN.sub("", text)
++    """Parse a money string into integer cents.
++
++    Handles:
++    - US format: 1,234.56  (comma = thousands, dot = decimal)
++    - European format: 1.234,56  (dot = thousands, comma = decimal)
++    - Parenthetical negatives: (45.00)
++    - Explicit negatives: -1,234.56  or  -(1,234.56)
++    """
++    stripped = text.strip()
++
++    # Detect parenthetical negatives
++    negative = False
++    if stripped.startswith('(') and stripped.endswith(')'):
++        negative = True
++        stripped = stripped[1:-1].strip()
++
++    # Detect explicit minus sign
++    if stripped.startswith('-'):
++        negative = True
++        stripped = stripped[1:].strip()
++
++    # Determine whether European or US format by examining separators
++    last_dot = stripped.rfind('.')
++    last_comma = stripped.rfind(',')
++
++    if last_comma > last_dot:
++        # Last separator is a comma → European (comma = decimal, dots = thousands)
++        value = stripped.replace('.', '').replace(',', '.')
++    elif last_comma >= 0 and last_dot < 0:
++        # Only commas present — if the trailing segment is short, treat as decimal comma
++        after_comma = stripped[last_comma + 1:]
++        if after_comma.isdigit() and len(after_comma) <= 2:
++            # European-style decimal comma (e.g. "1,50" → 1.50)
++            value = stripped.replace(',', '.')
++        else:
++            # US-style thousands comma (e.g. "1,000" → 1000)
++            value = stripped.replace(',', '')
++    else:
++        # US format (dot = decimal, commas = thousands) or no separators
++        value = stripped.replace(',', '')
++
++    # Strip any remaining non-numeric characters except dot and minus
++    value = re.sub(r"[^0-9.\-]", "", value)
++
++    # Apply negative sign if not already present
++    if negative and not value.startswith('-'):
++        value = '-' + value
++
+     return int(round(float(value) * 100))

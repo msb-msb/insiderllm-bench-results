@@ -1,0 +1,173 @@
+diff --git a/README.md b/README.md
+index 91d55fd..8e3f383 100644
+--- a/README.md
++++ b/README.md
+@@ -1,5 +1,17 @@
+ # todo
+ 
+     python3 -m todo.cli add "Buy milk"
++    python3 -m todo.cli add "Pay rent" --priority high
+     python3 -m todo.cli list
+     python3 -m todo.cli done 1
++
++## Priorities
++
++Every task has a `priority` of `low`, `normal` or `high` (default `normal`).
++`Store.add(title, priority=...)` raises `ValueError` for any other value.
++Priorities are persisted in the JSON file; old files without a priority
++load with `"normal"`.
++
++`list` prints high-priority tasks first, then normal, then low, keeping
++insertion order inside each group. Each line is formatted as
++`[ ] 3 (high) Buy milk`, or `[x]` when the task is done.
+diff --git a/__pycache__/test_todo.cpython-312.pyc b/__pycache__/test_todo.cpython-312.pyc
+new file mode 100644
+index 0000000..1f7878a
+Binary files /dev/null and b/__pycache__/test_todo.cpython-312.pyc differ
+diff --git a/test_todo.py b/test_todo.py
+index 1fa4d5b..4db7ca4 100644
+--- a/test_todo.py
++++ b/test_todo.py
+@@ -8,5 +8,43 @@ class T(unittest.TestCase):
+             s = Store(p); s.add("a"); s.add("b"); s.finish(1)
+             self.assertEqual([(t.id, t.title, t.done) for t in Store(p).tasks], [(1, "a", True), (2, "b", False)])
+ 
++    def test_priority_default_and_roundtrip(self):
++        with tempfile.TemporaryDirectory() as d:
++            p = os.path.join(d, "t.json")
++            s = Store(p); s.add("a"); s.add("b", priority="high"); s.add("c", priority="low")
++            self.assertEqual([t.priority for t in s.tasks], ["normal", "high", "low"])
++            self.assertEqual([t.priority for t in Store(p).tasks], ["normal", "high", "low"])
++
++    def test_invalid_priority(self):
++        with tempfile.TemporaryDirectory() as d:
++            s = Store(os.path.join(d, "t.json"))
++            with self.assertRaises(ValueError):
++                s.add("a", priority="urgent")
++
++    def test_old_file_without_priority(self):
++        with tempfile.TemporaryDirectory() as d:
++            p = os.path.join(d, "t.json")
++            with open(p, "w") as f:
++                f.write('[{"id": 1, "title": "a", "done": false}]')
++            self.assertEqual(Store(p).tasks[0].priority, "normal")
++
++    def test_list_order(self):
++        import io
++        from contextlib import redirect_stdout
++        from todo.cli import main
++        with tempfile.TemporaryDirectory() as d:
++            p = os.path.join(d, "t.json")
++            s = Store(p)
++            s.add("low task", priority="low"); s.add("high task", priority="high")
++            s.add("norm task"); s.finish(3)
++            buf = io.StringIO()
++            with redirect_stdout(buf):
++                main(["--file", p, "list"])
++            self.assertEqual(buf.getvalue().splitlines(), [
++                "[ ] 2 (high) high task",
++                "[x] 3 (normal) norm task",
++                "[ ] 1 (low) low task",
++            ])
++
+ if __name__ == "__main__":
+     unittest.main()
+diff --git a/todo/__pycache__/__init__.cpython-312.pyc b/todo/__pycache__/__init__.cpython-312.pyc
+new file mode 100644
+index 0000000..0651ffa
+Binary files /dev/null and b/todo/__pycache__/__init__.cpython-312.pyc differ
+diff --git a/todo/__pycache__/cli.cpython-312.pyc b/todo/__pycache__/cli.cpython-312.pyc
+new file mode 100644
+index 0000000..e032ade
+Binary files /dev/null and b/todo/__pycache__/cli.cpython-312.pyc differ
+diff --git a/todo/__pycache__/model.cpython-312.pyc b/todo/__pycache__/model.cpython-312.pyc
+new file mode 100644
+index 0000000..bc3f134
+Binary files /dev/null and b/todo/__pycache__/model.cpython-312.pyc differ
+diff --git a/todo/__pycache__/store.cpython-312.pyc b/todo/__pycache__/store.cpython-312.pyc
+new file mode 100644
+index 0000000..9989182
+Binary files /dev/null and b/todo/__pycache__/store.cpython-312.pyc differ
+diff --git a/todo/cli.py b/todo/cli.py
+index 7dff579..54eb1f8 100644
+--- a/todo/cli.py
++++ b/todo/cli.py
+@@ -1,22 +1,26 @@
+ import argparse, sys
++from .model import VALID_PRIORITIES
+ from .store import Store
+ 
++_PRIORITY_RANK = {p: i for i, p in enumerate(("high", "normal", "low"))}
++
+ def main(argv=None):
+     p = argparse.ArgumentParser(prog="todo")
+     p.add_argument("--file", default="todo.json")
+     sub = p.add_subparsers(dest="cmd", required=True)
+     a = sub.add_parser("add"); a.add_argument("title")
++    a.add_argument("--priority", default="normal", choices=list(VALID_PRIORITIES))
+     d = sub.add_parser("done"); d.add_argument("id", type=int)
+     sub.add_parser("list")
+     args = p.parse_args(argv)
+     store = Store(args.file)
+     if args.cmd == "add":
+-        print(store.add(args.title).id)
++        print(store.add(args.title, priority=args.priority).id)
+     elif args.cmd == "done":
+         store.finish(args.id)
+     else:
+-        for t in store.tasks:
+-            print(f"[{'x' if t.done else ' '}] {t.id} {t.title}")
++        for t in sorted(store.tasks, key=lambda t: _PRIORITY_RANK.get(t.priority, 1)):
++            print(f"[{'x' if t.done else ' '}] {t.id} ({t.priority}) {t.title}")
+ 
+ if __name__ == "__main__":
+     main(sys.argv[1:])
+diff --git a/todo/model.py b/todo/model.py
+index 171906a..5aca8df 100644
+--- a/todo/model.py
++++ b/todo/model.py
+@@ -1,7 +1,10 @@
+ from dataclasses import dataclass
+ 
++VALID_PRIORITIES = ("low", "normal", "high")
++
+ @dataclass
+ class Task:
+     id: int
+     title: str
+     done: bool = False
++    priority: str = "normal"
+diff --git a/todo/store.py b/todo/store.py
+index 3ee49de..f17d407 100644
+--- a/todo/store.py
++++ b/todo/store.py
+@@ -1,5 +1,5 @@
+ import json, os
+-from .model import Task
++from .model import Task, VALID_PRIORITIES
+ 
+ class Store:
+     def __init__(self, path):
+@@ -7,14 +7,18 @@ class Store:
+         self.tasks = []
+         if os.path.exists(path):
+             with open(path) as f:
+-                self.tasks = [Task(id=d["id"], title=d["title"], done=d["done"]) for d in json.load(f)]
++                self.tasks = [Task(id=d["id"], title=d["title"], done=d["done"],
++                                   priority=d.get("priority", "normal")) for d in json.load(f)]
+ 
+     def save(self):
+         with open(self.path, "w") as f:
+-            json.dump([{"id": t.id, "title": t.title, "done": t.done} for t in self.tasks], f)
++            json.dump([{"id": t.id, "title": t.title, "done": t.done, "priority": t.priority}
++                       for t in self.tasks], f)
+ 
+-    def add(self, title):
+-        task = Task(id=max([t.id for t in self.tasks], default=0) + 1, title=title)
++    def add(self, title, priority="normal"):
++        if priority not in VALID_PRIORITIES:
++            raise ValueError(f"invalid priority {priority!r}; expected one of {', '.join(VALID_PRIORITIES)}")
++        task = Task(id=max([t.id for t in self.tasks], default=0) + 1, title=title, priority=priority)
+         self.tasks.append(task)
+         self.save()
+         return task

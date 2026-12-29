@@ -1,0 +1,209 @@
+diff --git a/__pycache__/roman.cpython-312.pyc b/__pycache__/roman.cpython-312.pyc
+new file mode 100644
+index 0000000..b2751e9
+Binary files /dev/null and b/__pycache__/roman.cpython-312.pyc differ
+diff --git a/__pycache__/test_roman.cpython-312.pyc b/__pycache__/test_roman.cpython-312.pyc
+new file mode 100644
+index 0000000..17632b4
+Binary files /dev/null and b/__pycache__/test_roman.cpython-312.pyc differ
+diff --git a/test_roman.py b/test_roman.py
+new file mode 100644
+index 0000000..79b9c76
+--- /dev/null
++++ b/test_roman.py
+@@ -0,0 +1,195 @@
++"""Thorough unit tests for roman.to_roman().
++
++Covers:
++- Every entry in the documented _PAIRS table
++- Boundary values (1, 3999) and the narrow out-of-range neighbours (0, 4000)
++- TypeError for non-int inputs (including bools, floats, strings, None, …)
++- ValueError for out-of-range integers
++- Selected round-trip and compound numerals
++"""
++
++import unittest
++
++from roman import to_roman
++
++
++class TestToRomanNormalValues(unittest.TestCase):
++    """to_roman produces the correct Roman numeral for valid inputs."""
++
++    # --- every _PAIRS entry on its own ---
++    def test_m_1000(self):
++        self.assertEqual(to_roman(1000), "M")
++
++    def test_cm_900(self):
++        self.assertEqual(to_roman(900), "CM")
++
++    def test_d_500(self):
++        self.assertEqual(to_roman(500), "D")
++
++    def test_cd_400(self):
++        self.assertEqual(to_roman(400), "CD")
++
++    def test_c_100(self):
++        self.assertEqual(to_roman(100), "C")
++
++    def test_xc_90(self):
++        self.assertEqual(to_roman(90), "XC")
++
++    def test_l_50(self):
++        self.assertEqual(to_roman(50), "L")
++
++    def test_xl_40(self):
++        self.assertEqual(to_roman(40), "XL")
++
++    def test_x_10(self):
++        self.assertEqual(to_roman(10), "X")
++
++    def test_ix_9(self):
++        self.assertEqual(to_roman(9), "IX")
++
++    def test_v_5(self):
++        self.assertEqual(to_roman(5), "V")
++
++    def test_iv_4(self):
++        self.assertEqual(to_roman(4), "IV")
++
++    def test_i_1(self):
++        self.assertEqual(to_roman(1), "I")
++
++    # --- compound / multi-symbol numerals ---
++    def test_2_II(self):
++        self.assertEqual(to_roman(2), "II")
++
++    def test_3_III(self):
++        self.assertEqual(to_roman(3), "III")
++
++    def test_6_VI(self):
++        self.assertEqual(to_roman(6), "VI")
++
++    def test_7_VII(self):
++        self.assertEqual(to_roman(7), "VII")
++
++    def test_8_VIII(self):
++        self.assertEqual(to_roman(8), "VIII")
++
++    def test_14_XIV(self):
++        self.assertEqual(to_roman(14), "XIV")
++
++    def test_42_XLII(self):
++        self.assertEqual(to_roman(42), "XLII")
++
++    def test_99_XCIX(self):
++        self.assertEqual(to_roman(99), "XCIX")
++
++    def test_1484_MCDLXXXIV(self):
++        self.assertEqual(to_roman(1484), "MCDLXXXIV")
++
++    def test_1994_MCMXCIV(self):
++        self.assertEqual(to_roman(1994), "MCMXCIV")
++
++    def test_3888_MMMDCCCLXXXVIII(self):
++        self.assertEqual(to_roman(3888), "MMMDCCCLXXXVIII")
++
++    def test_3999_MAX(self):
++        self.assertEqual(to_roman(3999), "MMMCMXCIX")
++
++    # --- powers of ten ---
++    def test_10_X(self):
++        self.assertEqual(to_roman(10), "X")
++
++    def test_100_C(self):
++        self.assertEqual(to_roman(100), "C")
++
++    def test_1000_M(self):
++        self.assertEqual(to_roman(1000), "M")
++
++
++class TestToRomanLimits(unittest.TestCase):
++    """Boundary and out-of-range checks."""
++
++    def test_lower_bound_inclusive(self):
++        """1 is the documented lower limit and must be accepted."""
++        self.assertEqual(to_roman(1), "I")
++
++    def test_upper_bound_inclusive(self):
++        """3999 is the documented upper limit and must be accepted."""
++        self.assertEqual(to_roman(3999), "MMMCMXCIX")
++
++    def test_just_below_lower_bound(self):
++        self.assertRaises(ValueError, to_roman, 0)
++
++    def test_just_above_upper_bound(self):
++        self.assertRaises(ValueError, to_roman, 4000)
++
++    def test_negative_value(self):
++        self.assertRaises(ValueError, to_roman, -1)
++
++    def test_large_negative_value(self):
++        self.assertRaises(ValueError, to_roman, -9999)
++
++    def test_very_large_positive_value(self):
++        self.assertRaises(ValueError, to_roman, 10000)
++
++
++class TestToRomanTypeError(unittest.TestCase):
++    """Non-integer inputs must raise TypeError."""
++
++    def test_bool_true(self):
++        """bool is a subclass of int but the doc says it must be rejected."""
++        self.assertRaises(TypeError, to_roman, True)
++
++    def test_bool_false(self):
++        self.assertRaises(TypeError, to_roman, False)
++
++    def test_float(self):
++        self.assertRaises(TypeError, to_roman, 3.14)
++
++    def test_float_exact_int(self):
++        """Even a float that represents an integer exactly is rejected."""
++        self.assertRaises(TypeError, to_roman, 3.0)
++
++    def test_string(self):
++        self.assertRaises(TypeError, to_roman, "XII")
++
++    def test_string_digit(self):
++        self.assertRaises(TypeError, to_roman, "42")
++
++    def test_none(self):
++        self.assertRaises(TypeError, to_roman, None)
++
++    def test_list(self):
++        self.assertRaises(TypeError, to_roman, [1, 2, 3])
++
++    def test_dict(self):
++        self.assertRaises(TypeError, to_roman, {"num": 42})
++
++    def test_tuple(self):
++        self.assertRaises(TypeError, to_roman, (42,))
++
++    def test_set(self):
++        self.assertRaises(TypeError, to_roman, {1, 2})
++
++    def test_bytes(self):
++        self.assertRaises(TypeError, to_roman, b"XII")
++
++    def test_complex(self):
++        self.assertRaises(TypeError, to_roman, 3 + 0j)
++
++
++class TestToRomanReturnValue(unittest.TestCase):
++    """The return value must be a non-empty string of Roman characters."""
++
++    def test_returns_str(self):
++        self.assertIsInstance(to_roman(42), str)
++
++    def test_non_empty(self):
++        self.assertTrue(len(to_roman(1)) >= 1)
++
++    def test_only_valid_chars(self):
++        """Result must contain only the seven Roman-letter characters."""
++        result = to_roman(3888)
++        self.assertTrue(set(result).issubset(set("IVXLCDM")))
++
++
++if __name__ == "__main__":
++    unittest.main()

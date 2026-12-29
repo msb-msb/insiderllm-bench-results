@@ -1,0 +1,76 @@
+diff --git a/__pycache__/test_app.cpython-312.pyc b/__pycache__/test_app.cpython-312.pyc
+new file mode 100644
+index 0000000..8ec5d7e
+Binary files /dev/null and b/__pycache__/test_app.cpython-312.pyc differ
+diff --git a/app/__pycache__/__init__.cpython-312.pyc b/app/__pycache__/__init__.cpython-312.pyc
+new file mode 100644
+index 0000000..d49fe99
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-312.pyc differ
+diff --git a/app/__pycache__/cache.cpython-312.pyc b/app/__pycache__/cache.cpython-312.pyc
+new file mode 100644
+index 0000000..d08d7ed
+Binary files /dev/null and b/app/__pycache__/cache.cpython-312.pyc differ
+diff --git a/app/__pycache__/http.cpython-312.pyc b/app/__pycache__/http.cpython-312.pyc
+new file mode 100644
+index 0000000..60a27dc
+Binary files /dev/null and b/app/__pycache__/http.cpython-312.pyc differ
+diff --git a/app/__pycache__/service.cpython-312.pyc b/app/__pycache__/service.cpython-312.pyc
+new file mode 100644
+index 0000000..b333e82
+Binary files /dev/null and b/app/__pycache__/service.cpython-312.pyc differ
+diff --git a/app/cache.py b/app/cache.py
+index e29e8b0..c8d49f1 100644
+--- a/app/cache.py
++++ b/app/cache.py
+@@ -1,9 +1,12 @@
++import warnings
++
++
+ class Cache:
+     def __init__(self):
+         self._data = {}
+         self.hits = 0
+ 
+-    def fetch(self, key, compute):
++    def get_or_compute(self, key, compute):
+         """Return the cached value for key, calling compute() on a miss."""
+         if key in self._data:
+             self.hits += 1
+@@ -11,10 +14,20 @@ class Cache:
+         value = self._data[key] = compute()
+         return value
+ 
++    def fetch(self, key, compute):
++        """Deprecated alias for get_or_compute. Use Cache.get_or_compute instead."""
++        warnings.warn(
++            "Cache.fetch is deprecated; use Cache.get_or_compute",
++            DeprecationWarning,
++            stacklevel=2,
++        )
++        return self.get_or_compute(key, compute)
++
++
+ class NamespacedCache(Cache):
+     def __init__(self, ns):
+         super().__init__()
+         self.ns = ns
+ 
+-    def fetch(self, key, compute):
+-        return super().fetch(f"{self.ns}:{key}", compute)
++    def get_or_compute(self, key, compute):
++        return super().get_or_compute(f"{self.ns}:{key}", compute)
+diff --git a/app/service.py b/app/service.py
+index 915bd02..dc671a4 100644
+--- a/app/service.py
++++ b/app/service.py
+@@ -6,8 +6,8 @@ class PageService:
+         self.cache = NamespacedCache("pages")
+ 
+     def page(self, url):
+-        return self.cache.fetch(url, lambda: self.client.fetch(url))
++        return self.cache.get_or_compute(url, lambda: self.client.fetch(url))
+ 
+     def title(self, url):
+-        lookup = getattr(self.cache, "fetch")
++        lookup = getattr(self.cache, "get_or_compute")
+         return lookup("title:" + url, lambda: self.page(url).split("\n")[0])

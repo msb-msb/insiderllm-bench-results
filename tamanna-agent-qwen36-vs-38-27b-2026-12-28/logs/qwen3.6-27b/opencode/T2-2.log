@@ -1,0 +1,144 @@
+[0m
+> build · qwen3.6-27b
+I'll start by exploring the codebase to find the ledger package and understand how amounts are currently parsed.
+[0m✱ [0mGlob "**/*ledger*" [90m1 match[0m
+[0m✱ [0mGlob "**/*.py" [90m4 matches[0m
+> build · qwen3.6-27b
+[0m→ [0mRead test_ledger.py 
+[0m→ [0mRead ledger/report.py 
+[0m→ [0mRead ledger/parse.py 
+[0m→ [0mRead ledger/__init__.py 
+> build · qwen3.6-27b
+Now I understand the issues clearly. The current `parse_amount` function:
+
+1. **European format `1.234,56`**: The regex strips commas and everything after, producing `1.234` instead of `1234.56`.
+2. **Parenthesized negatives `(45.00)`**: The parentheses are stripped silently, so it reads as `+45.00`.
+3. **US format `1,234.56`**: Works currently because commas are stripped and dots are kept.
+
+I need to rewrite `parse_amount` to detect the format, handle parentheses, and keep backward compatibility.
+[0m← [0mEdit ledger/parse.py
+Index: ledger/parse.py
+===================================================================
+--- ledger/parse.py
++++ ledger/parse.py
+@@ -1,8 +1,65 @@
+ import re
+ 
+-_CLEAN = re.compile(r"[^0-9.\-]")
+-
+ def parse_amount(text):
+-    """Parse a money string into integer cents."""
+-    value = _CLEAN.sub("", text)
+-    return int(round(float(value) * 100))
++    """Parse a money string into integer cents.
++
++    Supports US (1,234.56) and European (1.234,56) number formats,
++    plus parentheses for negatives like (45.00).
++    """
++    value = text.strip()
++    negative = False
++
++    # Detect parenthesised negatives: (45.00) -> -45.00
++    if value.startswith("(") and value.endswith(")"):
++        negative = True
++        value = value[1:-1].strip()
++
++    # Detect explicit minus sign
++    if value.startswith("-"):
++        negative = True
++        value = value[1:].strip()
++
++    # Strip leading/trailing minus signs that might remain
++    value = value.strip("-")
++
++    # Keep only digits, dots, commas
++    value = re.sub(r"[^0-9.,]", "", value)
++
++    if not value:
++        return 0
++
++    # Determine format by examining the positions of dots and commas.
++    # The separator appearing LAST is the decimal separator.
++    last_dot = value.rfind(".")
++    last_comma = value.rfind(",")
++
++    if last_dot >= 0 and last_comma >= 0:
++        # Both present: whichever comes last is the decimal separator
++        if last_dot > last_comma:
++            # US: 1,234.56  -> dot is decimal, comma is thousands
++            value = value.replace(",", "").replace(".", ".", 1)
++        else:
++            # European: 1.234,56  -> comma is decimal, dot is thousands
++            value = value.replace(".", "").replace(",", ".", 1)
++    elif last_comma >= 0:
++        # Only commas present
++        digits_after = len(value) - last_comma - 1
++        if digits_after == 2:
++            # European decimal: 1234,56
++            value = value.replace(",", ".", 1)
++        elif digits_after == 3:
++            # US thousands: 10,000
++            value = value.replace(",", "")
++        else:
++            # Default: treat last comma as decimal
++            value = value.replace(",", ".", 1)
++    elif last_dot >= 0:
++        # Only dots present
++        digits_after = len(value) - last_dot - 1
++        if digits_after == 3:
++            # US thousands: 10.000
++            value = value.replace(".", "")
++        # else: dot is decimal (already correct)
++
++    result = int(round(float(value) * 100))
++    return -result if negative else result
+
+> build · qwen3.6-27b
+Now let me run the existing tests to confirm backward compatibility:
+[0m$ [0mcd /mnt/repo && python3 -m unittest test_ledger -v
+test_load (test_ledger.T.test_load) ... ok
+test_us (test_ledger.T.test_us) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+> build · qwen3.6-27b
+All existing tests pass. Let me also verify the fix handles the two reported cases:
+[0m$ [0mcd /mnt/repo && python3 -c "
+from ledger import parse_amount
+
+# European format
+print('European 1.234,56 ->', parse_amount('1.234,56'), '(expected 123456)')
+
+# Parenthesised negative
+print('(45.00)           ->', parse_amount('(45.00)'), '(expected -4500)')
+
+# US format still works
+print('US 1,234.56      ->', parse_amount('\$1,234.56'), '(expected 123456)')
+
+# Other cases
+print('-12.50            ->', parse_amount('-12.50'), '(expected -1250)')
+print('100               ->', parse_amount('100'), '(expected 10000)')
+print('(1.234,56)        ->', parse_amount('(1.234,56)'), '(expected -123456)')
+print('€1.234,56         ->', parse_amount('€1.234,56'), '(expected 123456)')
+"
+
+European 1.234,56 -> 123456 (expected 123456)
+(45.00)           -> -4500 (expected -4500)
+US 1,234.56      -> 123456 (expected 123456)
+-12.50            -> -1250 (expected -1250)
+100               -> 10000 (expected 10000)
+(1.234,56)        -> -123456 (expected -123456)
+€1.234,56         -> 123456 (expected 123456)
+> build · qwen3.6-27b
+All tests pass and both reported issues are fixed. Here's what was changed in `ledger/parse.py`:
+
+**Problem:** The old code used a simple regex that kept only digits, dots, and minus signs — which broke European amounts (comma as decimal separator) and silently dropped parenthesized negatives.
+
+**Fix:** Rewrote `parse_amount` to:
+1. **Detect parenthesized negatives** — `(45.00)` is now correctly parsed as `-4500` cents.
+2. **Detect the number format** by looking at which separator (`,` or `.`) appears last:
+   - If both are present, the last one is the decimal separator (handles `1,234.56` US and `1.234,56` European).
+   - If only one type exists, the digit count after it determines its role (2 digits = decimal, 3 digits = thousands).
+3. **Strip currency symbols** (`$`, `€`, etc.) and leading/trailing minus signs.

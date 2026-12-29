@@ -1,0 +1,248 @@
+[0m
+> build · qwen3.6-27b
+[0m✓ [0mExplore todo app codebase [90mExplore Agent[0m
+> build · qwen3.6-27b
+I've started exploring the codebase. Let me wait for the results before making changes.
+[0m→ [0mRead . 
+> build · qwen3.6-27b
+[0m→ [0mRead test_todo.py 
+[0m→ [0mRead README.md 
+[0m→ [0mRead todo 
+> build · qwen3.6-27b
+[0m→ [0mRead todo/model.py 
+[0m→ [0mRead todo/store.py 
+[0m→ [0mRead todo/__init__.py 
+[0m→ [0mRead todo/cli.py 
+> build · qwen3.6-27b
+Now I have a complete picture of the codebase. Let me implement all the changes.
+[0m← [0mWrite README.md
+Wrote file successfully: README.md
+[0m← [0mEdit todo/model.py
+Index: todo/model.py
+===================================================================
+--- todo/model.py
++++ todo/model.py
+@@ -1,7 +1,10 @@
+ from dataclasses import dataclass
+ 
++VALID_PRIORITIES = {"low", "normal", "high"}
++
+ @dataclass
+ class Task:
+     id: int
+     title: str
+     done: bool = False
++    priority: str = "normal"
+
+[0m← [0mEdit todo/store.py
+Index: todo/store.py
+===================================================================
+--- todo/store.py
++++ todo/store.py
+@@ -1,25 +1,36 @@
+ import json, os
+-from .model import Task
++from .model import Task, VALID_PRIORITIES
+ 
+ class Store:
++    PRIORITY_ORDER = {"high": 0, "normal": 1, "low": 2}
++
+     def __init__(self, path):
+         self.path = path
+         self.tasks = []
+         if os.path.exists(path):
+             with open(path) as f:
+-                self.tasks = [Task(id=d["id"], title=d["title"], done=d["done"]) for d in json.load(f)]
++                self.tasks = [
++                    Task(id=d["id"], title=d["title"], done=d["done"], priority=d.get("priority", "normal"))
++                    for d in json.load(f)
++                ]
+ 
+     def save(self):
+         with open(self.path, "w") as f:
+-            json.dump([{"id": t.id, "title": t.title, "done": t.done} for t in self.tasks], f)
++            json.dump([{"id": t.id, "title": t.title, "done": t.done, "priority": t.priority} for t in self.tasks], f)
+ 
+-    def add(self, title):
+-        task = Task(id=max([t.id for t in self.tasks], default=0) + 1, title=title)
++    def add(self, title, priority="normal"):
++        if priority not in VALID_PRIORITIES:
++            raise ValueError(f"Invalid priority '{priority}'. Must be one of: {', '.join(sorted(VALID_PRIORITIES))}")
++        task = Task(id=max([t.id for t in self.tasks], default=0) + 1, title=title, priority=priority)
+         self.tasks.append(task)
+         self.save()
+         return task
+ 
++    @property
++    def sorted_tasks(self):
++        return sorted(self.tasks, key=lambda t: self.PRIORITY_ORDER[t.priority])
++
+     def finish(self, task_id):
+         for t in self.tasks:
+             if t.id == task_id:
+                 t.done = True
+
+[0m← [0mEdit todo/cli.py
+Index: todo/cli.py
+===================================================================
+--- todo/cli.py
++++ todo/cli.py
+@@ -4,19 +4,21 @@
+ def main(argv=None):
+     p = argparse.ArgumentParser(prog="todo")
+     p.add_argument("--file", default="todo.json")
+     sub = p.add_subparsers(dest="cmd", required=True)
+-    a = sub.add_parser("add"); a.add_argument("title")
++    a = sub.add_parser("add")
++    a.add_argument("title")
++    a.add_argument("--priority", default="normal", choices=["low", "normal", "high"])
+     d = sub.add_parser("done"); d.add_argument("id", type=int)
+     sub.add_parser("list")
+     args = p.parse_args(argv)
+     store = Store(args.file)
+     if args.cmd == "add":
+-        print(store.add(args.title).id)
++        print(store.add(args.title, priority=args.priority).id)
+     elif args.cmd == "done":
+         store.finish(args.id)
+     else:
+-        for t in store.tasks:
+-            print(f"[{'x' if t.done else ' '}] {t.id} {t.title}")
++        for t in store.sorted_tasks:
++            print(f"[{'x' if t.done else ' '}] {t.id} ({t.priority}) {t.title}")
+ 
+ if __name__ == "__main__":
+     main(sys.argv[1:])
+
+> build · qwen3.6-27b
+Now let me update the tests and run them:
+[0m← [0mEdit test_todo.py
+Index: test_todo.py
+===================================================================
+--- test_todo.py
++++ test_todo.py
+@@ -7,6 +7,58 @@
+             p = os.path.join(d, "t.json")
+             s = Store(p); s.add("a"); s.add("b"); s.finish(1)
+             self.assertEqual([(t.id, t.title, t.done) for t in Store(p).tasks], [(1, "a", True), (2, "b", False)])
+ 
++    def test_priority_default(self):
++        with tempfile.TemporaryDirectory() as d:
++            s = Store(os.path.join(d, "t.json"))
++            t = s.add("x")
++            self.assertEqual(t.priority, "normal")
++
++    def test_priority_valid(self):
++        with tempfile.TemporaryDirectory() as d:
++            s = Store(os.path.join(d, "t.json"))
++            s.add("a", priority="high")
++            s.add("b", priority="low")
++            s.add("c", priority="normal")
++            order = [t.title for t in s.sorted_tasks]
++            self.assertEqual(order, ["a", "c", "b"])
++
++    def test_priority_invalid(self):
++        with tempfile.TemporaryDirectory() as d:
++            s = Store(os.path.join(d, "t.json"))
++            with self.assertRaises(ValueError):
++                s.add("x", priority="urgent")
++
++    def test_priority_saved(self):
++        with tempfile.TemporaryDirectory() as d:
++            p = os.path.join(d, "t.json")
++            s = Store(p)
++            s.add("a", priority="high")
++            s.add("b", priority="low")
++            loaded = Store(p)
++            self.assertEqual([(t.id, t.title, t.priority) for t in loaded.tasks],
++                             [(1, "a", "high"), (2, "b", "low")])
++
++    def test_priority_legacy_load(self):
++        with tempfile.TemporaryDirectory() as d:
++            p = os.path.join(d, "t.json")
++            # Write a "legacy" file without priority field
++            import json
++            with open(p, "w") as f:
++                json.dump([{"id": 1, "title": "old task", "done": False}], f)
++            s = Store(p)
++            self.assertEqual(s.tasks[0].priority, "normal")
++
++    def test_priority_insertion_order(self):
++        with tempfile.TemporaryDirectory() as d:
++            s = Store(os.path.join(d, "t.json"))
++            s.add("low1", priority="low")
++            s.add("high1", priority="high")
++            s.add("normal1", priority="normal")
++            s.add("high2", priority="high")
++            s.add("low2", priority="low")
++            order = [t.title for t in s.sorted_tasks]
++            self.assertEqual(order, ["high1", "high2", "normal1", "low1", "low2"])
++
+ if __name__ == "__main__":
+     unittest.main()
+
+> build · qwen3.6-27b
+[0m$ [0mcd /mnt/repo && python3 -m unittest
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.002s
+
+OK
+> build · qwen3.6-27b
+All 7 tests pass. Let me also verify the CLI works end-to-end:
+[0m$ [0mcd /tmp && rm -f todo_priority_test.json && python3 -m todo.cli --file todo_priority_test.json add "Buy milk" --priority high && python3 -m todo.cli --file todo_priority_test.json add "Walk dog" && python3 -m todo.cli --file todo_priority_test.json add "Clean garage" --priority low && python3 -m todo.cli --file todo_priority_test.json add "Pay bills" --priority high && python3 -m todo.cli --file todo_priority_test.json list
+/mnt/tools/aider-venv/bin/python3: Error while finding module specification for 'todo.cli' (ModuleNotFoundError: No module named 'todo')
+> build · qwen3.6-27b
+[0m$ [0mcd /mnt/repo && rm -f /tmp/todo_test.json && python3 -m todo.cli --file /tmp/todo_test.json add "Buy milk" --priority high && python3 -m todo.cli --file /tmp/todo_test.json add "Walk dog" && python3 -m todo.cli --file /tmp/todo_test.json add "Clean garage" --priority low && python3 -m todo.cli --file /tmp/todo_test.json add "Pay bills" --priority high && python3 -m todo.cli --file /tmp/todo_test.json list
+1
+2
+3
+4
+[ ] 1 (high) Buy milk
+[ ] 4 (high) Pay bills
+[ ] 2 (normal) Walk dog
+[ ] 3 (low) Clean garage
+> build · qwen3.6-27b
+[0m$ [0mcd /mnt/repo && python3 -m todo.cli --file /tmp/todo_test.json done 1 && python3 -m todo.cli --file /tmp/todo_test.json list
+[x] 1 (high) Buy milk
+[ ] 4 (high) Pay bills
+[ ] 2 (normal) Walk dog
+[ ] 3 (low) Clean garage
+> build · qwen3.6-27b
+[0m$ [0mcd /mnt/repo && python3 -m todo.cli --file /tmp/todo_test.json add "Test" --priority urgent 2>&1; echo "exit: $?"
+usage: todo add [-h] [--priority {low,normal,high}] title
+todo add: error: argument --priority: invalid choice: 'urgent' (choose from low, normal, high)
+exit: 2
+> build · qwen3.6-27b
+[0m$ [0mcd /mnt/repo && python3 -c "from todo.store import Store; s = Store('/tmp/test_direct.json'); s.add('x', priority='urgent')" 2>&1; echo "exit: $?"
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/mnt/repo/todo/store.py", line 23, in add
+    raise ValueError(f"Invalid priority '{priority}'. Must be one of: {', '.join(sorted(VALID_PRIORITIES))}")
+ValueError: Invalid priority 'urgent'. Must be one of: high, low, normal
+exit: 1
+> build · qwen3.6-27b
+[0m$ [0mcd /mnt/repo && echo '[{"id":1,"title":"legacy task","done":false}]' > /tmp/legacy_test.json && python3 -c "from todo.store import Store; s=Store('/tmp/legacy_test.json'); print(s.tasks[0].priority)" && python3 -m todo.cli --file /tmp/legacy_test.json list
+normal
+[ ] 1 (normal) legacy task
+> build · qwen3.6-27b
+[0m$ [0mrm -f /tmp/todo_test.json /tmp/legacy_test.json /tmp/test_direct.json /tmp/todo_priority_test.json
+(no output, exit code 0)
+> build · qwen3.6-27b
+Everything works. Here's a summary of the changes:
+
+**`todo/model.py`** — Added `priority` field to `Task` with default `"normal"`, and exported `VALID_PRIORITIES` set.
+
+**`todo/store.py`** — 
+- `add(title, priority="normal")` validates priority against `VALID_PRIORITIES`, raising `ValueError` for anything else
+- `save()` now persists the `priority` field
+- `__init__` loads priority from JSON, defaulting to `"normal"` for legacy files without the field (via `d.get("priority", "normal")`)
+- Added `sorted_tasks` property that sorts by priority (high → normal → low) preserving insertion order within each group
+
+**`todo/cli.py`** — 
+- `add` subcommand now accepts `--priority` with choices `low|normal|high`
+- `list` prints using `sorted_tasks` with format `[x] 1 (high) Buy milk`
+
+**`README.md`** — Updated with priority examples and documentation
+
+**`test_todo.py`** — Added 6 new tests covering: default priority, valid priorities, invalid priority (ValueError), persistence, legacy file loading, and insertion-order preservation within priority groups. All 7 tests pass.

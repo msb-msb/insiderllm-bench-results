@@ -1,0 +1,110 @@
+[0m
+> build · qwen3.8-27b
+[0m→ [0mRead . 
+> build · qwen3.8-27b
+[0m→ [0mRead ledger 
+[0m→ [0mRead test_ledger.py 
+> build · qwen3.8-27b
+[0m→ [0mRead ledger/report.py 
+[0m→ [0mRead ledger/__init__.py 
+[0m→ [0mRead ledger/parse.py 
+> build · qwen3.8-27b
+[0m$ [0mpython3 --version && python3 -c "
+from ledger import parse_amount
+print(repr(parse_amount('1.234,56')))
+print(repr(parse_amount('(45.00)')))
+print(repr(parse_amount('\$1,234.56')))
+"
+Python 3.12.15
+123
+4500
+123456
+> build · qwen3.8-27b
+I've confirmed both bugs in `ledger/parse.py` — it strips out everything except digits, dots, and dashes, so `1.234,56` ends up as `1.23456` (→ 123¢), and parentheses (accounting-style negative notation) get silently discarded. I'm going to rewrite the parser to detect which of `.` / `,` is the decimal separator, and handle parentheses and trailing minus signs.
+[0m← [0mWrite ledger/parse.py
+Wrote file successfully: ledger/parse.py
+> build · qwen3.8-27b
+Now add regression tests for the reported cases (keeping the existing ones intact):
+[0m← [0mEdit test_ledger.py
+Index: test_ledger.py
+===================================================================
+--- test_ledger.py
++++ test_ledger.py
+@@ -4,8 +4,22 @@
+ class T(unittest.TestCase):
+     def test_us(self):
+         self.assertEqual(parse_amount("$1,234.56"), 123456)
+         self.assertEqual(parse_amount("-12.50"), -1250)
++    def test_european(self):
++        self.assertEqual(parse_amount("1.234,56"), 123456)
++        self.assertEqual(parse_amount("12,56"), 1256)
++        self.assertEqual(parse_amount("1.234.567,89"), 123456789)
++        self.assertEqual(parse_amount("1.234"), 123400)
++        self.assertEqual(parse_amount("1,234"), 123400)
++    def test_accounting_negative(self):
++        self.assertEqual(parse_amount("(45.00)"), -4500)
++        self.assertEqual(parse_amount("(1.234,56)"), -123456)
++        self.assertEqual(parse_amount("45.00-"), -4500)
++    def test_load_mixed(self):
++        t = "date,payee,amount\n2026-01-01,Shop,1.234,56\n2026-01-02,Fee,(20.00)\n"
++        rows = load(t, delimiter=";")
++        self.assertEqual(balance(rows), 0)
+     def test_load(self):
+         t = "date,payee,amount\n2026-01-01,Shop,-3.10\n2026-01-02,Pay,100\n"
+         self.assertEqual(balance(load(t)), 9690)
+ 
+
+> build · qwen3.8-27b
+Fixing a mistake in my new test — a semicolon-delimited row can't contain commas in the amount field as written; let me make it consistent:
+[0m← [0mEdit test_ledger.py
+Index: test_ledger.py
+===================================================================
+--- test_ledger.py
++++ test_ledger.py
+@@ -15,9 +15,9 @@
+         self.assertEqual(parse_amount("(45.00)"), -4500)
+         self.assertEqual(parse_amount("(1.234,56)"), -123456)
+         self.assertEqual(parse_amount("45.00-"), -4500)
+     def test_load_mixed(self):
+-        t = "date,payee,amount\n2026-01-01,Shop,1.234,56\n2026-01-02,Fee,(20.00)\n"
++        t = "date;payee;amount\n2026-01-01;Shop;1.234,56\n2026-01-02;Refund;(1.234,56)\n"
+         rows = load(t, delimiter=";")
+         self.assertEqual(balance(rows), 0)
+     def test_load(self):
+         t = "date,payee,amount\n2026-01-01,Shop,-3.10\n2026-01-02,Pay,100\n"
+
+> build · qwen3.8-27b
+[0m$ [0mpython3 -m unittest
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.000s
+
+OK
+> build · qwen3.8-27b
+All 5 tests pass. Quick sanity check of a few extra edge cases:
+[0m$ [0mpython3 -c "
+from ledger import parse_amount as p
+cases = ['\u20ac1.234,56', '-(45.00)', '1,234,567.89', '0,5', '999', '+7.25', ' 45.00 ']
+for c in cases: print(repr(c), '->', p(c))
+"
+'€1.234,56' -> 123456
+'-(45.00)' -> -4500
+'1,234,567.89' -> 123456789
+'0,5' -> 50
+'999' -> 99900
+'+7.25' -> 725
+' 45.00 ' -> 4500
+> build · qwen3.8-27b
+Fixed. Summary:
+
+**Root cause** — `ledger/parse.py` stripped everything except digits, `.` and `-`, so:
+- `1.234,56` → `1.23456` → 123¢ (should be 123 456¢)
+- `(45.00)` → `45.00` → +4500¢ (parentheses ignored)
+
+**Fix** — rewrote `parse_amount` in `ledger/parse.py`:
+- **Sign handling**: leading `-`, trailing `-` (e.g. `45.00-`), and accounting parentheses `(45.00)` (also combinations like `-(45.00)`).
+- **Separator detection**: when both `.` and `,` appear, the *last* one is the decimal separator and the other the thousands separator, so `1,234.56` (US) and `1.234,56` (EU) both work. With only one kind of separator: a single separator followed by exactly 3 digits is thousands grouping (`1,234` → 123400¢, `1.234` → 123400¢), otherwise it's the decimal separator (`12,56` → 1256¢).
+- Currency symbols (`$`, `€`, …) are still dropped as before.
+- Conversion to cents now uses `Decimal` with `ROUND_HALF_UP` instead of float math, avoiding float rounding surprises.
+
+**Tests** — added regression tests to `test_ledger.py` (EU thousands, decimal comma, parentheses/trailing-minus negatives, and a mixed EU CSV via `load`/`balance` with a `;` delimiter). `python3 -m unittest` runs all 5 tests: **OK** — the original US-format and load tests are unchanged and still pass.

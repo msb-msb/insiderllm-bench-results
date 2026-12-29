@@ -1,0 +1,118 @@
+[0m
+> build · qwen3.8-27b
+[0m$ [0mfind /mnt/repo -type f -not -path "*/.git/*" | head -50
+/mnt/repo/README.md
+/mnt/repo/todo/store.py
+/mnt/repo/todo/model.py
+/mnt/repo/todo/cli.py
+/mnt/repo/todo/__init__.py
+/mnt/repo/test_todo.py
+> build · qwen3.8-27b
+[0m→ [0mRead todo/store.py 
+[0m→ [0mRead todo/model.py 
+[0m→ [0mRead README.md 
+[0m→ [0mRead todo/cli.py 
+[0m→ [0mRead test_todo.py 
+[0m→ [0mRead todo/__init__.py 
+> build · qwen3.8-27b
+The app is small and clear. I'll make the changes to the model, store, CLI, README, and add tests.
+[0m← [0mWrite todo/model.py
+Wrote file successfully: todo/model.py
+[0m← [0mWrite todo/store.py
+Wrote file successfully: todo/store.py
+[0m← [0mWrite todo/cli.py
+Wrote file successfully: todo/cli.py
+> build · qwen3.8-27b
+Now the README and tests:
+[0m← [0mWrite test_todo.py
+Wrote file successfully: test_todo.py
+[0m← [0mWrite README.md
+Wrote file successfully: README.md
+> build · qwen3.8-27b
+[0m$ [0mcd /tmp/opencode && rm -rf todo-e2e && mkdir todo-e2e && cd todo-e2e && python3 -m todo.cli --file t.json add "Buy milk" && python3 -m todo.cli --file t.json add "Ship release" --priority high && python3 -m todo.cli --file t.json add "Water plants" --priority low && python3 -m todo.cli --file t.json done 3 && python3 -m todo.cli --file t.json list && echo --- && python3 -m todo.cli --file t.json add "Bad" --priority urgent; echo "exit=$?" && cat t.json
+/mnt/tools/aider-venv/bin/python3: Error while finding module specification for 'todo.cli' (ModuleNotFoundError: No module named 'todo')
+exit=1
+cat: t.json: No such file or directory
+> build · qwen3.8-27b
+Module path issue — rerun with the repo on the path:
+[0m$ [0mrm -rf /tmp/opencode/todo-e2e && mkdir /tmp/opencode/todo-e2e && cd /tmp/opencode/todo-e2e && PYTHONPATH=/mnt/repo python3 -m todo.cli --file t.json add "Buy milk" && PYTHONPATH=/mnt/repo python3 -m todo.cli --file t.json add "Ship release" --priority high && PYTHONPATH=/mnt/repo python3 -m todo.cli --file t.json add "Water plants" --priority low && PYTHONPATH=/mnt/repo python3 -m todo.cli --file t.json done 3 && PYTHONPATH=/mnt/repo python3 -m todo.cli --file t.json list && echo --- && PYTHONPATH=/mnt/repo python3 -m todo.cli --file t.json add "Bad" --priority urgent; echo "exit=$?" && cat t.json
+1
+2
+3
+[ ] 2 (high) Ship release
+[ ] 1 (normal) Buy milk
+[x] 3 (low) Water plants
+---
+usage: todo add [-h] [--priority {low,normal,high}] title
+todo add: error: argument --priority: invalid choice: 'urgent' (choose from low, normal, high)
+exit=2
+[{"id": 1, "title": "Buy milk", "done": false, "priority": "normal"}, {"id": 2, "title": "Ship release", "done": false, "priority": "high"}, {"id": 3, "title": "Water plants", "done": true, "priority": "low"}]
+> build · qwen3.8-27b
+CLI works end-to-end. Now the test suite:
+[0m$ [0mpython3 -m unittest -v
+test_add_with_priority (test_todo.T.test_add_with_priority) ... ok
+test_cli_add_and_list_ordering (test_todo.T.test_cli_add_and_list_ordering) ... ok
+test_default_priority (test_todo.T.test_default_priority) ... ok
+test_invalid_priority (test_todo.T.test_invalid_priority) ... ok
+test_legacy_file_without_priority (test_todo.T.test_legacy_file_without_priority) ... ok
+test_roundtrip (test_todo.T.test_roundtrip) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.004s
+
+OK
+1
+2
+3
+4
+> build · qwen3.8-27b
+All green — just the CLI's id prints leaking into test output. Let me silence those:
+[0m← [0mEdit test_todo.py
+Index: test_todo.py
+===================================================================
+--- test_todo.py
++++ test_todo.py
+@@ -44,13 +44,15 @@
+     def test_cli_add_and_list_ordering(self):
+         with tempfile.TemporaryDirectory() as d:
+             p = os.path.join(d, "t.json")
+             args = ["--file", p]
+-            main(args + ["add", "milk"])                       # 1 normal
+-            main(args + ["add", "release", "--priority", "high"])  # 2 high
+-            main(args + ["add", "plants", "--priority", "low"])  # 3 low
+-            main(args + ["add", "coffee"])                     # 4 normal
+-            main(args + ["done", "3"])
++            buf = io.StringIO()
++            with contextlib.redirect_stdout(buf):
++                main(args + ["add", "milk"])                       # 1 normal
++                main(args + ["add", "release", "--priority", "high"])  # 2 high
++                main(args + ["add", "plants", "--priority", "low"])  # 3 low
++                main(args + ["add", "coffee"])                     # 4 normal
++                main(args + ["done", "3"])
+             out = io.StringIO()
+             with contextlib.redirect_stdout(out):
+                 main(args + ["list"])
+             self.assertEqual(out.getvalue().splitlines(),
+
+> build · qwen3.8-27b
+[0m$ [0mpython3 -m unittest
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.004s
+
+OK
+> build · qwen3.8-27b
+Done. All 6 tests pass with `python3 -m unittest`.
+
+**Changes:**
+
+- `todo/model.py` — `Task` gains `priority: str = "normal"`; added shared `PRIORITIES = ("low", "normal", "high")` tuple.
+- `todo/store.py`:
+  - `add(title, priority="normal")` raises `ValueError` for any priority outside the three valid values.
+  - `save()` now writes `priority` to the JSON.
+  - `__init__` reads `priority` with `d.get("priority", "normal")`, so old files without the field load as `"normal"`.
+- `todo/cli.py` — `add` accepts `--priority` (argparse `choices`, default `normal`); `list` prints high → normal → low using a stable sort (insertion order preserved within each group), formatted as `[ ] 3 (high) Buy milk` / `[x] ...` when done.
+- `test_todo.py` — kept the original roundtrip test; added coverage for the default priority, add-with-priority + reload, `ValueError` on invalid priorities, legacy files without `priority`, and end-to-end CLI `add`/`done`/`list` ordering and formatting.
+- `README.md` — documented the priority flag, validation, persistence/backward-compat, and list ordering with an example.
+
+I also verified the CLI end-to-end: priorities are persisted in the JSON, `--priority urgent` is rejected, and `list` output matched the spec (`[ ] 2 (high) Ship release`, `[ ] 1 (normal) Buy milk`, `[x] 3 (low) Water plants`).

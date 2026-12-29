@@ -1,0 +1,227 @@
+diff --git a/__pycache__/roman.cpython-312.pyc b/__pycache__/roman.cpython-312.pyc
+new file mode 100644
+index 0000000..c249097
+Binary files /dev/null and b/__pycache__/roman.cpython-312.pyc differ
+diff --git a/__pycache__/test_roman.cpython-312.pyc b/__pycache__/test_roman.cpython-312.pyc
+new file mode 100644
+index 0000000..4763c87
+Binary files /dev/null and b/__pycache__/test_roman.cpython-312.pyc differ
+diff --git a/test_roman.py b/test_roman.py
+new file mode 100644
+index 0000000..72fe9e7
+--- /dev/null
++++ b/test_roman.py
+@@ -0,0 +1,213 @@
++"""Comprehensive unit tests for roman.py using the standard library unittest."""
++
++import unittest
++import roman
++
++
++class TestToRomanNormal(unittest.TestCase):
++    """Tests for valid integer inputs that produce correct Roman numerals."""
++
++    # --- Single-symbol values from _PAIRS ---
++    def test_1_I(self):
++        self.assertEqual(roman.to_roman(1), "I")
++
++    def test_5_V(self):
++        self.assertEqual(roman.to_roman(5), "V")
++
++    def test_10_X(self):
++        self.assertEqual(roman.to_roman(10), "X")
++
++    def test_50_L(self):
++        self.assertEqual(roman.to_roman(50), "L")
++
++    def test_100_C(self):
++        self.assertEqual(roman.to_roman(100), "C")
++
++    def test_500_D(self):
++        self.assertEqual(roman.to_roman(500), "D")
++
++    def test_1000_M(self):
++        self.assertEqual(roman.to_roman(1000), "M")
++
++    # --- Subtractive (special) pairs ---
++    def test_4_IV(self):
++        self.assertEqual(roman.to_roman(4), "IV")
++
++    def test_9_IX(self):
++        self.assertEqual(roman.to_roman(9), "IX")
++
++    def test_40_XL(self):
++        self.assertEqual(roman.to_roman(40), "XL")
++
++    def test_90_XC(self):
++        self.assertEqual(roman.to_roman(90), "XC")
++
++    def test_400_CD(self):
++        self.assertEqual(roman.to_roman(400), "CD")
++
++    def test_900_CM(self):
++        self.assertEqual(roman.to_roman(900), "CM")
++
++    # --- Additive / compound values ---
++    def test_3_III(self):
++        self.assertEqual(roman.to_roman(3), "III")
++
++    def test_6_VI(self):
++        self.assertEqual(roman.to_roman(6), "VI")
++
++    def test_8_VIII(self):
++        self.assertEqual(roman.to_roman(8), "VIII")
++
++    def test_14_XIV(self):
++        self.assertEqual(roman.to_roman(14), "XIV")
++
++    def test_42_XLII(self):
++        self.assertEqual(roman.to_roman(42), "XLII")
++
++    def test_99_XCIX(self):
++        self.assertEqual(roman.to_roman(99), "XCIX")
++
++    def test_199_CXCIX(self):
++        self.assertEqual(roman.to_roman(199), "CXCIX")
++
++    def test_245_CCXLV(self):
++        self.assertEqual(roman.to_roman(245), "CCXLV")
++
++    def test_399_CCCXCIX(self):
++        self.assertEqual(roman.to_roman(399), "CCCXCIX")
++
++    def test_599_DXCIX(self):
++        self.assertEqual(roman.to_roman(599), "DXCIX")
++
++    def test_999_CMXCIX(self):
++        self.assertEqual(roman.to_roman(999), "CMXCIX")
++
++    def test_1006_MVI(self):
++        self.assertEqual(roman.to_roman(1006), "MVI")
++
++    def test_1994_MCMXCIV(self):
++        self.assertEqual(roman.to_roman(1994), "MCMXCIV")
++
++    def test_2024_MMXXIV(self):
++        self.assertEqual(roman.to_roman(2024), "MMXXIV")
++
++    def test_3000_MMM(self):
++        self.assertEqual(roman.to_roman(3000), "MMM")
++
++    def test_3999_maximum(self):
++        self.assertEqual(roman.to_roman(3999), "MMMCMXCIX")
++
++    # --- Return type ---
++    def test_returns_str(self):
++        self.assertIsInstance(roman.to_roman(42), str)
++
++
++class TestToRomanLimits(unittest.TestCase):
++    """Tests for documented range boundaries (1..3999)."""
++
++    def test_lower_boundary_1_ok(self):
++        self.assertEqual(roman.to_roman(1), "I")
++
++    def test_upper_boundary_3999_ok(self):
++        self.assertEqual(roman.to_roman(3999), "MMMCMXCIX")
++
++    def test_below_lower_boundary_0_raises_ValueError(self):
++        with self.assertRaises(ValueError):
++            roman.to_roman(0)
++
++    def test_below_lower_boundary_negative_raises_ValueError(self):
++        with self.assertRaises(ValueError):
++            roman.to_roman(-1)
++
++    def test_way_below_lower_boundary_raises_ValueError(self):
++        with self.assertRaises(ValueError):
++            roman.to_roman(-9999)
++
++    def test_above_upper_boundary_4000_raises_ValueError(self):
++        with self.assertRaises(ValueError):
++            roman.to_roman(4000)
++
++    def test_way_above_upper_boundary_raises_ValueError(self):
++        with self.assertRaises(ValueError):
++            roman.to_roman(100000)
++
++
++class TestToRomanTypeErrors(unittest.TestCase):
++    """Tests for non-integer inputs that must raise TypeError."""
++
++    def test_float_raises_TypeError(self):
++        with self.assertRaises(TypeError):
++            roman.to_roman(3.14)
++
++    def test_int_float_raises_TypeError(self):
++        with self.assertRaises(TypeError):
++            roman.to_roman(4.0)
++
++    def test_str_raises_TypeError(self):
++        with self.assertRaises(TypeError):
++            roman.to_roman("X")
++
++    def test_empty_str_raises_TypeError(self):
++        with self.assertRaises(TypeError):
++            roman.to_roman("")
++
++    def test_none_raises_TypeError(self):
++        with self.assertRaises(TypeError):
++            roman.to_roman(None)
++
++    def test_list_raises_TypeError(self):
++        with self.assertRaises(TypeError):
++            roman.to_roman([1, 2])
++
++    def test_tuple_raises_TypeError(self):
++        with self.assertRaises(TypeError):
++            roman.to_roman((42,))
++
++    def test_dict_raises_TypeError(self):
++        with self.assertRaises(TypeError):
++            roman.to_roman({})
++
++    def test_bool_true_raises_TypeError(self):
++        """Booleans are a subclass of int but are explicitly excluded."""
++        with self.assertRaises(TypeError):
++            roman.to_roman(True)
++
++    def test_bool_false_raises_TypeError(self):
++        with self.assertRaises(TypeError):
++            roman.to_roman(False)
++
++    def test_bytes_raises_TypeError(self):
++        with self.assertRaises(TypeError):
++            roman.to_roman(b"I")
++
++    def test_set_raises_TypeError(self):
++        with self.assertRaises(TypeError):
++            roman.to_roman({1})
++
++    def test_complex_raises_TypeError(self):
++        with self.assertRaises(TypeError):
++            roman.to_roman(4+0j)
++
++    def test_class_instance_raises_TypeError(self):
++        class FakeInt:
++            pass
++        with self.assertRaises(TypeError):
++            roman.to_roman(FakeInt())
++
++
++class TestToRomanErrorMessages(unittest.TestCase):
++    """Verify the error messages match what the docstring promises."""
++
++    def test_value_error_message(self):
++        with self.assertRaises(ValueError) as ctx:
++            roman.to_roman(0)
++        self.assertIn("out of range", str(ctx.exception))
++
++    def test_type_error_message(self):
++        with self.assertRaises(TypeError) as ctx:
++            roman.to_roman("I")
++        self.assertIn("int", str(ctx.exception))
++
++
++if __name__ == "__main__":
++    unittest.main()

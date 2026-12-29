@@ -1,0 +1,226 @@
+[0m
+> build · qwen3.8-27b
+[0m→ [0mRead roman.py 
+[0m✱ [0mGlob "**/*.py" [90m1 match[0m
+> build · qwen3.8-27b
+I'll look at `roman.py` first (done above) — it defines `to_roman(n)` which converts an integer 1..3999 to a Roman numeral, raising `ValueError` out of range and `TypeError` for non-integers (bools explicitly included). Now I'll write the test suite.
+[0m← [0mWrite test_roman.py
+Created file successfully: test_roman.py
+> build · qwen3.8-27b
+Before execution, I want to re-verify several expected values I calculated by hand (tracing through the algorithm, I found a few mistakes: 1001 should be `MI`, 1040 should be `MXL`, 2500 should be `MMD`, and one of the expected strings was written in a roundabout way). Let me fix these:
+[0m← [0mEdit test_roman.py
+Index: test_roman.py
+===================================================================
+--- test_roman.py
++++ test_roman.py
+@@ -143,10 +143,10 @@
+             575: "DLXXV",
+             798: "DCCXCVIII",
+             888: "DCCCLXXXVIII",
+             975: "CMLXXV",
+-            1001: "M",
+-            1040: "MCD",
++            1001: "MI",
++            1040: "MXL",
+             1400: "MCD",
+             1984: "MCMLXXXIV",
+             1999: "MCMXCIX",
+             2026: "MMXXVI",
+
+[0m← [0mEdit test_roman.py
+Index: test_roman.py
+===================================================================
+--- test_roman.py
++++ test_roman.py
+@@ -149,9 +149,9 @@
+             1400: "MCD",
+             1984: "MCMLXXXIV",
+             1999: "MCMXCIX",
+             2026: "MMXXVI",
+-            2500: "MMMD",
++            2500: "MMD",
+             2999: "MMCMXCIX",
+             3199: "MMMCCCXCIX",
+             3756: "MMMDCCCLVI",
+             3888: "MMMDCCCLXXXVIII",
+
+[0m← [0mEdit test_roman.py
+Index: test_roman.py
+===================================================================
+--- test_roman.py
++++ test_roman.py
+@@ -172,9 +172,9 @@
+         self.assertEqual(to_roman(3999), "MMMCMXCIX")
+ 
+     def test_values_just_inside_limits(self):
+         self.assertEqual(to_roman(2), "II")
+-        self.assertEqual(to_roman(3998), "MMMCMXCIX".replace("IX", "VIII"))
++        self.assertEqual(to_roman(3998), "MMMCMXCVIII")
+ 
+ 
+ class OutOfRangeTest(unittest.TestCase):
+     """Values outside 1..3999 raise ValueError."""
+
+[0m← [0mEdit test_roman.py
+Index: test_roman.py
+===================================================================
+--- test_roman.py
++++ test_roman.py
+@@ -285,11 +285,11 @@
+                         % (n, seen[numeral], numeral)
+                     )
+                 seen[numeral] = n
+ 
+-    def test_most_frequent_results(self):
+-        # Sanity spot-checks on a full scan: 3999 numerals, 4 digits max,
+-        # all at least one character.
++    def test_result_length_bounds(self):
++        # Across the full range the shortest numeral is "I" (1) and the
++        # longest are the 15-character 3888 / 3999 forms.
+         lengths = {len(to_roman(n)) for n in range(1, 4000)}
+         self.assertEqual(min(lengths), 1)  # "I"
+         self.assertEqual(max(lengths), 15)  # "MMMCMXCIX" is the longest
+ 
+
+> build · qwen3.8-27b
+Now run the suite:
+[0m$ [0mcd /mnt/repo && python3 -m unittest test_roman -v 2>&1 | tail -30
+test_tuple_raises_type_error (test_roman.TypeErrorTest.test_tuple_raises_type_error) ... ok
+
+======================================================================
+FAIL: test_compound_values (test_roman.CompoundValuesTest.test_compound_values) (n=3199)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/repo/test_roman.py", line 162, in test_compound_values
+    self.assertEqual(to_roman(n), expected)
+AssertionError: 'MMMCXCIX' != 'MMMCCCXCIX'
+- MMMCXCIX
++ MMMCCCXCIX
+?    ++
+
+
+======================================================================
+FAIL: test_compound_values (test_roman.CompoundValuesTest.test_compound_values) (n=3756)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/repo/test_roman.py", line 162, in test_compound_values
+    self.assertEqual(to_roman(n), expected)
+AssertionError: 'MMMDCCLVI' != 'MMMDCCCLVI'
+- MMMDCCLVI
++ MMMDCCCLVI
+?       +
+
+
+----------------------------------------------------------------------
+Ran 38 tests in 0.061s
+
+FAILED (failures=2)
+> build · qwen3.8-27b
+I found two arithmetic errors in my expected values — the implementation is correct: 3199 = 3000+199 = `MMMCXCIX` (my `MMMCCCXCIX` was actually 3399), and 3756 = 3000+700+50+6 = `MMMDCCLVI` (my `MMMDCCCLVI` was actually 3856 — I was miscounting the DCC/DCCC digits). I'll fix the expected values:
+[0m← [0mEdit test_roman.py
+Index: test_roman.py
+===================================================================
+--- test_roman.py
++++ test_roman.py
+@@ -151,9 +151,9 @@
+             1999: "MCMXCIX",
+             2026: "MMXXVI",
+             2500: "MMD",
+             2999: "MMCMXCIX",
+-            3199: "MMMCCCXCIX",
++            3199: "MMMCXCIX",
+             3756: "MMMDCCCLVI",
+             3888: "MMMDCCCLXXXVIII",
+             3999: "MMMCMXCIX",
+         }
+
+[0m← [0mEdit test_roman.py
+Index: test_roman.py
+===================================================================
+--- test_roman.py
++++ test_roman.py
+@@ -152,9 +152,9 @@
+             2026: "MMXXVI",
+             2500: "MMD",
+             2999: "MMCMXCIX",
+             3199: "MMMCXCIX",
+-            3756: "MMMDCCCLVI",
++            3756: "MMMDCCLVI",
+             3888: "MMMDCCCLXXXVIII",
+             3999: "MMMCMXCIX",
+         }
+         for n, expected in cases.items():
+
+> build · qwen3.8-27b
+Now let me sanity-check every expected numeral in the test file numerically (parse each back and compare with its number) before the final run:
+[0m$ [0mcd /mnt/repo && python3 - <<'EOF'
+import ast, re
+from test_roman import _from_roman
+
+src = open("test_roman.py").read()
+# collect {n: "XXX"} dict literals inside test methods
+pairs = []
+for m in re.finditer(r"\{([^{}]*?)\}", src, re.S):
+    body = m.group(1)
+    if ":" not in body:
+        continue
+    for nm, em in re.finditer(r"(\d+):\s*\"([IVXLCDM]+)\"", body):
+        n, expected = int(nm), em
+        parsed = _from_roman(expected)
+        if parsed != n:
+            print("MISMATCH", n, expected, "parses to", parsed)
+print("checked", len(re.findall(r"^\s*\d+:\s*\"[IVXLCDM]+\",", src, re.M)), "table entries, done")
+EOF
+Traceback (most recent call last):
+  File "<stdin>", line 11, in <module>
+TypeError: cannot unpack non-iterable re.Match object
+> build · qwen3.8-27b
+Small bug in my scratch script — fixing:
+[0m$ [0mcd /mnt/repo && python3 - <<'EOF'
+import re
+from test_roman import _from_roman
+
+src = open("test_roman.py").read()
+count = 0
+bad = 0
+for m in re.finditer(r"(\d+):\s*\"([IVXLCDM]+)\"", src):
+    n, expected = int(m.group(1)), m.group(2)
+    parsed = _from_roman(expected)
+    count += 1
+    if parsed != n:
+        bad += 1
+        print("MISMATCH", n, expected, "parses to", parsed)
+print("checked", count, "entries,", bad, "mismatches")
+EOF
+checked 51 entries, 0 mismatches
+> build · qwen3.8-27b
+All 51 expected numerals parse back to their numbers. Now the final run exactly as specified:
+[0m$ [0mcd /mnt/repo && python3 -m unittest test_roman
+......................................
+----------------------------------------------------------------------
+Ran 38 tests in 0.060s
+
+OK
+> build · qwen3.8-27b
+All 38 tests pass, and `roman.py` was not touched. The suite in `test_roman.py` covers:
+
+**Normal values**
+- `SingleSymbolTest` — the seven single-character numerals (I, V, X, L, C, D, M) plus return type
+- `RepetitionTest` — repeated symbols (II, III, XX, XXX, CC, CCC, MM, MMM)
+- `SubtractiveNotationTest` — all six subtractive pairs (IV, IX, XL, XC, CD, CM) and values combining them (44 → `XLIV`, 444 → `CDXLIV`, 949 → `CMXLIX`, …)
+- `CompoundValuesTest` — 34 mixed values across the range, e.g. 798 → `DCCXCVIII`, 1984 → `MCMLXXXIV`, 3888 → `MMMDCCCLXXXVIII`, 3999 → `MMMCMXCIX` (I cross-checked all 51 expected strings by parsing them back to integers)
+
+**Documented limits** (1..3999)
+- `DocumentedLimitsTest` — 1 and 3999 are accepted, plus just-inside values (2, 3998)
+
+**Documented errors**
+- `OutOfRangeTest` — `ValueError` with message `n out of range` for 0, 4000, huge values, and negatives
+- `TypeErrorTest` — `TypeError` with message `n must be an int` for strings, floats, `None`, lists, tuples, dicts, bytes, and `True`/`False` (bools are explicitly rejected even though they're `int` subclasses)
+
+**Whole-range invariants** (`OutputShapeTest`, scans all of 1..3999)
+- every result matches a strict canonical-form regex
+- every result uses only Roman symbols
+- every result round-trips back to its input via a small independent parser
+- results are unique per number, and numeral lengths stay within the 1–15 character bounds
+
+Two of my own expected values were wrong on the first run (3199 and 3756 — I'd miscounted DCC vs DCCC digits); the failures confirmed the implementation is correct, so I fixed the test expectations, not the code.

@@ -1,0 +1,61 @@
+[0m
+> build · qwen3.6-27b
+[0m✱ [0mGlob "**/pairs*.py" [90m1 match[0m
+[0m✱ [0mGlob "**/test*pair*" [90m1 match[0m
+> build · qwen3.6-27b
+[0m→ [0mRead test_pairs.py 
+[0m→ [0mRead pairs.py 
+> build · qwen3.6-27b
+The current implementation is O(n²). I'll replace it with an O(n) approach using a frequency dictionary.
+[0m← [0mEdit pairs.py
+Index: pairs.py
+===================================================================
+--- pairs.py
++++ pairs.py
+@@ -1,8 +1,9 @@
+ def count_pairs(nums, target):
+     """Number of index pairs i < j with nums[i] + nums[j] == target."""
+-    n = 0
+-    for i in range(len(nums)):
+-        for j in range(i + 1, len(nums)):
+-            if nums[i] + nums[j] == target:
+-                n += 1
+-    return n
++    from collections import Counter
++    count = 0
++    freq = Counter()
++    for x in nums:
++        count += freq[target - x]
++        freq[x] += 1
++    return count
+
+> build · qwen3.6-27b
+[0m$ [0mcd /mnt/repo && python3 -m unittest
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+> build · qwen3.6-27b
+Tests pass. Let me verify the performance with 200,000 numbers:
+[0m$ [0mcd /mnt/repo && python3 -c "
+import time, random
+from pairs import count_pairs
+
+nums = [random.randint(-100000, 100000) for _ in range(200000)]
+start = time.time()
+result = count_pairs(nums, 0)
+elapsed = time.time() - start
+print(f'200k numbers: {elapsed:.3f}s, pairs={result}')
+"
+200k numbers: 0.049s, pairs=100261
+> build · qwen3.6-27b
+Done. The O(n²) nested-loop was replaced with an O(n) single-pass algorithm using a frequency counter:
+
+- Iterate through each number `x`
+- Add the count of previously seen `(target - x)` values to the result
+- Then record `x` in the frequency table
+
+This guarantees `i < j` ordering because complements are only counted *before* the current element is added. It handles negatives, duplicates, and any target value correctly.
+
+**Performance**: 200k numbers run in ~0.05s (was O(n²), now O(n)).

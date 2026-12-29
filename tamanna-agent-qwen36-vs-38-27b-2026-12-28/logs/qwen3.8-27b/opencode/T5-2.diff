@@ -1,0 +1,312 @@
+diff --git a/__pycache__/roman.cpython-312.pyc b/__pycache__/roman.cpython-312.pyc
+new file mode 100644
+index 0000000..65930dc
+Binary files /dev/null and b/__pycache__/roman.cpython-312.pyc differ
+diff --git a/__pycache__/test_roman.cpython-312.pyc b/__pycache__/test_roman.cpython-312.pyc
+new file mode 100644
+index 0000000..398d3ec
+Binary files /dev/null and b/__pycache__/test_roman.cpython-312.pyc differ
+diff --git a/test_roman.py b/test_roman.py
+new file mode 100644
+index 0000000..5085073
+--- /dev/null
++++ b/test_roman.py
+@@ -0,0 +1,298 @@
++"""Unit tests for roman.to_roman, using only the standard library's unittest."""
++
++import re
++import unittest
++
++from roman import to_roman
++
++# A strict canonical Roman numeral: 0-3 thousands, then hundreds (CM|CD|D?CCC?),
++# tens (XC|XL|L?XX?) and units (IX|IV|V?III?). Any output not matching this
++# pattern is a malformed numeral.
++CANONICAL_RE = re.compile(
++    r"^M{0,3}(CM|CD|D?C{0,3})(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})$"
++)
++
++_ALLOWED_SYMBOLS = set("IVXLCDM")
++
++_SYMBOL_VALUES = {"I": 1, "V": 5, "X": 10, "L": 50, "C": 100, "D": 500, "M": 1000}
++
++
++def _from_roman(s):
++    """Parse a canonical Roman numeral back to an int (round-trip helper).
++
++    Only ever applied to strings that have already been validated against
++    CANONICAL_RE, where a simple left-to-right subtractive sum is exact.
++    """
++    total = 0
++    prev = 0
++    for ch in reversed(s):
++        value = _SYMBOL_VALUES[ch]
++        if value < prev:
++            total -= value
++        else:
++            total += value
++            prev = value
++    return total
++
++
++class SingleSymbolTest(unittest.TestCase):
++    """The seven single-character numerals."""
++
++    def test_ones(self):
++        self.assertEqual(to_roman(1), "I")
++
++    def test_fives(self):
++        self.assertEqual(to_roman(5), "V")
++
++    def test_tens(self):
++        self.assertEqual(to_roman(10), "X")
++
++    def test_fifties(self):
++        self.assertEqual(to_roman(50), "L")
++
++    def test_hundreds(self):
++        self.assertEqual(to_roman(100), "C")
++
++    def test_five_hundreds(self):
++        self.assertEqual(to_roman(500), "D")
++
++    def test_thousands(self):
++        self.assertEqual(to_roman(1000), "M")
++
++    def test_return_type_is_str(self):
++        self.assertIsInstance(to_roman(1), str)
++
++
++class RepetitionTest(unittest.TestCase):
++    """Symbols repeated up to the allowed maximum."""
++
++    def test_ones_repeated(self):
++        self.assertEqual(to_roman(2), "II")
++        self.assertEqual(to_roman(3), "III")
++
++    def test_tens_repeated(self):
++        self.assertEqual(to_roman(20), "XX")
++        self.assertEqual(to_roman(30), "XXX")
++
++    def test_hundreds_repeated(self):
++        self.assertEqual(to_roman(200), "CC")
++        self.assertEqual(to_roman(300), "CCC")
++
++    def test_thousands_repeated(self):
++        self.assertEqual(to_roman(2000), "MM")
++        self.assertEqual(to_roman(3000), "MMM")
++
++
++class SubtractiveNotationTest(unittest.TestCase):
++    """The six standard subtractive pairs, and values combining them."""
++
++    def test_subtractive_pairs(self):
++        for n, expected in {
++            4: "IV",
++            9: "IX",
++            40: "XL",
++            90: "XC",
++            400: "CD",
++            900: "CM",
++        }.items():
++            with self.subTest(n=n):
++                self.assertEqual(to_roman(n), expected)
++
++    def test_subtractive_pairs_in_combination(self):
++        cases = {
++            14: "XIV",
++            19: "XIX",
++            29: "XXIX",
++            39: "XXXIX",
++            44: "XLIV",
++            49: "XLIX",
++            94: "XCIV",
++            99: "XCIX",
++            404: "CDIV",
++            904: "CMIV",
++            444: "CDXLIV",
++            949: "CMXLIX",
++        }
++        for n, expected in cases.items():
++            with self.subTest(n=n):
++                self.assertEqual(to_roman(n), expected)
++
++
++class CompoundValuesTest(unittest.TestCase):
++    """Values that mix additive and subtractive parts across digit positions."""
++
++    def test_compound_values(self):
++        cases = {
++            8: "VIII",
++            11: "XI",
++            18: "XVIII",
++            23: "XXIII",
++            38: "XXXVIII",
++            45: "XLV",
++            48: "XLVIII",
++            55: "LV",
++            59: "LIX",
++            63: "LXIII",
++            76: "LXXVI",
++            89: "LXXXIX",
++            108: "CVIII",
++            163: "CLXIII",
++            257: "CCLVII",
++            399: "CCCXCIX",
++            452: "CDLII",
++            575: "DLXXV",
++            798: "DCCXCVIII",
++            888: "DCCCLXXXVIII",
++            975: "CMLXXV",
++            1001: "MI",
++            1040: "MXL",
++            1400: "MCD",
++            1984: "MCMLXXXIV",
++            1999: "MCMXCIX",
++            2026: "MMXXVI",
++            2500: "MMD",
++            2999: "MMCMXCIX",
++            3199: "MMMCXCIX",
++            3756: "MMMDCCLVI",
++            3888: "MMMDCCCLXXXVIII",
++            3999: "MMMCMXCIX",
++        }
++        for n, expected in cases.items():
++            with self.subTest(n=n):
++                self.assertEqual(to_roman(n), expected)
++
++
++class DocumentedLimitsTest(unittest.TestCase):
++    """The documented range is 1..3999 inclusive."""
++
++    def test_lower_limit_is_inclusive(self):
++        self.assertEqual(to_roman(1), "I")
++
++    def test_upper_limit_is_inclusive(self):
++        self.assertEqual(to_roman(3999), "MMMCMXCIX")
++
++    def test_values_just_inside_limits(self):
++        self.assertEqual(to_roman(2), "II")
++        self.assertEqual(to_roman(3998), "MMMCMXCVIII")
++
++
++class OutOfRangeTest(unittest.TestCase):
++    """Values outside 1..3999 raise ValueError."""
++
++    def test_zero_raises_value_error(self):
++        with self.assertRaises(ValueError) as ctx:
++            to_roman(0)
++        self.assertEqual(str(ctx.exception), "n out of range")
++
++    def test_just_above_upper_limit_raises_value_error(self):
++        with self.assertRaises(ValueError) as ctx:
++            to_roman(4000)
++        self.assertEqual(str(ctx.exception), "n out of range")
++
++    def test_large_value_raises_value_error(self):
++        with self.assertRaises(ValueError):
++            to_roman(10000)
++
++    def test_huge_value_raises_value_error(self):
++        with self.assertRaises(ValueError):
++            to_roman(2 ** 31 - 1)
++
++    def test_negative_values_raise_value_error(self):
++        for n in (-1, -4, -3999, -100000):
++            with self.subTest(n=n):
++                with self.assertRaises(ValueError) as ctx:
++                    to_roman(n)
++                self.assertEqual(str(ctx.exception), "n out of range")
++
++
++class TypeErrorTest(unittest.TestCase):
++    """Non-integer inputs raise TypeError, per the documented contract."""
++
++    def _assert_type_error(self, value):
++        with self.assertRaises(TypeError) as ctx:
++            to_roman(value)
++        self.assertEqual(str(ctx.exception), "n must be an int")
++
++    def test_string_raises_type_error(self):
++        self._assert_type_error("14")
++
++    def test_float_raises_type_error(self):
++        self._assert_type_error(14.0)
++
++    def test_non_whole_float_raises_type_error(self):
++        self._assert_type_error(4.5)
++
++    def test_none_raises_type_error(self):
++        self._assert_type_error(None)
++
++    def test_bool_true_raises_type_error(self):
++        # bool is a subclass of int, but the module rejects it explicitly.
++        self._assert_type_error(True)
++
++    def test_bool_false_raises_type_error(self):
++        self._assert_type_error(False)
++
++    def test_list_raises_type_error(self):
++        self._assert_type_error([1])
++
++    def test_tuple_raises_type_error(self):
++        self._assert_type_error((4,))
++
++    def test_dict_raises_type_error(self):
++        self._assert_type_error({"n": 4})
++
++    def test_bytes_raises_type_error(self):
++        self._assert_type_error(b"IV")
++
++
++class OutputShapeTest(unittest.TestCase):
++    """Every result across the full documented range must be a valid,
++    canonical Roman numeral that parses back to its input."""
++
++    def test_all_results_are_canonical(self):
++        for n in range(1, 4000):
++            result = to_roman(n)
++            with self.subTest(n=n):
++                self.assertTrue(
++                    CANONICAL_RE.match(result),
++                    "to_roman(%d) = %r is not a canonical Roman numeral" % (n, result),
++                )
++
++    def test_all_results_use_only_roman_symbols(self):
++        for n in range(1, 4000):
++            result = to_roman(n)
++            with self.subTest(n=n):
++                self.assertTrue(
++                    set(result) <= _ALLOWED_SYMBOLS,
++                    "to_roman(%d) = %r contains non-Roman characters" % (n, result),
++                )
++
++    def test_all_results_round_trip(self):
++        for n in range(1, 4000):
++            result = to_roman(n)
++            with self.subTest(n=n):
++                self.assertEqual(_from_roman(result), n)
++
++    def test_results_are_unique(self):
++        # Each integer in range has exactly one standard numeral.
++        seen = {}
++        for n in range(1, 4000):
++            with self.subTest(n=n):
++                numeral = to_roman(n)
++                if numeral in seen:
++                    self.fail(
++                        "to_roman(%d) and to_roman(%d) both give %r"
++                        % (n, seen[numeral], numeral)
++                    )
++                seen[numeral] = n
++
++    def test_result_length_bounds(self):
++        # Across the full range the shortest numeral is "I" (1) and the
++        # longest are the 15-character 3888 / 3999 forms.
++        lengths = {len(to_roman(n)) for n in range(1, 4000)}
++        self.assertEqual(min(lengths), 1)  # "I"
++        self.assertEqual(max(lengths), 15)  # "MMMCMXCIX" is the longest
++
++
++if __name__ == "__main__":
++    unittest.main()

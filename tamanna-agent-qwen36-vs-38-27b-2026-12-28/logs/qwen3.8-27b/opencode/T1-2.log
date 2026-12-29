@@ -1,0 +1,79 @@
+[0m
+> build · qwen3.8-27b
+[0m→ [0mRead . 
+[0m$ [0mpython3 -m unittest 2>&1 | head -80
+FF.
+======================================================================
+FAIL: test_length (test_intervals.T.test_length)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/repo/test_intervals.py", line 10, in test_length
+    self.assertEqual(total_length([(0, 4), (1, 2), (6, 7)]), 5)
+AssertionError: 3 != 5
+
+======================================================================
+FAIL: test_nested (test_intervals.T.test_nested)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/repo/test_intervals.py", line 8, in test_nested
+    self.assertEqual(merge([(1, 10), (2, 3)]), [(1, 10)])
+AssertionError: Lists differ: [(1, 3)] != [(1, 10)]
+
+First differing element 0:
+(1, 3)
+(1, 10)
+
+- [(1, 3)]
+?      ^
+
++ [(1, 10)]
+?      ^^
+
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+FAILED (failures=2)
+> build · qwen3.8-27b
+[0m→ [0mRead intervals.py 
+[0m→ [0mRead test_intervals.py 
+> build · qwen3.8-27b
+The bug is in `merge()`: when merging an interval that's nested inside the previous one (e.g., `(2, 3)` within `(1, 10)`), it overwrites the endpoint with `end` instead of keeping the maximum. This causes both failures — `test_nested` and `test_length` (where `(1, 2)` shrinks `(0, 4)` down to `(0, 2)`).
+[0m← [0mEdit intervals.py
+Index: intervals.py
+===================================================================
+--- intervals.py
++++ intervals.py
+@@ -4,9 +4,9 @@
+     """Merge overlapping or touching intervals. Input is a list of (start, end); returns a sorted list of tuples."""
+     out = []
+     for start, end in sorted(intervals):
+         if out and start <= out[-1][1]:
+-            out[-1] = (out[-1][0], end)
++            out[-1] = (out[-1][0], max(out[-1][1], end))
+         else:
+             out.append((start, end))
+     return out
+ 
+
+> build · qwen3.8-27b
+[0m$ [0mpython3 -m unittest 2>&1
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+> build · qwen3.8-27b
+All 3 tests pass now.
+
+**The bug:** In `merge()` (intervals.py, line 8), when a new interval overlapped the last merged one, the code set the endpoint to `end` unconditionally. For a nested interval — e.g. `(1, 10)` followed by `(2, 3)` — that shrank the endpoint from 10 down to 3.
+
+**The fix:** Keep the larger endpoint:
+
+```python
+out[-1] = (out[-1][0], max(out[-1][1], end))
+```
+
+This resolved both failures:
+- `test_nested`: `[(1, 10), (2, 3)]` → `[(1, 10)]` instead of `[(1, 3)]`
+- `test_length`: `(1, 2)` no longer truncates `(0, 4)`, so the total length is now correctly 5

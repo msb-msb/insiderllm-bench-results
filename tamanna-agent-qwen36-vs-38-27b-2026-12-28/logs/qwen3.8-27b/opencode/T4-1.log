@@ -1,0 +1,154 @@
+[0m
+> build · qwen3.8-27b
+[0m✱ [0mGlob "**/*.py" [90m5 matches[0m
+[0m✱ [0mGrep "Cache\.fetch|\.fetch\(" [90m3 matches[0m
+> build · qwen3.8-27b
+[0m→ [0mRead . 
+[0m→ [0mRead app/cache.py 
+> build · qwen3.8-27b
+[0m→ [0mRead app/http.py 
+[0m→ [0mRead app/service.py 
+[0m→ [0mRead test_app.py 
+[0m→ [0mRead docs/usage.md 
+[0m→ [0mRead app/__init__.py 
+> build · qwen3.8-27b
+I'll check all remaining references to `fetch` across the package before making changes.
+[0m✱ [0mGrep "fetch" [90m7 matches[0m
+> build · qwen3.8-27b
+I've identified all occurrences and will now update the files: renaming `Cache.fetch` to `get_or_compute` with a deprecated alias, updating the subclass, fixing the internal callers in `service.py`, and updating the docs.
+[0m← [0mEdit app/cache.py
+Index: app/cache.py
+===================================================================
+--- app/cache.py
++++ app/cache.py
+@@ -1,20 +1,33 @@
++import warnings
++
++
+ class Cache:
+     def __init__(self):
+         self._data = {}
+         self.hits = 0
+ 
+-    def fetch(self, key, compute):
++    def get_or_compute(self, key, compute):
+         """Return the cached value for key, calling compute() on a miss."""
+         if key in self._data:
+             self.hits += 1
+             return self._data[key]
+         value = self._data[key] = compute()
+         return value
+ 
++    def fetch(self, key, compute):
++        """Deprecated alias for get_or_compute."""
++        warnings.warn(
++            "Cache.fetch is deprecated, use Cache.get_or_compute",
++            DeprecationWarning,
++            stacklevel=2,
++        )
++        return self.get_or_compute(key, compute)
++
++
+ class NamespacedCache(Cache):
+     def __init__(self, ns):
+         super().__init__()
+         self.ns = ns
+ 
+-    def fetch(self, key, compute):
+-        return super().fetch(f"{self.ns}:{key}", compute)
++    def get_or_compute(self, key, compute):
++        return super().get_or_compute(f"{self.ns}:{key}", compute)
+
+> build · qwen3.8-27b
+[0m← [0mEdit app/service.py
+Index: app/service.py
+===================================================================
+--- app/service.py
++++ app/service.py
+@@ -5,9 +5,9 @@
+         self.client = client
+         self.cache = NamespacedCache("pages")
+ 
+     def page(self, url):
+-        return self.cache.fetch(url, lambda: self.client.fetch(url))
++        return self.cache.get_or_compute(url, lambda: self.client.fetch(url))
+ 
+     def title(self, url):
+-        lookup = getattr(self.cache, "fetch")
++        lookup = getattr(self.cache, "get_or_compute")
+         return lookup("title:" + url, lambda: self.page(url).split("\n")[0])
+
+[0m← [0mEdit docs/usage.md
+Index: docs/usage.md
+===================================================================
+--- docs/usage.md
++++ docs/usage.md
+@@ -1,3 +1,3 @@
+ # Usage
+ 
+-`cache.fetch(key, compute)` returns the cached value. `client.fetch(url)` downloads a page.
++`cache.get_or_compute(key, compute)` returns the cached value. `client.fetch(url)` downloads a page.
+
+> build · qwen3.8-27b
+I'm adding tests to verify the deprecated alias works correctly and that the package's internal paths don't trigger the warning.
+[0m← [0mEdit test_app.py
+Index: test_app.py
+===================================================================
+--- test_app.py
++++ test_app.py
+@@ -1,5 +1,6 @@
+ import unittest
++import warnings
+ from app.http import HttpClient
+ from app.service import PageService
+ 
+ class T(unittest.TestCase):
+@@ -8,6 +9,22 @@
+         s.page("/a"); s.page("/a")
+         self.assertEqual(c.calls, 1)
+         self.assertEqual(s.title("/a"), "Title")
+ 
++    def test_internal_calls_no_deprecation_warning(self):
++        c = HttpClient({"/a": "Title\nbody"}); s = PageService(c)
++        with warnings.catch_warnings():
++            warnings.simplefilter("error", DeprecationWarning)
++            self.assertEqual(s.page("/a"), "Title\nbody")
++            self.assertEqual(s.title("/a"), "Title")
++
++    def test_fetch_deprecated_alias(self):
++        s = PageService(HttpClient({"/a": "Title\nbody"}))
++        with warnings.catch_warnings(record=True) as caught:
++            warnings.simplefilter("always")
++            self.assertEqual(s.cache.fetch("/a", lambda: "Title\nbody"), "Title\nbody")
++        self.assertTrue(
++            any(issubclass(w.category, DeprecationWarning) for w in caught)
++        )
++
+ if __name__ == "__main__":
+     unittest.main()
+
+> build · qwen3.8-27b
+[0m$ [0mcd /mnt/repo && python3 -m unittest -v
+test_fetch_deprecated_alias (test_app.T.test_fetch_deprecated_alias) ... ok
+test_internal_calls_no_deprecation_warning (test_app.T.test_internal_calls_no_deprecation_warning) ... ok
+test_page_cached (test_app.T.test_page_cached) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+> build · qwen3.8-27b
+All tests pass. Final verification of remaining `fetch` references:
+[0m✱ [0mGrep "fetch" [90m7 matches[0m
+> build · qwen3.8-27b
+Done. `python3 -m unittest` passes (3 tests, OK). Summary of changes:
+
+- **`app/cache.py`**
+  - `Cache.fetch` → renamed to `Cache.get_or_compute`; added a deprecated `Cache.fetch` alias that emits a `DeprecationWarning` (with `stacklevel=2` so the caller is attributed) and delegates to `self.get_or_compute(...)`, so it returns the same result and stays polymorphic.
+  - `NamespacedCache.fetch` → renamed to `NamespacedCache.get_or_compute`, now calling `super().get_or_compute(...)` internally, so its namespace prefixing is preserved and no internal call trips the warning.
+- **`app/service.py`** — both cache callers updated: `self.cache.fetch(url, ...)` → `self.cache.get_or_compute(url, ...)`, and the string-based `getattr(self.cache, "fetch")` → `getattr(self.cache, "get_or_compute")`. The `self.client.fetch(url)` call (the different `HttpClient.fetch` method) is untouched.
+- **`docs/usage.md`** — `cache.fetch(key, compute)` updated to `cache.get_or_compute(key, compute)`; `client.fetch(url)` left as is.
+- **`test_app.py`** — added two tests: one asserting the deprecated `fetch` alias still returns the right value and raises a `DeprecationWarning`, and one asserting internal code paths (`page`/`title`) run with `DeprecationWarning` promoted to an error.
+- **`app/http.py`** — unchanged.
+
+A final grep confirms the only remaining `fetch` references are `HttpClient.fetch`, the deprecated alias itself, the new alias test, and the doc line for the HTTP client — all correct.

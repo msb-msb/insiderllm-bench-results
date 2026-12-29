@@ -1,0 +1,122 @@
+[0m
+> build · qwen3.8-27b
+[0m$ [0mfind /mnt/repo -type f -name "*.py" | head -50 && echo "---" && ls /mnt/repo
+/mnt/repo/test_app.py
+/mnt/repo/app/http.py
+/mnt/repo/app/service.py
+/mnt/repo/app/cache.py
+/mnt/repo/app/__init__.py
+---
+app
+docs
+test_app.py
+> build · qwen3.8-27b
+[0m→ [0mRead app/service.py 
+[0m→ [0mRead app/cache.py 
+[0m→ [0mRead test_app.py 
+[0m→ [0mRead app/http.py 
+[0m$ [0mls -R /mnt/repo/docs
+/mnt/repo/docs:
+usage.md
+> build · qwen3.8-27b
+[0m→ [0mRead docs/usage.md 
+[0m→ [0mRead app/__init__.py 
+[0m✱ [0mGrep "fetch" [90min . · 7 matches[0m
+> build · qwen3.8-27b
+I have the full picture. The plan is as follows:
+
+1. `app/cache.py`: Rename `Cache.fetch` → `get_or_compute`, and also rename the `NamespacedCache` override (the inherited deprecated alias will correctly delegate via `self.get_or_compute`).
+2. `app/service.py`: Switch both callers to `get_or_compute`. Leave `HttpClient.fetch` as is.
+3. `docs/usage.md`: Update the `cache.fetch` documentation, and leave `client.fetch` as is.
+4. Add a test that asserts the alias still works and emits a `DeprecationWarning`.
+[0m← [0mWrite app/cache.py
+Wrote file successfully: app/cache.py
+[0m← [0mEdit app/service.py
+Index: app/service.py
+===================================================================
+--- app/service.py
++++ app/service.py
+@@ -5,9 +5,9 @@
+         self.client = client
+         self.cache = NamespacedCache("pages")
+ 
+     def page(self, url):
+-        return self.cache.fetch(url, lambda: self.client.fetch(url))
++        return self.cache.get_or_compute(url, lambda: self.client.fetch(url))
+ 
+     def title(self, url):
+-        lookup = getattr(self.cache, "fetch")
++        lookup = getattr(self.cache, "get_or_compute")
+         return lookup("title:" + url, lambda: self.page(url).split("\n")[0])
+
+[0m← [0mEdit docs/usage.md
+Index: docs/usage.md
+===================================================================
+--- docs/usage.md
++++ docs/usage.md
+@@ -1,3 +1,5 @@
+ # Usage
+ 
+-`cache.fetch(key, compute)` returns the cached value. `client.fetch(url)` downloads a page.
++`cache.get_or_compute(key, compute)` returns the cached value. `client.fetch(url)` downloads a page.
++
++Note: `cache.fetch(key, compute)` remains available as a deprecated alias for `cache.get_or_compute` and emits a `DeprecationWarning`.
+
+> build · qwen3.8-27b
+Now add a test covering the deprecated alias, then run the suite:
+[0m← [0mEdit test_app.py
+Index: test_app.py
+===================================================================
+--- test_app.py
++++ test_app.py
+@@ -8,6 +8,13 @@
+         s.page("/a"); s.page("/a")
+         self.assertEqual(c.calls, 1)
+         self.assertEqual(s.title("/a"), "Title")
+ 
++    def test_fetch_alias_deprecated(self):
++        from app.cache import Cache
++        cache = Cache()
++        with self.assertWarns(DeprecationWarning):
++            self.assertEqual(cache.fetch("k", lambda: 42), 42)
++        self.assertEqual(cache.get_or_compute("k", lambda: 99), 42)
++
+ if __name__ == "__main__":
+     unittest.main()
+
+> build · qwen3.8-27b
+[0m$ [0mcd /mnt/repo && python3 -m unittest -W error::DeprecationWarning -v
+usage: python3 -m unittest [-h] [-v] [-q] [--locals] [--durations N] [-f] [-c]
+                           [-b] [-k TESTNAMEPATTERNS]
+                           [tests ...]
+python3 -m unittest: error: unrecognized arguments: -W
+> build · qwen3.8-27b
+[0m$ [0mcd /mnt/repo && python3 -m unittest -v && echo "=== strict run: DeprecationWarning as error ===" && PYTHONWARNINGS="error::DeprecationWarning" python3 -m unittest -v
+test_fetch_alias_deprecated (test_app.T.test_fetch_alias_deprecated) ... ok
+test_page_cached (test_app.T.test_page_cached) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+=== strict run: DeprecationWarning as error ===
+test_fetch_alias_deprecated (test_app.T.test_fetch_alias_deprecated) ... ok
+test_page_cached (test_app.T.test_page_cached) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+> build · qwen3.8-27b
+All green. Final check on remaining `fetch` occurrences:
+[0m✱ [0mGrep "fetch" [90min . · 8 matches[0m
+> build · qwen3.8-27b
+Done. `python3 -m unittest` passes (both the plain run and a strict run with `PYTHONWARNINGS=error::DeprecationWarning`), confirming nothing in the package triggers the warning.
+
+Changes:
+
+- **`app/cache.py`** — `Cache.fetch` renamed to `Cache.get_or_compute`; the old name remains as a deprecated alias that emits a `DeprecationWarning` (`stacklevel=2`) and delegates to `self.get_or_compute`, so it also works correctly on `NamespacedCache`. The `NamespacedCache` override was renamed to `get_or_compute` and calls `super().get_or_compute(...)`.
+- **`app/service.py`** — both cache call sites (`page` and the `getattr` in `title`) now use `get_or_compute`. The `self.client.fetch(url)` call is `HttpClient.fetch` and was left untouched.
+- **`app/http.py`** — unchanged.
+- **`docs/usage.md`** — documents `cache.get_or_compute(key, compute)`, keeps `client.fetch(url)`, and notes the deprecated alias.
+- **`test_app.py`** — added `test_fetch_alias_deprecated`, which asserts the alias emits a `DeprecationWarning` and returns the same cached result as `get_or_compute`.

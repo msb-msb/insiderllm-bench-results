@@ -1,0 +1,53 @@
+[0m
+> build · qwen3.6-27b
+[0m✱ [0mGlob "**/pairs*" [90m1 match[0m
+[0m✱ [0mGlob "**/test*pairs*" [90m1 match[0m
+> build · qwen3.6-27b
+[0m→ [0mRead pairs.py 
+[0m→ [0mRead test_pairs.py 
+> build · qwen3.6-27b
+The current implementation is O(n²). I'll replace it with an O(n) approach using a frequency dictionary — for each element, look up how many times its complement has been seen so far.
+[0m← [0mEdit pairs.py
+Index: pairs.py
+===================================================================
+--- pairs.py
++++ pairs.py
+@@ -1,8 +1,10 @@
+ def count_pairs(nums, target):
+     """Number of index pairs i < j with nums[i] + nums[j] == target."""
++    seen = {}
+     n = 0
+-    for i in range(len(nums)):
+-        for j in range(i + 1, len(nums)):
+-            if nums[i] + nums[j] == target:
+-                n += 1
++    for x in nums:
++        complement = target - x
++        if complement in seen:
++            n += seen[complement]
++        seen[x] = seen.get(x, 0) + 1
+     return n
+
+> build · qwen3.6-27b
+[0m$ [0mcd /mnt/repo && python3 -m unittest
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+> build · qwen3.6-27b
+Let me also verify the performance with 200,000 numbers:
+[0m$ [0mcd /mnt/repo && python3 -c "
+import time, random, pairs
+random.seed(0)
+nums = [random.randint(-10**6, 10**6) for _ in range(200_000)]
+t0 = time.perf_counter()
+result = pairs.count_pairs(nums, 0)
+t1 = time.perf_counter()
+print(f'Result: {result}  Time: {t1-t0:.3f}s')
+"
+Result: 9938  Time: 0.028s
+> build · qwen3.6-27b
+All tests pass. Performance: **28ms** for 200,000 numbers (well under 2 seconds).
+
+**What changed:** The O(n²) brute-force nested loop was replaced with an O(n) single-pass algorithm using a frequency dictionary. For each element `x`, we look up how many times `target - x` has already been seen, add that to the count, then record `x`. This naturally enforces the `i < j` constraint and correctly handles negatives, duplicates, and any target value.

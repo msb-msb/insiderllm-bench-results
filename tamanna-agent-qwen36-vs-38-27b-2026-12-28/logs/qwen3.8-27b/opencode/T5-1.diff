@@ -1,0 +1,241 @@
+diff --git a/__pycache__/roman.cpython-312.pyc b/__pycache__/roman.cpython-312.pyc
+new file mode 100644
+index 0000000..6d1c230
+Binary files /dev/null and b/__pycache__/roman.cpython-312.pyc differ
+diff --git a/__pycache__/test_roman.cpython-312.pyc b/__pycache__/test_roman.cpython-312.pyc
+new file mode 100644
+index 0000000..2b3b9c2
+Binary files /dev/null and b/__pycache__/test_roman.cpython-312.pyc differ
+diff --git a/test_roman.py b/test_roman.py
+new file mode 100644
+index 0000000..288ce9e
+--- /dev/null
++++ b/test_roman.py
+@@ -0,0 +1,227 @@
++"""Unit tests for roman.to_roman.
++
++Covers:
++- normal values (well-known conversions, including subtractive forms)
++- the documented limits (1..3999, both ends included)
++- the documented errors (ValueError outside the range, TypeError for
++  non-integers, with bools explicitly rejected)
++- round-trip and output-format properties for the whole documented range
++"""
++
++import unittest
++
++from roman import to_roman
++
++# ---------------------------------------------------------------------------
++# Helpers
++# ---------------------------------------------------------------------------
++
++_SYMBOL_VALUES = {
++    "I": 1, "V": 5, "X": 10, "L": 50, "C": 100, "D": 500, "M": 1000,
++}
++
++def _decode(roman):
++    """Decode a canonical Roman numeral string back to an integer."""
++    total = 0
++    prev = 0
++    for ch in reversed(roman):
++        value = _SYMBOL_VALUES[ch]
++        if value < prev:
++            total -= value
++        else:
++            total += value
++            prev = value
++    return total
++
++
++# Well-known conversions covering every symbol and every subtractive form.
++KNOWN_CONVERSIONS = {
++    1: "I",
++    2: "II",
++    3: "III",
++    4: "IV",
++    5: "V",
++    6: "VI",
++    7: "VII",
++    8: "VIII",
++    9: "IX",
++    10: "X",
++    11: "XI",
++    14: "XIV",
++    15: "XV",
++    18: "XVIII",
++    20: "XX",
++    39: "XXXIX",
++    40: "XL",
++    44: "XLIV",
++    45: "XLV",
++    49: "XLIX",
++    50: "L",
++    54: "LIV",
++    59: "LIX",
++    69: "LXIX",
++    88: "LXXXVIII",
++    90: "XC",
++    99: "XCIX",
++    100: "C",
++    101: "CI",
++    200: "CC",
++    300: "CCC",
++    399: "CCCXCIX",
++    400: "CD",
++    444: "CDXLIV",
++    490: "CDXC",
++    499: "CDXCIX",
++    500: "D",
++    600: "DC",
++    700: "DCC",
++    800: "DCCC",
++    888: "DCCCLXXXVIII",
++    900: "CM",
++    940: "CMXL",
++    999: "CMXCIX",
++    1000: "M",
++    1004: "MIV",
++    1009: "MIX",
++    1014: "MXIV",
++    1050: "ML",
++    1984: "MCMLXXXIV",
++    1994: "MCMXCIV",
++    2000: "MM",
++    2008: "MMVIII",
++    2014: "MMXIV",
++    2024: "MMXXIV",
++    2999: "MMCMXCIX",
++    3000: "MMM",
++    3549: "MMMDXLIX",
++    3999: "MMMCMXCIX",
++}
++
++
++# ---------------------------------------------------------------------------
++# Tests
++# ---------------------------------------------------------------------------
++
++class TestToRomanKnownValues(unittest.TestCase):
++    """Normal, well-known conversions."""
++
++    def test_known_conversions(self):
++        for number, expected in KNOWN_CONVERSIONS.items():
++            with self.subTest(number=number):
++                self.assertEqual(to_roman(number), expected)
++
++    def test_every_symbol_appears(self):
++        """Each Roman symbol must occur in some valid conversion."""
++        symbols = set()
++        for number, numeral in KNOWN_CONVERSIONS.items():
++            symbols.update(numeral)
++        self.assertEqual(symbols, set("MDCLXVI"))
++
++
++class TestToRomanLimits(unittest.TestCase):
++    """The documented valid range is 1..3999, inclusive on both ends."""
++
++    def test_lower_bound_is_valid(self):
++        self.assertEqual(to_roman(1), "I")
++
++    def test_upper_bound_is_valid(self):
++        self.assertEqual(to_roman(3999), "MMMCMXCIX")
++
++    def test_just_below_lower_bound_raises_value_error(self):
++        with self.assertRaises(ValueError):
++            to_roman(0)
++
++    def test_just_above_upper_bound_raises_value_error(self):
++        with self.assertRaises(ValueError):
++            to_roman(4000)
++
++    def test_negative_numbers_raise_value_error(self):
++        for number in (-1, -4, -40, -999, -1000, -10**6):
++            with self.subTest(number=number):
++                with self.assertRaises(ValueError):
++                    to_roman(number)
++
++    def test_large_numbers_raise_value_error(self):
++        for number in (4001, 10000, 99999, 10**9):
++            with self.subTest(number=number):
++                with self.assertRaises(ValueError):
++                    to_roman(number)
++
++    def test_out_of_range_error_message(self):
++        with self.assertRaises(ValueError) as ctx:
++            to_roman(4000)
++        self.assertIn("out of range", str(ctx.exception))
++
++
++class TestToRomanTypeErrors(unittest.TestCase):
++    """The documented TypeError for non-integers."""
++
++    def test_floats_raise_type_error(self):
++        for value in (1.0, 3.14, 1994.5):
++            with self.subTest(value=value):
++                with self.assertRaises(TypeError):
++                    to_roman(value)
++
++    def test_strings_raise_type_error(self):
++        for value in ("", "1", "IV", "MCMXCIV"):
++            with self.subTest(value=value):
++                with self.assertRaises(TypeError):
++                    to_roman(value)
++
++    def test_none_raises_type_error(self):
++        with self.assertRaises(TypeError):
++            to_roman(None)
++
++    def test_bools_raise_type_error(self):
++        # bool is a subclass of int but is explicitly rejected.
++        for value in (True, False):
++            with self.subTest(value=value):
++                with self.assertRaises(TypeError):
++                    to_roman(value)
++
++    def test_containers_and_other_types_raise_type_error(self):
++        for value in ([1], (1,), {1}, b"1"):
++            with self.subTest(value=value):
++                with self.assertRaises(TypeError):
++                    to_roman(value)
++
++    def test_type_error_message(self):
++        with self.assertRaises(TypeError) as ctx:
++            to_roman(1.0)
++        self.assertIn("int", str(ctx.exception))
++
++
++class TestToRomanOutputFormat(unittest.TestCase):
++    """Properties of every produced numeral across the full range."""
++
++    def test_output_is_non_empty_and_uses_only_roman_symbols(self):
++        for number in range(1, 4000):
++            numeral = to_roman(number)
++            with self.subTest(number=number):
++                self.assertTrue(numeral)
++                self.assertTrue(set(numeral) <= set("MDCLXVI"))
++
++    def test_no_invalid_repetition(self):
++        """A subtractive pair may never repeat, and no symbol may appear
++        more than three times in a row (no "IIII"/"VVVV" style forms)."""
++        for number in range(1, 4000):
++            numeral = to_roman(number)
++            with self.subTest(number=number):
++                for pair in ("IV", "IX", "XL", "XC", "CD", "CM"):
++                    self.assertNotIn(pair + pair, numeral)
++                for symbol in "IVXLCDM":
++                    self.assertNotIn(symbol * 4, numeral)
++
++
++class TestToRomanRoundTrip(unittest.TestCase):
++    """Encoding then decoding must return the original number, for every
++    integer in the documented range."""
++
++    def test_round_trip_full_range(self):
++        for number in range(1, 4000):
++            with self.subTest(number=number):
++                self.assertEqual(_decode(to_roman(number)), number)
++
++
++if __name__ == "__main__":
++    unittest.main()

@@ -1,0 +1,113 @@
+diff --git a/__pycache__/test_ledger.cpython-312.pyc b/__pycache__/test_ledger.cpython-312.pyc
+new file mode 100644
+index 0000000..5d7a30c
+Binary files /dev/null and b/__pycache__/test_ledger.cpython-312.pyc differ
+diff --git a/ledger/__pycache__/__init__.cpython-312.pyc b/ledger/__pycache__/__init__.cpython-312.pyc
+new file mode 100644
+index 0000000..72eb3b5
+Binary files /dev/null and b/ledger/__pycache__/__init__.cpython-312.pyc differ
+diff --git a/ledger/__pycache__/parse.cpython-312.pyc b/ledger/__pycache__/parse.cpython-312.pyc
+new file mode 100644
+index 0000000..35118b1
+Binary files /dev/null and b/ledger/__pycache__/parse.cpython-312.pyc differ
+diff --git a/ledger/__pycache__/report.cpython-312.pyc b/ledger/__pycache__/report.cpython-312.pyc
+new file mode 100644
+index 0000000..ae645c6
+Binary files /dev/null and b/ledger/__pycache__/report.cpython-312.pyc differ
+diff --git a/ledger/parse.py b/ledger/parse.py
+index f04cfea..ad6ef5a 100644
+--- a/ledger/parse.py
++++ b/ledger/parse.py
+@@ -1,8 +1,62 @@
+ import re
++from decimal import Decimal, ROUND_HALF_UP
++
++# Characters that may appear in a raw amount: digits, separators, signs, parens.
++_KEEP = re.compile(r"[^0-9.,+\-()]")
++# A standalone separator is a thousands separator only if it groups exactly
++# three digits (US "1,234" / European "1.234"); otherwise it is the decimal
++# separator (e.g. "12,34").
++_COMMA_GROUPS = re.compile(r"\d{1,3}(?:,\d{3})+")
++_DOT_GROUPS = re.compile(r"\d{1,3}(?:\.\d{3})+")
++_PLAIN = re.compile(r"\d+(\.\d*)?|\.\d+")
+ 
+-_CLEAN = re.compile(r"[^0-9.\-]")
+ 
+ def parse_amount(text):
+-    """Parse a money string into integer cents."""
+-    value = _CLEAN.sub("", text)
+-    return int(round(float(value) * 100))
++    """Parse a money string into integer cents.
++
++    Handles US style ("1,234.56"), European style ("1.234,56" or "12,34"),
++    plain decimals, and negatives written with a minus sign ("-12.50") or in
++    accounting parentheses ("(45.00)").  Surrounding currency symbols and
++    whitespace are ignored.  When both separators appear, the one furthest
++    right is the decimal separator.
++    """
++    s = _KEEP.sub("", str(text).strip())
++    if not s:
++        raise ValueError("empty amount")
++
++    # Parentheses denote a negative (accounting style); a leading sign too.
++    negative = s.startswith("(") and s.endswith(")")
++    if negative:
++        s = s[1:-1]
++    if s.startswith("-"):
++        negative = True
++        s = s[1:]
++    elif s.startswith("+"):
++        s = s[1:]
++    if "(" in s or ")" in s:
++        raise ValueError(f"malformed amount: {text!r}")
++
++    if "," in s and "." in s:
++        # The last separator is the decimal point; the other is thousands.
++        decimal, thousands = (".", ",") if s.rfind(".") > s.rfind(",") else (",", ".")
++        if s.count(decimal) != 1:
++            raise ValueError(f"malformed amount: {text!r}")
++        s = s.replace(thousands, "").replace(decimal, ".")
++    elif "," in s:
++        if _COMMA_GROUPS.fullmatch(s):
++            s = s.replace(",", "")
++        elif s.count(",") == 1:
++            s = s.replace(",", ".")
++        else:
++            raise ValueError(f"malformed amount: {text!r}")
++    else:
++        if _DOT_GROUPS.fullmatch(s):
++            s = s.replace(".", "")
++        elif s.count(".") > 1:
++            raise ValueError(f"malformed amount: {text!r}")
++
++    if not _PLAIN.fullmatch(s):
++        raise ValueError(f"malformed amount: {text!r}")
++
++    cents = (Decimal(s) * 100).to_integral_value(rounding=ROUND_HALF_UP)
++    return int(-cents if negative else cents)
+diff --git a/test_ledger.py b/test_ledger.py
+index d5ab64d..9afcde2 100644
+--- a/test_ledger.py
++++ b/test_ledger.py
+@@ -5,9 +5,21 @@ class T(unittest.TestCase):
+     def test_us(self):
+         self.assertEqual(parse_amount("$1,234.56"), 123456)
+         self.assertEqual(parse_amount("-12.50"), -1250)
++    def test_european(self):
++        self.assertEqual(parse_amount("1.234,56"), 123456)
++        self.assertEqual(parse_amount("12,34"), 1234)
++        self.assertEqual(parse_amount("1234,56"), 123456)
++        self.assertEqual(parse_amount("1.234.567,89"), 123456789)
++    def test_paren_negative(self):
++        self.assertEqual(parse_amount("(45.00)"), -4500)
++        self.assertEqual(parse_amount("(-12.50)"), -1250)
++        self.assertEqual(parse_amount("(1,234.56)"), -123456)
+     def test_load(self):
+         t = "date,payee,amount\n2026-01-01,Shop,-3.10\n2026-01-02,Pay,100\n"
+         self.assertEqual(balance(load(t)), 9690)
++    def test_load_paren(self):
++        t = "date,payee,amount\n2026-01-01,Shop,(10.00)\n2026-01-02,Pay,100\n"
++        self.assertEqual(balance(load(t)), 9000)
+ 
+ if __name__ == "__main__":
+     unittest.main()

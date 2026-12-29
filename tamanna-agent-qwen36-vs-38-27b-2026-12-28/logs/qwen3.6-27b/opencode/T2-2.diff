@@ -1,0 +1,91 @@
+diff --git a/__pycache__/test_ledger.cpython-312.pyc b/__pycache__/test_ledger.cpython-312.pyc
+new file mode 100644
+index 0000000..ec0e2ab
+Binary files /dev/null and b/__pycache__/test_ledger.cpython-312.pyc differ
+diff --git a/ledger/__pycache__/__init__.cpython-312.pyc b/ledger/__pycache__/__init__.cpython-312.pyc
+new file mode 100644
+index 0000000..9a5556d
+Binary files /dev/null and b/ledger/__pycache__/__init__.cpython-312.pyc differ
+diff --git a/ledger/__pycache__/parse.cpython-312.pyc b/ledger/__pycache__/parse.cpython-312.pyc
+new file mode 100644
+index 0000000..10a5007
+Binary files /dev/null and b/ledger/__pycache__/parse.cpython-312.pyc differ
+diff --git a/ledger/__pycache__/report.cpython-312.pyc b/ledger/__pycache__/report.cpython-312.pyc
+new file mode 100644
+index 0000000..433a64b
+Binary files /dev/null and b/ledger/__pycache__/report.cpython-312.pyc differ
+diff --git a/ledger/parse.py b/ledger/parse.py
+index f04cfea..e3221ca 100644
+--- a/ledger/parse.py
++++ b/ledger/parse.py
+@@ -1,8 +1,65 @@
+ import re
+ 
+-_CLEAN = re.compile(r"[^0-9.\-]")
+-
+ def parse_amount(text):
+-    """Parse a money string into integer cents."""
+-    value = _CLEAN.sub("", text)
+-    return int(round(float(value) * 100))
++    """Parse a money string into integer cents.
++
++    Supports US (1,234.56) and European (1.234,56) number formats,
++    plus parentheses for negatives like (45.00).
++    """
++    value = text.strip()
++    negative = False
++
++    # Detect parenthesised negatives: (45.00) -> -45.00
++    if value.startswith("(") and value.endswith(")"):
++        negative = True
++        value = value[1:-1].strip()
++
++    # Detect explicit minus sign
++    if value.startswith("-"):
++        negative = True
++        value = value[1:].strip()
++
++    # Strip leading/trailing minus signs that might remain
++    value = value.strip("-")
++
++    # Keep only digits, dots, commas
++    value = re.sub(r"[^0-9.,]", "", value)
++
++    if not value:
++        return 0
++
++    # Determine format by examining the positions of dots and commas.
++    # The separator appearing LAST is the decimal separator.
++    last_dot = value.rfind(".")
++    last_comma = value.rfind(",")
++
++    if last_dot >= 0 and last_comma >= 0:
++        # Both present: whichever comes last is the decimal separator
++        if last_dot > last_comma:
++            # US: 1,234.56  -> dot is decimal, comma is thousands
++            value = value.replace(",", "").replace(".", ".", 1)
++        else:
++            # European: 1.234,56  -> comma is decimal, dot is thousands
++            value = value.replace(".", "").replace(",", ".", 1)
++    elif last_comma >= 0:
++        # Only commas present
++        digits_after = len(value) - last_comma - 1
++        if digits_after == 2:
++            # European decimal: 1234,56
++            value = value.replace(",", ".", 1)
++        elif digits_after == 3:
++            # US thousands: 10,000
++            value = value.replace(",", "")
++        else:
++            # Default: treat last comma as decimal
++            value = value.replace(",", ".", 1)
++    elif last_dot >= 0:
++        # Only dots present
++        digits_after = len(value) - last_dot - 1
++        if digits_after == 3:
++            # US thousands: 10.000
++            value = value.replace(".", "")
++        # else: dot is decimal (already correct)
++
++    result = int(round(float(value) * 100))
++    return -result if negative else result

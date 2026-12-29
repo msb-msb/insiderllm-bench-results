@@ -1,0 +1,27 @@
+--- run_agents.py
++++ run_agents_27b.py
+@@ -9,7 +9,8 @@
+ QS=smp('1.0','0.95','20','0.0')   # protocol amendment A2: each build at its own card's settings, every value passed explicitly
+ MODELS={
+  'qwen4-35b-a3b':(STOCK,Q4,QS+['-lzm','off']),
+- 'qwen3.8-27b':(STOCK,'/home/minotaur/nariq-t/model/Qwen3.8-27B-UD-Q4_K_XL.gguf',QS),
++ 'qwen3.8-27b':(STOCK,'/home/minotaur/agent-27b-2026-12-28/model/Qwen3.8-27B-UD-Q4_K_XL.gguf',QS),
++ 'qwen3.6-27b':(STOCK,'/home/minotaur/agent-27b-2026-12-28/model/Qwen3.6-27B-UD-Q4_K_XL.gguf',QS),
+  'qwen3.8-27b-iq3xxs':(STOCK,'/home/minotaur/nariq-t/model/Qwen3.8-27B-UD-IQ3_XXS.gguf',QS),
+  'bonsai-2.5-27b':(STOCK,M+'prism-ml-Ternary-Bonsai-2.5-27B-GGUF/Ternary-Bonsai-2.5-27B-Q2_0.gguf',QS),
+  'qwen3.6-35b-a3b':(STOCK,'/mnt/models/qwen4-2026-12-04/control/Qwen3.6-35B-A3B-UD-Q4_K_M.gguf',smp('0.6','0.95','20','0.0')),
+@@ -82,12 +83,12 @@
+ def main():
+     model,hs,reps=sys.argv[1],sys.argv[2].split(','),int(sys.argv[3]); tasks=sys.argv[4].split(',') if len(sys.argv)>4 else list(T)
+     res=B+'/run/agents.jsonl' if len(sys.argv)<6 else sys.argv[5]
+-    for d in ('work','logs','sock'): os.makedirs(f'{B}/run/{d}',exist_ok=True)
++    for d in ('work',os.environ['LOGD'],'sock'): os.makedirs(f'{B}/run/{d}',exist_ok=True)
+     done={(r['model'],r['harness'],r['task'],r['rep']) for r in map(json.loads,open(res))} if os.path.exists(res) else set()
+     b,g,extra=MODELS[model]
+     if os.path.exists(SOCK): os.remove(SOCK)
+     cmd=[b,'-m',g,'-a',model,'--host',SOCK,'-c',str(CTX),'-np','1','-ngl','99','-fa','on','--jinja','--metrics']+extra
+-    sl=open(f'{B}/run/server-{model}.log','ab'); s=subprocess.Popen(cmd,stdout=sl,stderr=subprocess.STDOUT)
++    sl=open(f'{B}/run/'+os.environ['LOGD']+f'/server-{model}.log','ab'); s=subprocess.Popen(cmd,stdout=sl,stderr=subprocess.STDOUT)
+     try:
+         for _ in range(300):
+             time.sleep(1)

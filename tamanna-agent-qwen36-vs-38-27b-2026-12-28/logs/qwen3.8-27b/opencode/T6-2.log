@@ -1,0 +1,210 @@
+[0m
+> build · qwen3.8-27b
+[0m✱ [0mGlob "**/*pairs*" [90m2 matches[0m
+[0m✱ [0mGrep "count_pairs" [90m4 matches[0m
+> build · qwen3.8-27b
+[0m→ [0mRead pairs.py 
+[0m→ [0mRead test_pairs.py 
+> build · qwen3.8-27b
+This is a classic O(n²) pairwise loop. It can be done in O(n) in a single pass. For each element, count how many of the preceding elements are equal to `target - x`. Since it only counts pairs of indices `i < j`, it preserves the semantics exactly (negatives, duplicates, and targets with any sign are all handled correctly).
+[0m← [0mWrite pairs.py
+Wrote file successfully: pairs.py
+> build · qwen3.8-27b
+Now run the tests, plus a differential check against the original O(n²) logic and a 200k benchmark:
+[0m$ [0mpython3 -m unittest -v
+test_small (test_pairs.T.test_small) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+> build · qwen3.8-27b
+[0m$ [0mpython3 - <<'EOF'
+import random, time
+from pairs import count_pairs
+
+def brute(nums, target):
+    n = 0
+    for i in range(len(nums)):
+        for j in range(i + 1, len(nums)):
+            if nums[i] + nums[j] == target:
+                n += 1
+    return n
+
+random.seed(42)
+for trial in range(300):
+    n = random.randint(0, 40)
+    nums = [random.randint(-10, 10) for _ in range(n)]
+    target = random.randint(-25, 25)
+    got, want = count_pairs(nums, target), brute(nums, target)
+    assert got == want, (nums, target, got, want)
+# targeted edge cases
+assert count_pairs([], 0) == 0
+assert count_pairs([0], 0) == 0
+assert count_pairs([-1, -1, -1], -2) == 3
+assert count_pairs([-5, 0, 5], 0) == 2
+assert count_pairs([-3, -3, -3, -3], -6) == 6
+assert count_pairs([1] * 5, 2) == 10
+assert count_pairs([-2, -1, 0, 1, 2], 0) == 3
+print("differential: 300 random trials + edge cases OK")
+
+# benchmark: 200,000 numbers
+random.seed(7)
+big = [random.randint(-10**6, 10**6) for _ in range(200_000)]
+t0 = time.perf_counter()
+r = count_pairs(big, random.randint(-2 * 10**6, 2 * 10**6))
+t1 = time.perf_counter()
+print(f"200k numbers: {t1 - t0:.3f}s (result={r})")
+big2 = [random.randint(-50, 50) for _ in range(200_000)]  # many duplicates
+t0 = time.perf_counter()
+r2 = count_pairs(big2, 0)
+t1 = time.perf_counter()
+print(f"200k heavy-duplicates: {t1 - t0:.3f}s (result={r2})")
+EOF
+Traceback (most recent call last):
+  File "<stdin>", line 23, in <module>
+AssertionError
+> build · qwen3.8-27b
+The failing line was one of my own hand-computed edge-case expectations, not the implementation: in `[-5, 0, 5]` with target 0 there is only **one** pair (`-5, 5`), not two. Fixing the test expectation:
+[0m$ [0mpython3 - <<'EOF'
+import random, time
+from pairs import count_pairs
+
+def brute(nums, target):
+    n = 0
+    for i in range(len(nums)):
+        for j in range(i + 1, len(nums)):
+            if nums[i] + nums[j] == target:
+                n += 1
+    return n
+
+random.seed(42)
+for trial in range(300):
+    n = random.randint(0, 40)
+    nums = [random.randint(-10, 10) for _ in range(n)]
+    target = random.randint(-25, 25)
+    got, want = count_pairs(nums, target), brute(nums, target)
+    assert got == want, (nums, target, got, want)
+# targeted edge cases (expected values verified by hand)
+assert count_pairs([], 0) == 0
+assert count_pairs([0], 0) == 0
+assert count_pairs([-1, -1, -1], -2) == 3
+assert count_pairs([-5, 0, 5], 0) == 1
+assert count_pairs([-3, -3, -3, -3], -6) == 6
+assert count_pairs([1] * 5, 2) == 10
+assert count_pairs([-2, -1, 0, 1, 2], 0) == 3
+print("differential: 300 random trials + edge cases OK")
+
+# benchmark: 200,000 numbers
+random.seed(7)
+big = [random.randint(-10**6, 10**6) for _ in range(200_000)]
+t0 = time.perf_counter()
+r = count_pairs(big, random.randint(-2 * 10**6, 2 * 10**6))
+t1 = time.perf_counter()
+print(f"200k numbers: {t1 - t0:.3f}s (result={r})")
+big2 = [random.randint(-50, 50) for _ in range(200_000)]  # many duplicates
+t0 = time.perf_counter()
+r2 = count_pairs(big2, 0)
+t1 = time.perf_counter()
+print(f"200k heavy-duplicates: {t1 - t0:.3f}s (result={r2})")
+EOF
+Traceback (most recent call last):
+  File "<stdin>", line 26, in <module>
+AssertionError
+> build · qwen3.8-27b
+Another manual-calc slip (`[-2,-1,0,1,2]` with target 0 has 2 pairs, not 3). Rather than keep hand-computing expectations, let me verify every edge case against the brute-force reference directly:
+[0m$ [0mpython3 - <<'EOF'
+import random, time
+from pairs import count_pairs
+
+def brute(nums, target):
+    n = 0
+    for i in range(len(nums)):
+        for j in range(i + 1, len(nums)):
+            if nums[i] + nums[j] == target:
+                n += 1
+    return n
+
+random.seed(42)
+for trial in range(300):
+    n = random.randint(0, 40)
+    nums = [random.randint(-10, 10) for _ in range(n)]
+    target = random.randint(-25, 25)
+    got, want = count_pairs(nums, target), brute(nums, target)
+    assert got == want, (nums, target, got, want)
+
+edge_cases = [
+    ([], 0),
+    ([0], 0),
+    ([-1, -1, -1], -2),
+    ([-5, 0, 5], 0),
+    ([-3, -3, -3, -3], -6),
+    ([1] * 5, 2),
+    ([-2, -1, 0, 1, 2], 0),
+    ([-7, -7, 3, 4, 4], -4),
+    ([100, -100, 0, 0, 0, 100, -100], 0),
+    ([-1], -2),
+    ([2, -2, 2, -2, 2], 0),
+]
+for nums, target in edge_cases:
+    got, want = count_pairs(nums, target), brute(nums, target)
+    assert got == want, (nums, target, got, want)
+    print(f"ok: {nums} target={target} -> {got}")
+print("differential: 300 random trials + edge cases OK")
+
+# benchmark: 200,000 numbers
+random.seed(7)
+big = [random.randint(-10**6, 10**6) for _ in range(200_000)]
+t0 = time.perf_counter()
+r = count_pairs(big, random.randint(-2 * 10**6, 2 * 10**6))
+t1 = time.perf_counter()
+print(f"200k numbers: {t1 - t0:.3f}s (result={r})")
+big2 = [random.randint(-50, 50) for _ in range(200_000)]  # heavy duplicates
+t0 = time.perf_counter()
+r2 = count_pairs(big2, 0)
+t1 = time.perf_counter()
+print(f"200k heavy-duplicates: {t1 - t0:.3f}s (result={r2})")
+EOF
+ok: [] target=0 -> 0
+ok: [0] target=0 -> 0
+ok: [-1, -1, -1] target=-2 -> 3
+ok: [-5, 0, 5] target=0 -> 1
+ok: [-3, -3, -3, -3] target=-6 -> 6
+ok: [1, 1, 1, 1, 1] target=2 -> 10
+ok: [-2, -1, 0, 1, 2] target=0 -> 2
+ok: [-7, -7, 3, 4, 4] target=-4 -> 2
+ok: [100, -100, 0, 0, 0, 100, -100] target=0 -> 7
+ok: [-1] target=-2 -> 0
+ok: [2, -2, 2, -2, 2] target=0 -> 6
+differential: 300 random trials + edge cases OK
+200k numbers: 0.029s (result=956)
+200k heavy-duplicates: 0.016s (result=198020904)
+> build · qwen3.8-27b
+All green. Final gate run as requested:
+[0m$ [0mpython3 -m unittest
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+> build · qwen3.8-27b
+Done. `pairs.py` now runs in O(n) instead of O(n²):
+
+```python
+def count_pairs(nums, target):
+    """Number of index pairs i < j with nums[i] + nums[j] == target."""
+    seen = {}
+    n = 0
+    for x in nums:
+        n += seen.get(target - x, 0)
+        seen[x] = seen.get(x, 0) + 1
+    return n
+```
+
+**How it works:** single left-to-right pass; for each element it adds the number of earlier elements equal to `target - x`, then records the element. This counts exactly the index pairs `i < j`, so results are identical to the old double loop — including negatives, duplicates, and targets of any sign. No imports at all.
+
+**Verification:**
+- `python3 -m unittest` → OK
+- 300 random differential trials (values/targets in the negative/positive range) against the original O(n²) implementation → identical results
+- Edge cases (empty, single element, all-zeros, all-duplicates, mixed signs) cross-checked against brute force → identical
+- Benchmark: 200,000 numbers in **~0.03s** (even with heavy duplicates), far under the 2s budget
