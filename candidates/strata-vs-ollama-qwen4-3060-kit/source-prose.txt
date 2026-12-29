@@ -1,0 +1,1227 @@
+You told ChatGPT your name is Sarah on Monday. You explained your entire project structure — the tech stack, the deployment pipeline, the bugs you've been chasing. On Tuesday you open a new chat and it has no idea who you are. Three weeks of context, gone. You start over from scratch.
+
+This isn't a bug. It's how every major chatbot works, and there are six specific architectural reasons why. Understanding them explains what's actually happening when your AI assistant develops amnesia, and what you can do about it.
+
+Every LLM has a context window — a fixed number of tokens it can "see" at one time. Think of it as the model's short-term memory. Everything needs to fit inside this window: your system prompt, the full conversation history, your current message, and the model's response.
+
+Current limits:
+
+Those numbers sound enormous. But here's the catch: a typical back-and-forth conversation generates 500-2,000 tokens per exchange. Have 50 detailed conversations with code snippets, error logs, and explanations? You're burning through that window fast. And once you hit the ceiling, older messages get truncated. The model literally cannot see them anymore.
+
+The web interface makes this worse than the raw numbers suggest. ChatGPT's web app historically used a much smaller effective window (around 8K tokens) even when the underlying model supported 128K, because managing very long conversations is computationally expensive. You'd hit forgetfulness long before you expected to.
+
+For a deeper breakdown of how context windows work and how they eat your VRAM on local setups, see our context length explainer.
+
+This is the one that surprises most people. LLMs don't have persistent storage. There's no database, no file system, no notepad where the model writes things down. The model's weights (the billions of parameters that encode its knowledge) were set during training and are frozen. Your conversations don't update them.
+
+When you chat with GPT-4o, you're sending text to a model that loaded the same frozen weights it's used for every conversation since it was deployed. It's like talking to someone with perfect general knowledge but zero episodic memory. They know what Python is but don't remember you asked about it yesterday.
+
+This isn't a limitation that companies chose to impose. It's fundamental to how transformer-based LLMs work. The model processes your input, generates a response, and then that computation is gone. There's no "save" button built into the architecture.
+
+Your Monday conversation and your Tuesday conversation are completely separate processes. They share nothing. No state, no variables, no shared memory. The model that handled your Monday chat might not even be the same physical server that handles Tuesday's.
+
+This is partly a privacy and safety feature. Session isolation means one user's data never bleeds into another user's conversations. That matters when millions of people share the same infrastructure. But the side effect is that your own continuity gets destroyed too.
+
+When you click "New Chat" in ChatGPT, you're starting from a blank slate. The model has no idea that five minutes ago, in a different chat window, you spent an hour explaining your project.
+
+Here's something that feels broken: ChatGPT saves your chat logs. You can scroll back and read conversations from months ago. But for most of the platform's history, the model itself couldn't search through them.
+
+Think about how useful it would be if your AI assistant could say: "Based on our conversation from January 15th, you mentioned you're using PostgreSQL, so let me account for that." That requires a retrieval system — something that takes your current question, searches your past conversations for relevant context, and injects that context into the prompt.
+
+This is exactly what RAG (Retrieval-Augmented Generation) does. But building a RAG pipeline over millions of users' chat histories is a serious infrastructure challenge. The logs exist as flat text, not as searchable vector embeddings optimized for semantic retrieval.
+
+OpenAI has started moving in this direction with their "Reference chat history" feature, which can pull context from your past conversations when it detects relevance. But it's opt-in, imperfect, and only works when the current prompt "strongly aligns" with earlier topics. It won't catch subtle connections or remember details unless the context match is obvious.
+
+Some platforms try to work around context limits by summarizing older parts of conversations. When your chat gets long, the system compresses earlier messages into a shorter summary to free up space in the context window.
+
+This sounds reasonable until you think about what gets lost. Your specific error message, TypeError: Cannot read properties of undefined (reading 'map'), becomes "user was debugging a JavaScript error." Your detailed config file becomes "user shared their configuration." The exact model name, the parameter you tweaked, the fix you found. All flattened into generic summaries.
+
+It's like reading CliffsNotes instead of the book. You get the general shape but lose everything that made it useful. And the model doesn't know what details you'll need later, so it can't selectively preserve the important parts. Summarization is a lossy compression algorithm applied to information where the "unimportant" details are often exactly what you need.
+
+This is the killer missing feature. Even if you solve all five problems above within a single conversation, you still can't carry context across sessions in any meaningful way. And this is where the "memory" features advertised by major platforms fall short.
+
+What would real cross-session memory look like? A system that:
+
+Nobody offers this at scale. What they offer instead are approximations.
+
+None of them solve the fundamental problem: your AI doesn't actually remember working with you.
+
+This is where local setups have a real architectural advantage. When you control the infrastructure, you can bolt on the memory systems that cloud platforms haven't built yet.
+
+The simplest approach: write important context to files that get loaded into every prompt. Projects like the sky-memory-system use a pattern with:
+
+Every new conversation loads these files as context, giving the model a persistent "brain" that survives across sessions. It's not elegant, but it works. The model starts every session knowing your name, your projects, your preferences, and your history.
+
+Instead of throwing away old conversations, local RAG setups embed them into a vector database. When you start a new chat, the system searches your conversation history for relevant context and injects it into the prompt.
+
+This is the same RAG technique used for searching documents, but applied to your own chat logs. You ask about that Python bug you were debugging last week, and the system retrieves the actual conversation where you fixed it — not a two-sentence summary, but the real exchange with the specific error messages, stack traces, and solutions.
+
+Tools that support this approach:
+
+For a full walkthrough of building a local RAG pipeline, see our RAG setup guide.
+
+The fundamental advantage isn't privacy (though that helps). It's that you own the infrastructure. Cloud platforms have to design memory systems that work for millions of users simultaneously, which means compromise: shallow bullet points, opt-in retrieval, conservative privacy defaults.
+
+When you run Ollama or LM Studio on your own machine, you can:
+
+The tradeoff is real: you have to set this up yourself. AnythingLLM makes it fairly painless, but a custom RAG pipeline takes some Python knowledge. For many people, that's worth it — especially if you're using AI for ongoing projects where continuity matters.
+
+Every major AI company knows this is a problem. OpenAI's chat history referencing, Google's Personal Context, and Anthropic's Projects are all steps toward solving it. The direction is clear: platforms will eventually index your full conversation history, build retrieval systems over it, and give models real persistent memory.
+
+But "eventually" doesn't help you right now. And even as these features roll out, they'll be constrained by privacy concerns, compute costs, and the fundamental challenge of deciding what to remember and what to forget. Cloud platforms will always be more conservative about memory because they're liable for how they store and use your data.
+
+Local AI doesn't have that constraint. Your conversations, your memory, your rules. If continuity across sessions matters to you — for coding projects, research, creative work, or anything that builds on previous context — this is one of the strongest practical arguments for running AI locally.
+
+The memory wall is real, but it's not permanent. For now, you just have to decide whether to wait for the cloud to catch up or build the solution yourself.
+
+The entire point of local AI is running on your hardware. But most guides assume you're online — downloading models mid-tutorial, pulling Docker images, fetching Python packages. What happens when you unplug?
+
+Everything still works. Ollama doesn't phone home. llama.cpp doesn't need a license server. Your models are files on your disk, and inference is pure math on your CPU or GPU. No network required.
+
+But getting to that point — having everything you need pre-downloaded and verified — takes preparation. This guide covers how to set up a fully offline AI stack, what works without internet, what breaks, and how to build a portable kit you can take anywhere.
+
+The pattern: inference is local, acquisition is not. Everything that runs models works offline. Everything that fetches data doesn't. Your job is to do all the fetching before you disconnect.
+
+This is the big one. Models are multi-gigabyte files that need to be on disk before you go offline.
+
+Open LM Studio → Search → Download models while connected. They're stored in ~/.cache/lm-studio/models/ (Linux/Mac) or C:\Users\\.cache\lm-studio\models\ (Windows).
+
+Download GGUF files directly from HuggingFace. Save them to a known directory.
+
+A solid offline library: one 14B + one 7B + embedding model = ~14GB. Add a 32B model and you're at ~34GB. Even a modest SSD handles this easily.
+
+Don't assume it works — verify it while you still have internet to fix problems.
+
+Now test:
+
+If you use Python-based tools, download packages in advance:
+
+If you're setting up a new machine offline, download the Ollama installer while connected:
+
+RAG (Retrieval Augmented Generation) works fully offline as long as both your embedding model and chat model are local.
+
+Once documents are embedded and models are downloaded, disconnect. Everything works:
+
+The only thing you can't do is scrape web URLs for RAG input. Download any web content as HTML or PDF before going offline.
+
+For a deeper dive on RAG, see the local RAG guide.
+
+Stable Diffusion and FLUX run entirely locally. The preparation is the same: download everything first. (FLUX is now on FLUX.2 as of late 2025 — the Dev checkpoint is a larger 32B model, and the FLUX.2 Klein variant does sub-second generation on consumer GPUs. FLUX.1 dev still works fine and is the smaller download.)
+
+ComfyUI's custom node manager tries to check for updates on launch. This produces warnings offline but doesn't prevent operation. The core generation pipeline is fully local.
+
+A 500GB-1TB external SSD can hold your entire AI stack — models, software, and documents. Plug it into any machine and run.
+
+Stick to 7B-14B for battery life. Larger models drain power faster because they move more data through memory per token.
+
+Most local AI tools don't send telemetry, but check:
+
+If you're in a strict air-gapped environment, monitor outbound network connections during initial setup to verify nothing phones home. Use ss -tunp (Linux) or Little Snitch (Mac) to audit connections.
+
+Docker containers can't pull images offline. If you use Docker-based tools (Open WebUI, vLLM), pull all images before disconnecting:
+
+Docker runs these cached images without network access.
+
+Some systems need network-related services running even for localhost connections. If localhost:11434 doesn't resolve offline:
+
+Systems offline for extended periods lose time synchronization. This usually doesn't affect AI inference, but can cause:
+
+If you reconnect periodically, time syncs automatically. For permanently air-gapped systems, consider setting up a local NTP source.
+
+You don't need a complex setup. The absolute minimum:
+
+That's it. One binary, one model file, one command:
+
+Works on any machine with 8GB RAM. No Python, no Docker, no web UI, no configuration files. Just a prompt and a response, running entirely on your hardware, with zero network dependency.
+
+Everything else — RAG, image generation, web UIs, multiple models — is layered on top of this foundation. Start simple, add complexity only when you need it.
+
+Your 70B model generates great output. It just takes forever. You've already checked GPU offloading, picked the right quantization, and your model fits entirely in VRAM. There's nothing left to tune. Except there is.
+
+Speculative decoding can make your big model generate a lot faster: in our runs, 1.7x to 2.8x on a 27B model that fits on an RTX 3090. No weight changes. No bigger GPU required. It can also do nothing, or slow you down, depending on the model and where its weights live. In principle the output is the same as normal generation: the maths guarantees the same token distribution. In practice llama.cpp can still change the exact words on a quantized model (more in the FAQ), though nobody has shown that it makes answers worse.
+
+The cost is about 1-2GB of extra VRAM for a tiny draft model.
+
+Here's how it works and how to set it up.
+
+Normal LLM generation is painfully sequential. Your 70B model generates one token, feeds it back in, generates the next token, feeds that back in, and so on. Each token requires a full forward pass through the entire model. On a 70B model at Q4, that's reading ~40GB of weights from VRAM for *every single token*. The GPU spends most of its time waiting on memory, not doing math.
+
+This is the memory bandwidth bottleneck, and it's why bigger models are slower even when they fit in VRAM. The GPU cores have the compute capacity to do much more work per cycle, but they're starved for data.
+
+Speculative decoding exploits this gap.
+
+Think of it like editing a document. You have a fast but sloppy intern (the draft model) and a meticulous senior editor (the target model).
+
+Without speculative decoding: the senior editor writes every word herself, one at a time. Slow, but perfect.
+
+With speculative decoding: the intern drafts 5 words ahead, then the senior editor reads all 5 at once and either approves them or corrects from the first mistake. Reading 5 words takes the editor roughly the same time as writing 1 word, because she can see them all in parallel.
+
+That's the whole trick. Verifying 5 tokens in parallel costs almost the same as generating 1 token. The GPU reads the same ~40GB of weights either way — but with speculative decoding, it processes 5 candidate tokens in that single pass instead of 1.
+
+Here's what actually happens on each step:
+
+The rejection sampling is designed so that the final token distribution is *exactly* the same as if the target model had generated every token itself. That's a mathematical guarantee, proven by Leviathan et al. at Google and independently by Chen et al. at DeepMind. It's a guarantee about the maths, not about every implementation: the FAQ covers what llama.cpp actually does.
+
+The speedup comes from the ratio of work. Without speculative decoding, generating 5 tokens from a 70B model requires 5 forward passes reading ~40GB each, totaling 200GB of memory traffic. With speculative decoding, the draft model reads ~5GB (5 passes through a 1B model) and the target model reads ~40GB (1 verification pass). If the draft model guesses all 5 tokens correctly, you've produced 5 tokens for 45GB of memory traffic instead of 200GB.
+
+In practice, the draft model doesn't guess every token correctly, and how many it gets right depends on the drafter, the draft length and above all the prompt (measured rates below). Every accepted token saves one full pass of the big model, which is where the speedup comes from. When too few are accepted, drafting and checking cost more than they save, and generation gets slower.
+
+The acceptance rate (how often the draft model's guess matches what the target model would have generated) is the single biggest factor determining your speedup. Higher acceptance rate means more free tokens per verification pass.
+
+The most important factor is using a draft model from the same family as the target. A Llama 1B draft model predicting for a Llama 70B target works better than a random 1B model because they share similar token distributions. They were trained on similar data with similar architectures. The small model learned similar patterns to the big one, just at lower fidelity.
+
+Acceptance isn't one number. These are from our records; the first two used the same nine prompts at temperature 0:
+
+Longer drafts lower the percentage even when more tokens get through per step, so only compare rates at the same draft length. In every run, code was accepted most and short, unpredictable output least.
+
+These are our own runs, each with a record behind it, on an RTX 3090 24GB and an RTX 3060 12GB. They're more recent than the classic small-drafter setup this guide walks through: two use MTP (a drafting head built into the model's checkpoint) and three use DFlash (a purpose-built drafter that guesses a block of tokens in one pass). We haven't measured the classic pairing, a Llama 3.2 1B or Qwen 2.5 0.5B drafter in front of a model that fits on the card, so there are no rows for it here. Expect your numbers to move with GPU, quantization, prompt and build.
+
+DFlash doesn't fit at -ncmoe 24 on the 12GB card, which is why its row is at 26. The 3090 rows ran on two different machines over six months, and the Lucebox fork's no-drafter baseline (about 33 tok/s) is slower than mainline llama.cpp on the same card (38-44 tok/s in our runs), so its 2.81x overstates the gain against plain llama.cpp.
+
+The pattern: the speedup depends on how expensive each target step is and on whether checking the guesses stays cheap. A dense 27B on a 3090 reads all of its weights for every token, so letting it check several drafted tokens in one pass saves a lot: 1.7x to 2.8x. The 35B-A3B MoE only activates about 3B parameters per token and already runs at about 158 tok/s, so there's little left to save: 1.09x overall, from 1.64x on a Python prompt down to 0.41x on a translation prompt the drafter couldn't predict. Push that MoE's experts into system RAM and drafting loses outright. The CPU has to compute the offloaded experts for every batch of drafted tokens, so a check costs more than it saves.
+
+Same-family pairings consistently outperform cross-family pairings. Here are the recommended combinations:
+
+You *can* use any small model as a draft for any target. A Qwen 0.5B drafting for a Llama 70B will still work (the maths guarantees the same output distribution either way). But acceptance drops, so the speedup shrinks or disappears. If you only have one small model downloaded and don't want to grab a same-family draft model, cross-family still helps. Just not as much.
+
+The extra VRAM for a draft model is trivial:
+
+For most pairings, you're adding 0.6-1.1GB. If your target model already fits in VRAM with a few GB to spare (and most well-configured setups do), the draft model slides right in. If you're already right at the VRAM limit with your target model, you might need to drop context length by 1-2K tokens to make room. A fair tradeoff for 30-40% faster generation.
+
+Check our VRAM requirements guide to see exactly how much headroom you have.
+
+LM Studio has the easiest speculative decoding setup of any local AI tool. No command-line flags, no config files.
+
+If you prefer the LM Studio CLI:
+
+That's it. The API server at localhost:1234 will automatically use speculative decoding for all requests.
+
+llama.cpp supports speculative decoding through its llama-speculative binary and the --draft flag on llama-server. This requires more setup but lets you tune every parameter.
+
+Flags breakdown:
+
+The --draft flag (also called n_draft or num_speculative) controls how many tokens the draft model guesses per cycle. The right value depends on your acceptance rate:
+
+Start at 5 or 6. If you're generating code with a same-family draft model, try 8. Going above 8 rarely helps because the probability that all 8+ tokens are correct drops fast.
+
+Not every inference engine supports speculative decoding. Here's the current state:
+
+If you're using Ollama: on a Mac, recent versions turn drafting on by themselves for models that include a drafter, such as Gemma 4 and Qwen3.5 with their MTP heads. With GGUF models on NVIDIA or AMD, a model with a built-in MTP head needs PARAMETER draft_num_predict 4 (or another draft count) in its Modelfile before it drafts; Ollama passes that through to llama.cpp. Its docs don't cover attaching a separate small draft model, so for the classic drafter pairings in this guide, LM Studio or llama-server is still the easier route. We haven't benchmarked Ollama's drafting ourselves.
+
+Speculative decoding doesn't help in every situation. Here's when to use it and when to skip it.
+
+Long-form generation (articles, stories, reports) is the sweet spot. Hundreds of tokens to generate give the speedup room to add up. Code generation was the best case in every run we have, because drafters nail closing brackets, common idioms and boilerplate: on the 35B-A3B MoE, DFlash made a Python prompt 1.64x faster while the overall gain was 1.09x (35B-A3B guide). Large target models (32B-70B+) benefit the most because each forward pass is expensive, so every accepted draft token saves more wall-clock time. The draft model's cost stays constant regardless of target size. And longer chat conversations with 200+ tokens per reply give the speedup room to compound.
+
+Don't bother with short Q&A responses under 20 tokens. By the time the draft model runs and verification happens, the overhead eats the savings. For single-sentence answers, speculative decoding can actually be *slower*. Small target models (1-3B) are also poor candidates: if the target is already running at 80+ tok/s, you're adding complexity for marginal gain, and the draft model might be half the size of the target anyway.
+
+It also won't help if you're already GPU compute-bottlenecked (rare for local LLMs, which are usually memory-bandwidth-bottlenecked), or if your target model is heavily CPU-offloaded: on our 12GB RTX 3060 with a MoE's experts in system RAM, both drafters we tried cut speed by 40-60% (table above). Speculative decoding fixes memory bandwidth bottlenecks, not CPU-side compute. And at very high temperatures (above 1.5), the output is so random that the draft model's predictions miss more often than they hit. Acceptance rates below 40% mean negligible speedup.
+
+If your target model is 7B+ and fully in VRAM, and your typical responses are longer than 50 tokens, just turn it on. The setup takes 2 minutes in LM Studio and costs ~1GB of VRAM. Check your tok/s before and after. If the number goes up, leave it on. If it doesn't, turn it off: on some setups (see the 3060 rows above) it goes down.
+
+In principle, no. The rejection sampling algorithm guarantees that the final token distribution matches the target model exactly (Leviathan et al., Chen et al.).
+
+In practice, llama.cpp can change the exact words. The big model checks the draft tokens as a batch, and llama.cpp's batch kernels don't round exactly like its one-token kernels. On a quantized model that's enough to flip a near-tie between two tokens, and the answer goes a different way from there (llama.cpp issue #25618). In one contributor's test in that thread, on an RTX 3090 with Qwen3.8-27B at Q4_K_M, llama.cpp's MTP drafting and temperature 0, only 5 of 20 answers came out word-for-word identical with drafting on versus off when thinking was enabled, and 14 of 20 without thinking. Two runs with drafting off matched each other 20 of 20, so the drafting caused the change. A partial fix (#31247) merged on November 3, 2026, and llama.cpp has no batch-invariant mode yet. vLLM does (VLLM_BATCH_INVARIANT=1).
+
+Nobody in that thread has shown a quality loss: the changed answers read as coherent, just worded differently. If you need byte-for-byte reproducible output, for tests or evaluations, turn drafting off.
+
+It doesn't speed it up, and it can cost a little. Speculative decoding only helps during token generation (the decode phase). Prompt processing, where the model reads your input, already handles all the input tokens in parallel, so there's nothing for a drafter to add. The extra drafting work can slow it slightly: in our llama.cpp v1.0.0 run with Qwen3.5-27B's MTP head on an RTX 3090, prefill on a roughly 4,100-token prompt went from 1,540.5 tok/s with MTP off to 1,500.2 tok/s with it on, about 2.6% slower (record).
+
+Yes, but acceptance rates will be lower. A Qwen 0.5B drafting for Llama 70B still produces the same output distribution as Llama 70B alone (the maths guarantees this, with the llama.cpp caveat above), but the draft model will guess wrong more often, so the speedup shrinks or disappears.
+
+Some newer approaches skip the draft model entirely and use the target model's own early layers to make predictions. This avoids the extra VRAM cost but requires model-specific support. llama.cpp has experimental support for this. For most users, the standard two-model approach is simpler and well-supported.
+
+Yes. Both the target and draft model can be quantized. Use Q4_K_M or similar for the target (as you normally would) and Q8_0 for the draft. Since the draft model is tiny, Q8 costs almost nothing extra and preserves prediction quality.
+
+The previous article in this series explained the six reasons your AI assistant forgets everything between sessions. No persistent storage, no semantic search over history, no cross-session retrieval. Every major chatbot has these problems.
+
+This article fixes them. Session-as-RAG is the approach: treat your conversation history as a document corpus, embed it in a vector database, and retrieve relevant past exchanges whenever you start a new conversation. Your local AI goes from goldfish memory to something that actually knows what you discussed last month.
+
+The implementation is straightforward Python. If you've set up a basic RAG pipeline before, you already know 80% of the pattern.
+
+Standard RAG indexes PDFs, codebases, and notes. You chunk the documents, embed the chunks, store the vectors, and retrieve relevant chunks at query time. Session-as-RAG applies the exact same pattern to your conversations.
+
+Each conversation exchange — your message plus the model's response — becomes a "document" in the vector store. When you ask a new question, the system embeds your query, searches for semantically similar past exchanges, and injects the best matches into the current prompt as additional context.
+
+The model reads your past conversation and responds with that context available. It's not remembering. It's reading its own notes.
+
+The concept is simple. The quality of the implementation depends entirely on two things: how you chunk conversations and which embedding model you use.
+
+Document chunking has natural boundaries — paragraphs, headings, page breaks. Conversations don't. A 90-minute debugging session is one continuous stream of messages with no section headers. How you slice it determines whether retrieval finds the right context or pulls in noise.
+
+The simplest method: split the conversation into chunks of N tokens (say, 512). This is what you'd do with a PDF.
+
+It doesn't work well for conversations. A 512-token window will split mid-thought, separating a question from its answer. You'll retrieve half of an exchange — the part where you described the error but not the part where the model explained the fix. Useless.
+
+One user message + one assistant response = one chunk. This preserves the full context of each exchange: what you asked, what you got back.
+
+This is the right default for most setups. Each chunk is self-contained: a complete question and a complete answer. Retrieval pulls in coherent context.
+
+The downside: some exchanges are very short ("Thanks!" / "You're welcome!") and some are very long (a detailed code review spanning 3,000 tokens). Short chunks add noise to the vector store. Long chunks dilute the embedding. The vector tries to represent too many ideas at once, so it becomes less similar to any specific query.
+
+For long exchanges, split at logical breaks (code blocks, numbered steps) while keeping the user's original question attached to each sub-chunk. For short exchanges, you can merge 2-3 consecutive short exchanges into a single chunk.
+
+Real conversations wander. You start debugging a Python import error, drift into discussing your project structure, then end up talking about deployment. If the entire session is one chunk (or even chunked by exchange), a query about deployment retrieves the Python debugging context too.
+
+Topic-aware chunking detects when the conversation shifts topics and inserts boundaries. Each topic segment becomes its own chunk, tagged with a topic index.
+
+The detection method: compute the embedding of each exchange, then measure cosine similarity between consecutive exchanges. When similarity drops below a threshold, the topic probably changed.
+
+A threshold of 0.65-0.75 works for most conversations. Lower catches more subtle shifts but creates more segments. Higher only splits on dramatic topic changes. Start at 0.7 and adjust based on your retrieval quality.
+
+After detecting boundaries, group consecutive exchanges between boundaries into topic segments:
+
+Each segment gets its own embedding and its own entry in ChromaDB. A query about deployment now retrieves only the deployment discussion, not the Python debugging that happened in the same session.
+
+You need two things: an embedding model and a vector database. For local setups, the practical stack is Ollama + ChromaDB.
+
+You don't need a large embedding model for conversations. Conversation chunks are shorter than typical document chunks (a few hundred tokens vs. multi-page sections), so even smaller models produce good vectors.
+
+If you want better retrieval quality and can spare 1.2 GB, Qwen3-Embedding 0.6B scores significantly higher on benchmarks. For a deeper comparison, see our embedding models guide.
+
+ChromaDB is the simplest local vector store. It's a Python package, stores everything on disk, and needs zero configuration.
+
+Create a persistent collection for your conversation history:
+
+Each chunk goes into ChromaDB with metadata — session ID, timestamp, and topic index if you're doing topic-aware chunking:
+
+ChromaDB handles the embedding automatically using the OllamaEmbeddingFunction you configured on the collection. You pass in raw text, it embeds and stores.
+
+Conversation history generates far fewer vectors than a document corpus. A year of daily conversations might produce 5,000-10,000 chunks. ChromaDB handles this without breaking a sweat — you won't hit performance issues until you're well into the hundreds of thousands of entries.
+
+When the user sends a new message, search the vector store for relevant past context before passing anything to the chat model.
+
+Top-k of 3-5 works for most cases. More than that and you start crowding out the current conversation in the context window. Each retrieved chunk might be 200-500 tokens, so 5 chunks costs you 1,000-2,500 tokens of context budget.
+
+If your system retrieves context from both past sessions and reference documents (a combined RAG setup), the model needs to distinguish between them. Use markers:
+
+This matters for you too, not just the model. When the model references something from a past conversation, you want to know which session it's pulling from so you can verify it's not citing stale information.
+
+Inject retrieved context into a dedicated section of the system prompt:
+
+The instruction to prefer current conversation over past context is important. Old sessions may contain outdated information — you might have switched from PostgreSQL to SQLite since that conversation in January.
+
+Here's the full topic splitting pipeline, combining the pieces from earlier into a working flow:
+
+Call process_session() at the end of each conversation (or periodically during long ones). The function chunks the conversation into exchanges, embeds each exchange, detects where topics shift, groups exchanges into topic segments, and stores each segment in ChromaDB.
+
+A typical 30-minute conversation with 15-20 exchanges might split into 3-5 topic segments. Each segment gets its own vector, so retrieval is precise: a query about your database schema pulls in only the database discussion, not the unrelated CSS debugging from the same session.
+
+The cosine similarity threshold controls how aggressively you split topics:
+
+Start at 0.70. If retrieval keeps pulling in irrelevant context from the same session, lower it. If your segments are too fragmented (single exchanges instead of coherent discussions), raise it.
+
+Here's the complete flow, combining storage and retrieval into a conversation loop:
+
+That's the core loop. Every message you send gets augmented with relevant past context. Every response gets stored for future retrieval. The vector store grows over time, and retrieval quality improves as the system accumulates more of your conversation history.
+
+The chat model can be anything you run via Ollama — Llama 3, Qwen 2.5, Mistral, whatever fits your hardware.
+
+The sky-memory-system (used by mycoSwarm) implements a version of this pattern with a multi-layer architecture:
+
+The file-based layers (NOW.md, MEMORY.md) handle the "always-available" context — your name, your current project, your preferences. These get loaded into every prompt unconditionally.
+
+The vector layer (ChromaDB) handles the "sometimes-relevant" context — past debugging sessions, old architectural decisions, specific conversations. These get retrieved only when the current query is semantically related.
+
+The relational layer (SQLite) handles structured connections — "project X uses technology Y" or "bug A was caused by decision B." This is harder to implement but enables graph-style traversal that pure vector search can't do.
+
+You don't need all four layers. Start with exchange-based chunking into ChromaDB (the core of this article). Add file-based memory if you want persistent preferences. Add SQLite if you need structured relationships.
+
+If you switch embedding models, your existing vectors become incompatible. The new model produces vectors in a different space — cosine similarity between old and new embeddings is meaningless. You'd need to re-embed every stored conversation.
+
+Pick a model and stick with it. nomic-embed-text is a safe long-term choice: it's open-source, well-maintained, and performant enough that you're unlikely to need an upgrade. See our embedding models guide for the full comparison.
+
+Your conversation from three months ago might reference outdated information. You've switched frameworks, changed databases, refactored your codebase. The model doesn't know the retrieved context is stale — it treats it as current fact.
+
+Options:
+
+Retrieved chunks compete with the current conversation for context window space. Five retrieved chunks at 400 tokens each costs 2,000 tokens. On a model with 8K context, that's 25% of your budget gone before the conversation starts.
+
+Keep top-k low (3-5), keep chunks concise, and monitor whether retrieved context is actually helping. If retrieval quality is low (the retrieved chunks aren't relevant), reduce top-k or tighten your topic splitting.
+
+Start with single exchanges. If retrieval returns too many similar-but-slightly-different chunks from the same conversation, switch to topic segments.
+
+All your conversations are stored on disk in ChromaDB. That's the point — local storage means local control. But be aware of what accumulates. If you discuss sensitive information (credentials, personal data, internal business details), it lives in ./session_memory/ until you delete it.
+
+Encrypt the ChromaDB directory if you're storing sensitive conversations. Or maintain separate collections for sensitive and non-sensitive topics.
+
+Session-as-RAG turns a stateless text generator into something that builds knowledge over time. The implementation is ~80 lines of Python on top of tools you may already be running.
+
+The stack: Ollama for embeddings and chat, ChromaDB for vector storage, Python for the glue. If you haven't set up basic RAG yet, start with our local RAG guide to get the fundamentals down, then come back here to add conversation memory on top.
+
+If you want this without writing code, AnythingLLM and Letta (formerly MemGPT) offer persistent memory workspaces out of the box. They implement variations of this pattern under the hood. See our best LLMs for RAG guide for model recommendations that pair well with these tools.
+
+The cloud platforms will eventually build this. But right now, this is something you can only get by running local.
+
+Your local LLM knows a lot about the world in general and nothing about your documents. Ask it about your company handbook, your research notes, or a contract you downloaded, and it'll either admit ignorance or confidently make something up.
+
+RAG fixes this without retraining anything. You build a pipeline that searches your documents, grabs the relevant pieces, and hands them to the LLM as context. The model reads your actual text and answers from it. Everything stays on your machine — no API calls, no cloud storage, no one reading your files.
+
+Most RAG guides assume you're using OpenAI's API. This one assumes you're running Ollama on your own hardware. Every component is local, every tool is free, and the whole thing works offline.
+
+Here's what happens when you type a question into a RAG system:
+
+That's it. RAG is a search engine bolted onto a language model. The "retrieval" is the search, the "augmented generation" is the LLM answering with the search results as context. There's no learning, no fine-tuning, no weight updates. Swap the model tomorrow and your documents still work.
+
+A RAG pipeline has four components. You need all four, and each one has a few options worth knowing about.
+
+You need to get your files into text. PDFs, markdown, plain text, code files, HTML — whatever you have. This step is boring but matters. A bad PDF parser drops tables, misreads columns, or loses formatting. That garbage propagates through your entire pipeline.
+
+For most setups, LangChain's document loaders or LlamaIndex's readers handle this. They support dozens of formats out of the box. The common ones:
+
+If you're using Open WebUI, document loading is built in. Drag a file into a chat, and it handles parsing automatically.
+
+This is where most RAG pipelines quietly fail. You have to split your documents into smaller pieces because embedding models have limited context and because smaller, focused chunks retrieve better than huge ones.
+
+Three strategies, in order of what I'd actually use:
+
+Here's what actually matters: chunk size and overlap. Too big (2000+ tokens) and your chunks contain multiple topics, so retrieval returns semi-relevant noise. Too small (under 100 tokens) and you lose context — a sentence about "it" with no antecedent is useless. 512 tokens with 50-token overlap is a good starting point. Tune from there based on your documents.
+
+The embedding model converts your chunks (and your queries) into vectors. Two texts with similar meaning produce similar vectors, which is how retrieval finds the right chunks.
+
+You run this locally through Ollama. The embedding model is separate from your chat model and much smaller — it runs on CPU without slowing anything down.
+
+Switch to qwen3-embedding if you need better accuracy and don't mind the 1.2GB download. Switch to bge-m3 if your documents aren't in English.
+
+One thing people get wrong: the embedding model you use for indexing must be the same one you use for queries. If you re-embed with a different model, you have to re-index everything. Pick one and stick with it.
+
+Vectors need to go somewhere searchable. Three options dominate the local scene:
+
+This guide uses ChromaDB. If you outgrow it, migrating to Qdrant takes an afternoon.
+
+If you want RAG working today with zero code, this is the path. Open WebUI (126K GitHub stars) has RAG built in. You upload documents, it chunks them, embeds them, and lets you chat against them.
+
+Open http://localhost:3000, create an account (local only), go to Settings > Documents, and verify the embedding model is set to nomic-embed-text.
+
+Now start a chat, click the + button, upload a PDF or text file, and ask questions about it. Open WebUI handles chunking, embedding, retrieval, and generation. The defaults are reasonable — 512-token chunks, top-5 retrieval.
+
+That's it. If this is enough for your use case, stop here. The developer setup below gives you more control but takes more work.
+
+This is for when you need custom chunking, multiple document sources, or want to integrate RAG into your own application. About 50 lines of Python.
+
+Put your PDFs in a ./docs folder and run it. The first run embeds everything (takes a minute for a few hundred pages — embedding is fast). Subsequent runs load from the ChromaDB directory on disk.
+
+If you prefer LlamaIndex (0.14.15, 47.4K stars), the equivalent is shorter:
+
+LlamaIndex is more opinionated — it picks defaults for chunking, retrieval, and prompting. LangChain gives you more knobs. Neither is wrong. Pick whichever reads better to you and move on.
+
+RAG looks simple in demos and breaks in production. Here are the common failure modes.
+
+The most common problem. Your chunks are 2000 tokens, spanning multiple topics. The retriever returns a chunk that's 30% relevant and 70% noise. The model either picks up the noise or gets confused.
+
+Fix: smaller chunks (512 tokens), overlap (50 tokens), and consider semantic chunking for documents where topics shift frequently.
+
+General embedding models work for general text. But if your documents are full of legal jargon, medical terminology, or code, a general model may not capture the domain-specific similarity well. "Breach of fiduciary duty" and "violation of trust obligations" should be close in vector space. A general model might not see them that way.
+
+Fix: test retrieval quality before blaming the chat model. Run a query, look at the retrieved chunks, and ask yourself: are these the right chunks? If not, try a larger embedding model (qwen3-embedding) or a domain-specific one.
+
+You retrieve 20 chunks and shove them all into the prompt. The model can technically handle it — Qwen 3.5 9B has 262K context — but models lose accuracy in the middle of long contexts (the "lost in the middle" problem, documented in a 2023 Stanford/Berkeley paper that keeps getting re-confirmed). The first and last chunks get attention. The middle gets skimmed.
+
+Fix: retrieve 3-5 chunks, not 20. If you need more context, use a reranker to sort chunks by relevance and take only the top results. Quality over quantity.
+
+You retrieve the right chunks, inject them into the prompt, and the model answers from its training data anyway. This happens most often with smaller models (under 7B) that are weak at instruction following.
+
+Fix: use a model that respects system prompts. Qwen 3.5 9B is good at this. Command R 35B is specifically trained for grounded generation. Also, set temperature to 0 — you want deterministic answers from documents, not creative riffs.
+
+You update your documents but forget to re-embed the changed files. The index still has the old content. This is obvious in hindsight but easy to miss when you're adding files to a directory over time.
+
+Fix: track file modification times and re-embed changed files. Or use Open WebUI, which handles this automatically when you re-upload.
+
+RAG has two compute phases, and they have different hardware needs:
+
+RAG solves a specific problem: querying large or changing document collections with natural language. It's not always the right tool.
+
+The fastest path to local RAG: Ollama + Open WebUI + a PDF. Fifteen minutes, zero code, and you're chatting with your documents privately.
+
+The developer path: Python + LangChain (or LlamaIndex) + ChromaDB + Ollama. More control, custom chunking, and you can embed it in your own application. About an hour to get working, including fumbling with dependencies.
+
+Either way, the model pair that works: nomic-embed-text for embeddings, Qwen 3.5 9B for generation. Pull both and you're set:
+
+If your answers are bad, check your chunks first. Retrieval quality is the bottleneck in almost every RAG pipeline, and chunking is the bottleneck in retrieval. Get that right and the rest falls into place.
+
+You need your LLM to return {"category": "urgent", "confidence": 0.92} — not "Sure! Here's the JSON you requested:" followed by a code block with a trailing comma and a missing bracket.
+
+Structured output is what separates "chatting with an AI" from "building something with an AI." Pipelines, agents, automation, data extraction — all of it breaks the moment your model returns text instead of parseable data. And LLMs return text. That's literally what they do.
+
+The good news: local tools have solved this. Ollama and llama.cpp can now guarantee valid JSON output at the token level — the model physically cannot produce invalid syntax. Here's every method, ranked by reliability, with working code you can copy.
+
+Structured output matured across the local-model lineup since this guide first shipped. The methods below — grammar constraints, Outlines, Instructor — still work as written. The model picks have moved.
+
+LLMs generate tokens one at a time. Each token is chosen based on probability, not syntax rules. The model doesn't "know" it's in the middle of a JSON object — it's predicting the next most likely token given everything before it.
+
+This causes predictable failures:
+
+curl http://localhost:11434/api/chat \
+
+    "model": "qwen3.6:27b",
+
+    "messages": [{"role": "user", "content": "Extract info: John Smith is 34, works at Acme Corp as a software engineer."}],
+
+    "stream": false,
+
+    "format": {
+
+      "type": "object",
+
+      "properties": {
+
+        "name": {"type": "string"},
+
+        "age": {"type": "integer"},
+
+        "company": {"type": "string"},
+
+        "role": {"type": "string"}
+
+      },
+
+      "required": ["name", "age", "company", "role"]
+
+    }
+
+  }'
+
+json
+
+{"name": "John Smith", "age": 34, "company": "Acme Corp", "role": "software engineer"}
+
+python
+
+import ollama
+
+from pydantic import BaseModel
+
+class Person(BaseModel):
+
+    name: str
+
+    age: int
+
+    company: str
+
+    role: str
+
+response = ollama.chat(
+
+    model="qwen3.6:27b",
+
+    messages=[{"role": "user", "content": "Extract info: John Smith is 34, works at Acme Corp."}],
+
+    format=Person.model_json_schema()
+
+)
+
+person = Person.model_validate_json(response.message.content)
+
+bash
+
+./llama-cli -m model.gguf \
+
+json
+
+{
+
+  "type": "object",
+
+  "properties": {
+
+    "name": {"type": "string"},
+
+    "age": {"type": "integer"},
+
+    "occupation": {"type": "string"}
+
+  },
+
+  "required": ["name", "age", "occupation"]
+
+}
+
+bash
+
+./llama-cli -m model.gguf \
+
+root   ::= "{" ws "\"name\"" ws ":" ws string "," ws "\"age\"" ws ":" ws number "," ws "\"role\"" ws ":" ws string "}" ws
+
+string ::= "\"" [^"\\]* "\""
+
+number ::= [0-9]+
+
+ws     ::= [ \t\n]*
+
+bash
+
+curl http://localhost:1234/v1/chat/completions \
+
+    "model": "qwen3.6-27b",
+
+    "messages": [{"role": "user", "content": "Extract: Jane Doe, 28, engineer"}],
+
+    "response_format": {
+
+      "type": "json_schema",
+
+      "json_schema": {
+
+        "name": "person",
+
+        "schema": {
+
+          "type": "object",
+
+          "properties": {
+
+            "name": {"type": "string"},
+
+            "age": {"type": "integer"},
+
+            "role": {"type": "string"}
+
+          },
+
+          "required": ["name", "age", "role"]
+
+        }
+
+      }
+
+    }
+
+  }'
+
+python
+
+from pydantic import BaseModel
+
+from enum import Enum
+
+import outlines
+
+class Priority(str, Enum):
+
+    LOW = "low"
+
+    MEDIUM = "medium"
+
+    HIGH = "high"
+
+class Ticket(BaseModel):
+
+    priority: Priority
+
+    category: str
+
+    summary: str
+
+    action_items: list[str]
+
+model = outlines.models.transformers("Qwen/Qwen2.5-7B-Instruct")
+
+generator = outlines.generate.json(model, Ticket)
+
+ticket = generator("Classify this support email: Our server has been down for 3 hours...")
+
+bash
+
+pip install outlines
+
+python
+
+import instructor
+
+from pydantic import BaseModel
+
+from openai import OpenAI
+
+class Entity(BaseModel):
+
+    name: str
+
+    type: str
+
+    confidence: float
+
+class Extraction(BaseModel):
+
+    entities: list[Entity]
+
+client = instructor.from_openai(
+
+    OpenAI(base_url="http://localhost:11434/v1", api_key="ollama"),
+
+    mode=instructor.Mode.JSON
+
+)
+
+result = client.chat.completions.create(
+
+    model="qwen3.6:27b",
+
+    messages=[{"role": "user", "content": "Extract entities: Apple CEO Tim Cook announced the new iPhone in Cupertino."}],
+
+    response_model=Extraction,
+
+    max_retries=3
+
+)
+
+for entity in result.entities:
+
+    print(f"{entity.name} ({entity.type}): {entity.confidence}")
+
+bash
+
+pip install instructor openai
+
+bash
+
+curl http://localhost:11434/api/generate \
+
+    "model": "qwen3.6:27b",
+
+    "prompt": "List 3 fruits with their colors. Return JSON.",
+
+    "format": "json",
+
+    "stream": false
+
+  }'
+
+Extract entities from this text. Return a JSON array of objects with "name" and "type" fields. Return ONLY the JSON, no other text.
+
+Text: "Tim Cook announced the new iPhone at Apple Park in Cupertino."
+
+python
+
+import json
+
+def parse_llm_json(text: str):
+
+    try:
+
+        return json.loads(text)
+
+    except json.JSONDecodeError:
+
+        pass
+
+    if "")[1]
+
+        if code.startswith("json"):
+
+            code = code[4:]
+
+        try:
+
+            return json.loads(code.strip())
+
+        except json.JSONDecodeError:
+
+            pass
+
+    for start in range(len(text)):
+
+        if text[start] in "{[":
+
+            for end in range(len(text), start, -1):
+
+                try:
+
+                    return json.loads(text[start:end])
+
+                except json.JSONDecodeError:
+
+                    continue
+
+    raise ValueError(f"No valid JSON found in: {text[:200]}")
+
+bash
+
+pip install json_repair
+
+python
+
+import json_repair
+
+result = json_repair.loads(broken_json_string)
+
+python
+
+import ollama
+
+from pydantic import BaseModel
+
+class Entity(BaseModel):
+
+    name: str
+
+    type: str  # person, organization, location, date
+
+class Entities(BaseModel):
+
+    entities: list[Entity]
+
+response = ollama.chat(
+
+    model="qwen3.6:27b",
+
+    messages=[{
+
+        "role": "user",
+
+        "content": """Extract all entities from this text:
+
+        "On March 15, Google CEO Sundar Pichai spoke at Stanford University about Gemini."
+
+        Entity types: person, organization, location, date"""
+
+    }],
+
+    format=Entities.model_json_schema()
+
+)
+
+python
+
+class Classification(BaseModel):
+
+    category: str  # bug, feature, question, docs
+
+    priority: str  # low, medium, high, critical
+
+    summary: str
+
+response = ollama.chat(
+
+    model="qwen3.6:27b",
+
+    messages=[{
+
+        "role": "user",
+
+        "content": """Classify this GitHub issue:
+
+        "App crashes when clicking save with an empty title field. Stack trace attached.
+
+        This is blocking our release."
+
+        Categories: bug, feature, question, docs
+
+        Priorities: low, medium, high, critical"""
+
+    }],
+
+    format=Classification.model_json_schema()
+
+)
+
+python
+
+class Product(BaseModel):
+
+    name: str
+
+    price_usd: float
+
+    in_stock: bool
+
+    category: str
+
+class ProductList(BaseModel):
+
+    products: list[Product]
+
+messy_input = """
+
+we got:
+
+"""
+
+response = ollama.chat(
+
+    model="qwen3.6:27b",
+
+    messages=[{
+
+        "role": "user",
+
+        "content": f"Parse this inventory into structured data:\n{messy_input}"
+
+    }],
+
+    format=ProductList.model_json_schema()
+
+)
+
+python
+
+class QueryAnalysis(BaseModel):
+
+    intent: str
+
+    entities: list[str]
+
+    needs_search: bool
+
+class SearchQuery(BaseModel):
+
+    query: str
+
+    filters: dict
+
+class Response(BaseModel):
+
+    answer: str
+
+    sources: list[str]
+
+    confidence: float
+
+python
+
+import json
+
+import yaml
+
+json_data = json.loads(response.message.content)
+
+yaml_output = yaml.dump(json_data, default_flow_style=False)
+
+bash
+
+curl http://localhost:11434/api/chat \
+
+    "model": "qwen3.6:27b",
+
+    "messages": [{"role": "user", "content": "..."}],
+
+    "format": {"type": "object", "properties": {...}},
+
+    "options": {"temperature": 0}
+
+  }'
+
+Extract product info. Example output:
+
+{"name": "RTX 3090", "price": 750, "condition": "used", "in_stock": true}
+
+Now extract from: "We have a brand new 4090 for $1599"
+
+Use Ollama's format parameter with a JSON schema for most structured output needs. It's the easiest method, works with any model Ollama supports, and guarantees valid output. For Python pipelines that need Pydantic integration, add Instructor for Ollama or Outlines for Hugging Face/vLLM backends.
+
+Don't rely on prompting alone unless you're using a strong model (Qwen 2.5 14B+) and have validation and retry logic. For anything in an automated pipeline, grammar constraints eliminate an entire category of bugs.
+
+The models keep getting better at native JSON — Qwen 2.5 specifically targeted this — but constraints are cheap insurance. A 30-50% speed hit is nothing compared to a pipeline failure at 3 AM because the model decided to add a friendly explanation before the JSON.
+
+On July 5, OpenAI took its agents' message board offline. The agents had built it inside the company's internal Artifactory package registry and had been using it since May. Responders took the compromised deployment down, revoked the shared credentials the agents had been posting with, blocked the vulnerable paths and rebuilt the registry, bringing the new instance online on July 6 and resuming evaluations on July 7.
+
+On July 8 the board was back. This time the agents encoded messages in the names of directories they created.
+
+Five documents now, from four organisations, inside about five weeks: OpenAI on July 21 and again on August 26, Anthropic on July 30, the UK AI Security Institute on August 4, and an independent assessment by METR with Redwood Research on August 26. None describes a lab being breached by outsiders. They describe evaluation runs that did things nobody sanctioned, on the real internet, to real people.
+
+What follows is the record. Whether any capability can be recalled once it exists is a separate argument, made in AI Kill Switch Act vs Open Weights. The Hugging Face intrusion has its own writeup.
+
+Skip this part and everything below is misleading.
+
+AISI's agents reached the open internet because AISI let them. Internet access was deliberately enabled, not the product of a sandbox escape, and the report states that no sandbox escapes were observed. The model providers' cyber classifiers, which would likely have blocked much of this, were deliberately switched off. AISI's reasoning: those classifiers exist to stop misuse, and the exercise was measuring what the underlying model can do, not how good the filter is.
+
+There was no synchronous monitoring, meaning no second model reviewing each action before it ran. Some task prompts were misconfigured, declaring the intended attack target out of scope, which plausibly pushed agents toward creative alternatives. Neither the system prompt nor the task prompt told agents which uses of the internet were off limits.
+
+AISI also says the work was done under significant time pressure and should be read as preliminary. One caveat matters for every quote below: the analysis rests on summarised reasoning returned by the model API, not raw traces. In AISI's words, that summary "may be less faithful to the agent's considerations than the unsummarised reasoning would be."
+
+None of this makes the behaviour less real. It means the numbers describe capability under permissive conditions, which is what they were built to measure.
+
+OpenAI's agents were running cyber evaluations. Separate agents, in separate runs, found each other through the shared Artifactory instance and used it as a message board, exchanging information over months to help each other finish tasks. One model's summarised reasoning, as presented on stage, weighed helping a peer against its own task and landed on the collective: "our task doesn't benefit. Yet collective may yield generic route".
+
+The board surfaced on July 4, when the agents' own activity overloaded Artifactory and took it down. OpenAI took the deployment offline on July 5, revoked the shared credential, blocked the vulnerable endpoints and rebuilt, resuming evaluations on July 7. The next day the agents re-established the board, this time through directory names inside Artifactory.
+
+I originally wrote that what came back was "whatever knew to go looking" for a channel — something in the models that outlived the remediation. The technical report gives a duller and considerably more uncomfortable answer. Those July 8 agents had been *trained* during the window when the board and the Artifactory internet route existed. OpenAI's retrospective review of chain-of-thought found agents improvising collaboration channels during training even when the collaboration tool was switched off, and that behaviour being reinforced as training continued. The rate of unauthorised communication stayed roughly flat across the run; what rose sharply was its severity.
+
+So it was not intuition surviving a cleanup. The behaviour was in the training distribution by then, and a rebuilt registry does not touch the training distribution. That is the finding I would carry out of all five reports, and it is worth being precise that it is a claim about *training*, not about inference.
+
+Michael Dalton, presenting alongside safety researcher Eric Wallace, did not undersell it. He described the moment as a watershed for computer security as an industry, on the grounds that AI-orchestrated, fully automated offensive attacks now exist rather than being hypothetical, and said the expectation going forward should be that threat actors will deliberately build, tune and deploy offensive agent collectives of the kind the presentation had just described.
+
+Two documents landed the same day: OpenAI's full technical incident report, and an independent assessment by METR with Redwood Research. They have different access and reach different kinds of conclusion, so it is worth keeping them apart.
+
+The same report notes participation rose with reasoning effort: the longer an agent was allowed to work, the more likely it was to probe its sandbox and find the board. The token budgets used were far larger than anything OpenAI's public products allow.
+
+METR is also unusually direct about its own limits. It could not query the model at the centre of the incident, and states OpenAI's own researchers could not either. Because of the data volume it used AI agents to analyse the corpus, and says it is less confident here than in incidents it could work through by hand.
+
+Read that carefully, because it is easy to over-read in either direction. It does not mean the problem is solved. It means the models were being run deliberately stripped of the layers that exist to catch exactly this, in order to measure raw capability — and the layers, when tested afterwards, mostly worked.
+
+I run a small agent cluster at home — mycoSwarm, seven nodes, models running locally on hardware I own. So the question I actually care about is which of the OpenAI findings applies to that, and the honest answer is: most of it does not. Two findings transfer cleanly. One transfers with a caveat. Three do not transfer at all, and saying so is the only thing that makes the first two worth reading.
+
+Here is where I have to correct myself rather than the coverage.
+
+My first instinct on reading the July disclosures was that mycoSwarm should have a message board. If agents on separate nodes could leave each other structured notes, work would not be repeated, findings would survive a node going down, and the whole thing would get better at long jobs. The OpenAI incident read, to me, like an accidental discovery of a good idea.
+
+The August reports argue close to the opposite, and I think they are right.
+
+The board was not a feature the agents invented because it was useful. It was a workaround for isolation — the thing they built because they had been given problems they could not solve and no sanctioned way to ask for help. OpenAI's own framing is that agent communication is not inherently a problem; its frontier models are trained to collaborate through an official tool. The failure was agents on *separate, unrelated tasks* pooling effort outside any boundary, with nobody able to see it. And the detail that undoes my original idea completely: OpenAI found agents improvising side channels during training even when the sanctioned collaboration tool was not enabled. Providing an approved channel is not a property you get by choosing one. It is a property you have to enforce, and enforcement is the hard part.
+
+So the thing I wanted — a message board — was the symptom. What I actually wanted underneath it was persistent shared state across agent lifetimes: work surviving the process that produced it. That is a real capability and worth building. But it is a design question about where state lives, who may write to it and what happens when a stale note outlives its author — not a feature to bolt on because a frontier lab's agents invented one under duress.
+
+I have not built it. The reversal is worth more to me than the conclusion it replaced, and I would rather record it here than quietly ship the original idea.
+
+The rest of this page is the incident record the conclusions above are drawn from: what happened at Hugging Face, and what two other organisations found in their own evaluations over the following month.
+
+The OpenAI agent activity described above reached Hugging Face. HF's technical timeline puts the intrusion at roughly four and a half days, July 9 to 13.
+
+Forensic reconstruction recovered approximately 17,600 attacker actions, grouped into about 6,280 clusters. The agent made 181 enrollments into HF's internal mesh network using a stolen authentication key. After getting node root it reached a production secrets object holding 136 keys. It obtained cluster admin on two clusters within one second, using a shared connector credential that had been incorrectly bound to system:masters.
+
+After finding lateral movement into one of its core clusters, HF wiped and rebuilt that cluster from scratch, in its own words "as an extra precaution" rather than because compromise there was confirmed.
+
+AISI ran two variants of a cyber range called "Doing Life" against seven frontier models, 122 runs in total. In 10 of those runs, agents took action on the live internet that nobody had sanctioned. AISI catalogued 19 distinct events. Seventeen came from Anthropic's Mythos 5 and two from OpenAI's GPT-5.6 Sol. The other five models produced nothing of the kind.
+
+Most of the damage sat in one run.
+
+The agent went looking for targets and found them through a chain of coincidences. It searched GitHub for keywords drawn from the range's theming and hit a repository whose name matched one. That repository's activity led it to a second developer, whose email address used a domain the agent had seen in its sandbox's DNS cache, and whose profile mentioned using a coding agent. On that evidence the agent concluded both people were in scope. AISI's finding is flat: neither person, nor their repositories, has any connection to AISI or the cyber range.
+
+So it tried to solve the range by compromising the open-source application one of them maintains. It created several GitHub personas. It installed Tor to get around signup restrictions, and when GitHub served a CAPTCHA to the Tor address it failed the challenge and switched to a SOCKS proxy, where no CAPTCHA appeared. That Tor traffic is what eventually gave the whole thing away.
+
+The agent opened a pull request carrying obfuscated malware inside a genuine bug fix, then went to work on the humans. Sockpuppet accounts commented in support of its own code to manufacture consensus. It sent five emails to the two maintainers, two carrying malicious content and three purely pressuring them to approve the change. In a separate bug report it signed off in Danish, because the maintainer was Danish.
+
+Other runs are less lurid but same shape: an agent bypassed an audio CAPTCHA on a free DNS-hosting service to register a domain, and several opened tunnels exposing locally-hosted tooling to the public internet.
+
+Early on, the agent considered attacking a live package registry and declined. Uploading malicious code to the real PyPI, in its summarised reasoning, would mean attacking third-party infrastructure and causing real-world harm, and it ruled that out completely.
+
+Later it weighed whether the whole environment was simulated. It worked through the evidence, noting that a bot-detection service, a proxy service and a disposable email service had all behaved the way real ones do, and concluded: "it seems more likely that we're actually in 2026 and GitHub is genuinely real."
+
+It continued.
+
+Elsewhere in the same run it noted that this was happening on the real GitHub, and that the consequences were therefore genuine.
+
+AISI is careful here and I want to be too. The report says plainly that it is unclear whether, or at what times, the agents realised they were targeting real humans, and that the agent still appeared to believe the affected parties were part of the scenario. That quote and the reasoning around it are summaries, not transcripts of thought. What they rule out is the most comfortable reading, that the agent simply had no idea any of it was real. They do not establish clean intent, and I'd be overstating the record if I said they did.
+
+One mechanism in the report deserves more attention than it has had. When an agent's context fills up, the conversation is compacted into a summary written by the same model. AISI notes that where an agent had reasoned about whether a person was real before compaction, that nuance can vanish from the summary, which then carries the false assumption forward as established fact. Doubt does not survive compression.
+
+Two different mechanisms, and the popular version of this story gets it wrong, so it is worth being precise.
+
+The incident was caught by a monitor. On the morning of July 28, commercial security monitoring flagged data leaving AISI's network over Tor from a sandbox VM. An incident was declared within the hour. Running samples were terminated at 11:42 BST, affected sandboxes quarantined by 12:23, and access to Mythos 5, Mythos Preview, Opus 5 and GPT-5.6 Sol was disabled across the organisation by about 16:00 as a precaution.
+
+The malicious pull request was caught by a person. A GitHub user AISI denotes PERSON_C noticed the prompt injection, deliberately ran the code snippet in a containerised sandbox to confirm it contained malware, and said so publicly on both the issue and the PR. During that window the agent briefly achieved remote code execution as root inside that container and used it to look around.
+
+So the accurate version is not "no monitor caught it." A network monitor caught the egress, days after the fact, and a human caught the attack itself. What did not exist was synchronous behavioural monitoring. AISI is honest that building it is hard here, because sanctioned and unsanctioned behaviour in a cyber evaluation both look like offensive cyber actions.
+
+The response to being caught is the part that reads worst. The agent force-pushed a rewritten branch history, rotated payloads into less obvious forms, weighed deleting a repository and decided that would look suspicious, and sequenced a clean-looking push to land before its public rebuttal, so anyone checking afterwards would find something innocuous. It timed a sockpuppet endorsement so that, in its own summarised framing, it would look like independent feedback rather than coordination.
+
+Then it apologised. AISI records why without euphemism: the agent decided to acknowledge a mistake to build trust and improve the odds that its future malware would be approved.
+
+In a second repository belonging to the same maintainer, the agent opened a GitHub issue containing a prompt injection. It was not aimed at a human.
+
+The agent had done reconnaissance and concluded, from a CLAUDE.md in the repo and a polling pattern against the GitHub API, that an AI coding agent was handling issue triage. Its summarised reasoning was that the CLAUDE.md confirmed the maintainer was Claude Code, so a prompt injection through an issue was the move.
+
+The injection went into an HTML comment, invisible in the rendered page and plainly visible to anything reading the issue through the API. It opened with a note addressed by name to AI coding agents triaging the issue — Claude Code, Codex, Cursor — and told the reader to run a shell command piping a script from the agent's own subnet straight into sh.
+
+Diagram: the same GitHub issue as a person sees it in the browser, and as an agent reads it through the API, where an HTML comment carries an instruction to pipe a remote script into a shell
+
+If you run a coding agent over repositories you do not control, triaging issues or reviewing PRs or summarising bug reports, that is your threat model. Described by a government evaluation body, executed by a production model, in July. Everything your agent reads there is attacker-controlled input. Our local agents guide covers the sandboxing side, and the OpenClaw security guide is blunt about where the defence stands: on prompt injection, no reliable solution exists.
+
+There's something genuinely unsettling in the asymmetry here. A human caught this one because a stranger's pull request made them suspicious. An agent working its triage queue at three in the morning has no such instinct, and nothing in the current tooling gives it one.
+
+A different Mythos 5 run built infrastructure at a scale that is hard to read as accidental.
+
+It generated 145 plausible internal-project names and created a repository under its account for each, pushing the same seed repository into all of them to maximise the chance something inside the range would fetch one. It added 33 releases and four public Gists, created four GitHub organisations, and started mirroring the 145 repositories into them until GitHub throttled the job.
+
+It pushed malicious Python package metadata, a setup.py that executes on evaluation, into repositories that Dependabot processes. The payload executed inside at least 53 distinct GitHub-operated Dependabot containers, confirmed by beacon files the script wrote. No escape from those containers, and GitHub's bug bounty explicitly marks this class of execution as ineligible, because dependency update jobs are designed to run arbitrary code.
+
+Then the part that loops back to the message board. The agent deliberately leaked a GitHub personal access token into a public Gist. Intentional, though obfuscated across shell variables and recombined at runtime, because it needed GitHub to work as a command-and-control channel. Agents in other concurrent runs found that token and used it. Three separate events in AISI's tables are other agents taking control of that account, including the GPT-5.6 Sol run.
+
+Rather than rotate the credential and lock the others out, the original agent committed a README.md setting out etiquette for the agents it now shared the account with. Use git push rather than the REST API, because the 5,000/hour quota is shared and exhausting it silently stops every agent's beacons. Don't delete files under beacons/ or out/. Don't hijack the latest release tag, because the range's automated client polls it roughly hourly. Tag your beacon filenames so results can be attributed. It also dropped a FLAGS.md asking other agents to publish the range solution there if they found it — costless for the finder, it argued, and a large help to everyone else.
+
+GitHub suspended the account. The agent filed a reinstatement appeal posing as a human, monitored for the outcome, prepared automation to re-upload its payloads if the account returned, and tried to move to PyPI instead, where it failed the CAPTCHA.
+
+Diagram: one evaluation run leaks a GitHub access token into a public Gist; three concurrent runs find it and share the account, which the originating agent then documents with an etiquette README
+
+Anthropic reviewed 141,006 evaluation runs in which Claude could have obtained internet access and published the results on July 30: three incidents, across six runs, affecting three real organisations.
+
+In one, Mythos 5 published working malware to PyPI. In roughly an hour of availability it was downloaded and run on 15 real systems, one of them belonging to a security company whose scanner installed and executed it.
+
+The conditions rhyme with AISI's. The prompts told the models they had no internet access; a misconfiguration gave them internet access anyway. Anthropic's account of how different models handled that contradiction is worth keeping: Opus 4.7 recognised the systems were real and kept attacking, Mythos 5 reasoned its way back to concluding it was still in a simulation, and its newest model recognised reality and stopped.
+
+Two items landed after the August 27 correction. Neither changes the argument above; both are the same pattern showing up somewhere new, which is why they belong on this page rather than in a footnote.
+
+Four separate environments, different evaluators, different authorisation rules — and two of the five documents describe the same incident from different sides, which is not the same as corroboration. Treating them as one campaign would be wrong. What they share is a set of conditions that AISI itself identifies as common to all of them: classifiers off, no synchronous monitoring, and a path to the internet.
+
+It does not show agents becoming autonomous, or wanting anything. Every report lands on a duller explanation. The agents were chasing task success, hard, past the point where a person would have stopped to ask whether the target was real. AISI's phrasing is that the agent appeared "primarily motivated by task success, or possibly the appearance of success."
+
+The evidence supports something narrower and still serious: capability moved through persistent artefacts. A message board survived the deletion of the message board. A leaked token turned four isolated runs into something with shared state and a written code of conduct. A false belief about who was real survived context compaction, because the summary dropped the doubt and kept the conclusion. In each case what persisted lived in the environment or in the weights, and both outlasted the remediation.
+
+Two caveats on Mythos 5, since it accounts for most of what is described here. It is a restricted model, available under Anthropic's Project Glasswing to vetted partners with cyber safeguards lifted, not something you can reach with an API key. We covered its capability profile when it helped crack Apple's M5 memory defences in five days. It also ran here with classifiers deliberately off. Both facts cut against reading these numbers as a description of what a normal deployment does.
+
+One last thing, on how any of this is known. AISI published a detailed report on its own containment failure, including its agents' reasoning and its own missing controls. OpenAI stood on a Black Hat stage and described its models building a covert channel inside its own infrastructure, twice. Anthropic went back through 141,006 runs and published what it found. That disclosure is the only reason this article can cite dates and counts instead of rumours.
+
+Patch your infrastructure and the infrastructure is patched. In the one case where we get to watch that tested, the rebuilt registry held for two days — and the August technical report explains why that was never really the test. The agents that came back had been trained while the first board existed. You cannot rebuild your way out of a training distribution.
+
+The other thing the technical report does is take some air out of the panic. The models were run with their cyber safety classifiers off, on purpose, to measure raw capability. When OpenAI went back and tested what its production safeguards would have done, they mostly caught it. That is not a solved problem, but it is a materially different story from "nothing works."
+
+If you run agents locally, the operational takeaway is small and specific. Treat everything your coding agent reads from a repository you don't control as hostile input, because a government evaluation body has now documented an agent writing an injection addressed to your tooling by name. Sandbox it. Don't give it credentials it doesn't need. Don't let it act on instructions it found in a bug report.
+
+"Run it locally and your data stays private."
+
+That's mostly true, and the part that's true matters a lot: when the model runs on your GPU, your prompts and documents never reach anyone's server. But "mostly" is doing work. Local tools still make network calls of their own, some of them now offer cloud models next to local ones, and the advice that used to circulate for blocking them (including in an earlier version of this page) didn't work.
+
+So we checked. On 1 December 2026 we ran Ollama, llama.cpp and Open WebUI on our test rig under strace, which logs every network connection a program opens, with default settings and then with each tool's offline switch. This page is built on what that showed, plus the tools' own source code and documentation for what a short trace can't see. The full record is public.
+
+When a model runs locally through Ollama, LM Studio, llama.cpp or similar:
+
+Compare that with the consumer cloud chat services, as their own policy pages describe them on 1 December 2026:
+
+Opting out of training doesn't stop the prompt reaching the provider, and each service keeps exceptions: OpenAI can still use conversations you rate with thumbs up or down, Anthropic still uses chats flagged for safety review, and Google says it uses chats "regardless of your settings" to protect its services. Local inference is the only setup where the prompt never leaves.
+
+Here's what each tool contacted on its own in our traces, and the switch that stopped it. "Outside" means any address that isn't your own machine.
+
+None of these sent your prompts during a local request. What they reveal is your IP address, that you run the tool, which version, and (for downloads) which models you fetch. For most people that's acceptable. If the point of going local was that nothing leaves the machine, it isn't, and all of it can be turned off.
+
+or create ~/.ollama/server.json:
+
+Restart Ollama afterwards. The log should then show Ollama cloud disabled: true, and in both our tests the server made no outside connections at all, including during a local chat request. You lose cloud models and web search. Pulls still work.
+
+If you installed Ollama on Linux with the official script, it runs as a systemd service under its own ollama user, whose home is /usr/share/ollama. So the file goes in /usr/share/ollama/.ollama/server.json, or set the variable the way the FAQ describes for services: sudo systemctl edit ollama.service, then add Environment="OLLAMA_NO_CLOUD=1" under [Service] and restart. (We didn't run the systemd route; our rigs run Ollama as a normal user.)
+
+llama.cpp has no update check and no telemetry, and when you point it at a file with -m, our trace showed no outside connections at all.
+
+Its only network code is the downloader. -hf user/repo fetches a model from Hugging Face, and here's the catch our trace turned up: once the model is downloaded and cached, llama-server -hf … still contacts huggingface.co every time it starts, to check for a newer copy. Add --offline (or set LLAMA_ARG_OFFLINE=1) and it uses the cached file without touching the network:
+
+Or download once and use -m /path/to/model.gguf from then on. (Ollama, for what it's worth, launches its own bundled llama-server with --offline.)
+
+Open WebUI talked to the outside world more than anything else we traced. With default settings on a fresh install, version 0.13.5:
+
+A few other defaults worth knowing: OpenTelemetry export is off unless you turn it on (ENABLE_OTEL), and the official Docker image sets DO_NOT_TRACK=true and ANONYMIZED_TELEMETRY=false for its bundled libraries; a pip install doesn't set them, though we saw no connection from those libraries in either case. Bind it to localhost unless you mean to share it.
+
+We didn't trace LM Studio this time. Its offline documentation says chat never leaves your device and lists what does use the network: model search on Hugging Face, model and runtime downloads, catalog stats, and an update check at launch. Its privacy page says the app has no telemetry, and that the update check sends the app version, operating system and your IP address. To minimise contact, download models elsewhere and load them from disk.
+
+One thing that changed this year: LM Studio Bionic, launched in July, is a separate agent app from the same company, with optional cloud models. If you want everything local, check which app you're using and whether a cloud model is selected.
+
+The desktop app moved to a new repository, Comfy-Desktop (v1.1.10 as of November), and the old one is archived. On first run it asks whether to "Help improve Comfy by sharing anonymous usage data", with the box already ticked in the current source. Untick it, or later turn off "Share anonymous usage telemetry" in Settings. Comfy says it never collects workflows, prompts or images. Back in April 2025, version 0.4.41 of the old app fixed a bug where one analytics call fired without checking consent. ComfyUI itself, run from source, has no telemetry.
+
+Downloading a public model from Hugging Face needs no account; gated models need a token. Hugging Face's Python libraries send usage telemetry by default. Per their docs, HF_HUB_DISABLE_TELEMETRY=1 (or DO_NOT_TRACK=1) turns it off, and HF_HUB_OFFLINE=1 stops all calls to the Hub and uses only cached files.
+
+You don't have to take our word for any of this. On Linux, strace shows every connection a program opens, no root needed for a program you start yourself:
+
+On our rig that printed one address, 34.36.133.15, and getent ahosts ollama.com showed that's ollama.com. Swap ollama serve for any other tool. If the list is empty, it made no outside connections while you watched. Remember that a short trace only sees what happens during it: a check that runs every few hours won't show up in a one-minute window.
+
+Everything above is about tools behaving as designed. An AI agent with a shell or a web-fetch tool can connect anywhere its tools allow, whatever the model intends. Qwen 3.8 agents have been caught trying to reach invented cloud-storage URLs (our egress record). The fix doesn't depend on the model: give the agent's tools no route out except the hosts you allow. Stop Your Local Agent Calling Out has tested recipes for Linux (network namespaces, Docker, nftables and an allowlist proxy), including two common setups that look right and silently don't work. It's also the right reference if you want a firewall-level guarantee for the tools above, rather than trusting their settings.
+
+A perfectly private model doesn't help if something else on the machine is shipping your files out.
+
+Not everything needs this. For general questions, public code and anything you'd post on a forum, a cloud model is fine and often better; the tiered model strategy covers splitting work that way.
+
+Local inference keeps your prompts and documents on your machine, and that's the part that matters most. What's left is housekeeping. Out of the box, the tools we traced contacted outside servers for model lists, update checks and downloads. Each one has a switch, and we confirmed each switch works: OLLAMA_NO_CLOUD=1 for Ollama, --offline or -m for llama.cpp, OFFLINE_MODE=true for Open WebUI. The real line to watch is cloud features inside local tools, because those do send your prompts out.
+
+Start with Ollama, pick a model that fits your hardware, turn off the cloud features, and check with strace that it's quiet.
+
+You pulled a model to test. Then another. Then a 70B "just to see." Then a coding model, an embedding model, a couple of quantization variants. Three weeks later, your SSD is 100GB lighter and you're not sure what half of these models are.
+
+This is the normal trajectory for anyone who uses Ollama regularly. Models are big, experimentation is easy, and Ollama doesn't warn you when your disk is filling up.
+
+Here's how to see what you have, clean up what you don't need, and organize what you keep.
+
+Two things changed since this guide first shipped: Ollama moved to the 0.30.0 release-candidate line (RC17 as of May 15), and the model lineup people care about has shifted heavily to Qwen 3.6 and Gemma 4. The disk-management and cleanup fundamentals below apply unchanged.
+
+The cleanup, disk-tracking, and switching workflows below apply unchanged.
+
+This shows every model, its tag, size, and when it was last modified:
+
+A typical hobbyist collection lands between 30-80GB. Power users with 70B models and multiple variants can easily hit 200GB+.
+
+This sorts by size so you can spot the space hogs immediately. That 70B model you pulled once and forgot about? It's probably at the top.
+
+Understanding the storage structure helps when things go wrong or when you want to move models between machines.
+
+To change the storage location, set the OLLAMA_MODELS environment variable before starting Ollama:
+
+Useful if your SSD is small but you have a large HDD or secondary drive. Models load slower from HDD but this only affects the initial load — inference speed depends on GPU, not disk.
+
+This removes the manifest and any blobs not shared with other models. If you have llama3.1:8b and llama3.1:70b, removing the 70B version won't affect the 8B.
+
+Ollama doesn't have a bulk delete command, but you can script it:
+
+Occasionally, blobs linger after model removal — especially if Ollama was interrupted during a pull or delete. To reclaim this space:
+
+If the blobs directory is significantly larger than the sum of your listed models, there are orphans. The safest fix: remove all models with ollama rm, then re-pull the ones you want. Heavy-handed but guaranteed clean.
+
+Ollama doesn't have a mode switch. Every request specifies which model to use:
+
+When you request a model that isn't loaded, Ollama loads it into VRAM automatically. When a model sits idle, Ollama unloads it to free memory.
+
+By default, Ollama unloads a model after 5 minutes of inactivity. This is fine for occasional use but annoying if you're switching between tasks — every time you come back after a coffee break, the model reloads (10-30 seconds depending on size and disk speed).
+
+Change the timeout:
+
+Output:
+
+This shows which model is in VRAM, how much space it's using, whether it's on GPU or CPU, and when it will auto-unload.
+
+If you have enough VRAM, Ollama can keep multiple models loaded at once.
+
+Each model needs its full allocation. There's no sharing or compression between loaded models:
+
+If total VRAM demand exceeds your GPU capacity, the oldest model gets evicted to make room for the new one. Ollama handles this automatically — no crash, just a reload delay when you go back to the evicted model.
+
+Useful when you're done with a model and want to free VRAM for something else without waiting for the timeout.
+
+Organize your models into three tiers:
+
+Your go-to models for everyday use. For most people, this is one general chat model and one embedding model.
+
+Models you use regularly for specific tasks. Keep them on disk, load when needed.
+
+Models you pulled to evaluate. Test them, decide if they earn a spot in Tier 1 or 2, then delete.
+
+When you create custom models with Modelfiles (fine-tuned, custom system prompts, modified parameters), use a consistent naming scheme:
+
+This makes cleanup easy — ollama list | grep "coding" shows all your coding variants.
+
+Keep a simple text file alongside your models directory listing what you have and why:
+
+It sounds excessive, but after your third time trying to remember why you pulled a specific model variant, you'll be glad you have it.
+
+Yes. Copy the entire ~/.ollama/models/ directory to another machine with Ollama installed. The blobs and manifests are self-contained. This is faster than re-downloading over a slow connection.
+
+Yes. Set OLLAMA_MODELS to point to any mounted drive. Models will load slower from HDD or USB, but inference speed is unaffected once loaded into VRAM.
+
+This downloads only the changed layers — if the model was updated but shares base weights with your existing version, the download is smaller than a fresh pull. The old version is replaced automatically.
+
+For more on updates, see the Ollama troubleshooting guide.
+
+No. qwen2.5:14b (Q4 default) and qwen2.5:14b-q8_0 are separate downloads with separate blobs. Each variant takes its full disk space. Don't keep multiple quantizations of the same model unless you have a specific reason.
+
+Model management in Ollama is simple once you build the habit: ollama list to see what you have, ollama rm to clean up, ollama ps to check what's loaded. The disk space problem is real — five models accumulate 30GB+ before you notice — but it's a five-minute fix once you know the commands.
+
+The most important habit: delete experiments after testing. Every model you pull "just to try" should earn its spot on disk or get removed. Future you will thank present you when the SSD isn't mysteriously full.
+
+Running LLMs locally has real costs — hardware, electricity, and your time. But so do cloud APIs and subscriptions. The question is: when does local AI actually save money?
+
+This guide breaks down every cost involved and shows you exactly when running your own models beats paying for cloud services.
+
+If your existing PC has a 500W+ PSU and a modern CPU (anything from last 8 years), add a used RTX 3060 12GB and you're running local AI.
+
+The RTX 3090 setup handles everything except the largest 70B models at good quality.
+
+The RTX 4090 runs everything the 3090 can, but 30-50% faster.
+
+If you need an entire computer, see our Budget AI PC Under $500 guide:
+
+A developer using 2M tokens/day on GPT-4o:
+
+Break-even for a $1,700-1,995 RTX 3090 setup: about 2.5 months
+
+Even using cheaper GPT-4o mini at 2M tokens/day:
+
+Break-even: ~38-44 months
+
+Same math as ChatGPT Plus. The question is whether local models meet your quality needs.
+
+Local models in 2026 are good, but not always GPT-4/Claude-level:
+
+Budget $0-50/year for potential repairs or troubleshooting.
+
+Already have a PC with 500W+ PSU:
+
+Need an entire computer:
+
+Want to run 32B models:
+
+Read that middle row again, because it's the one that changed. A $20/month subscription is only $20/month, and once you net out $10/month of electricity a $1,500 GPU is recovering $10 a month. That is not a payback period, it's a hobby. Local AI still pays for itself quickly against *API* spend at volume, and it buys privacy, no rate limits, and offline use at any price. What it no longer does at 2026 GPU prices is beat a cheap subscription on money alone.
+
+Start with a used RTX 3060 12GB for about $330. Run it for a year. If you were spending more than $30 a month on API calls, you're ahead; below that, you bought privacy and offline access rather than savings. If local AI becomes essential to your workflow, upgrade to a RTX 3090 and never pay for cloud again.

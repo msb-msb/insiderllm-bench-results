@@ -1,0 +1,14 @@
+{
+ "sweep-512": {
+  "tokens": 512,
+  "text": "Request {NONCE}\n\nYou told ChatGPT your name is Sarah on Monday. You explained your entire project structure — the tech stack, the deployment pipeline, the bugs you've been chasing. On Tuesday you open a new chat and it has no idea who you are. Three weeks of context, gone. You start over from scratch.\n\nThis isn't a bug. It's how every major chatbot works, and there are six specific architectural reasons why. Understanding them explains what's actually happening when your AI assistant develops amnesia, and what you can do about it.\n\nEvery LLM has a context window — a fixed number of tokens it can \"see\" at one time. Think of it as the model's short-term memory. Everything needs to fit inside this window: your system prompt, the full conversation history, your current message, and the model's response.\n\nCurrent limits:\n\nThose numbers sound enormous. But here's the catch: a typical back-and-forth conversation generates 500-2,000 tokens per exchange. Have 50 detailed conversations with code snippets, error logs, and explanations? You're burning through that window fast. And once you hit the ceiling, older messages get truncated. The model literally cannot see them anymore.\n\nThe web interface makes this worse than the raw numbers suggest. ChatGPT's web app historically used a much smaller effective window (around 8K tokens) even when the underlying model supported 128K, because managing very long conversations is computationally expensive. You'd hit forgetfulness long before you expected to.\n\nFor a deeper breakdown of how context windows work and how they eat your VRAM on local setups, see our context length explainer.\n\nThis is the one that surprises most people. LLMs don't have persistent storage. There's no database, no file system, no notepad where the model writes things down. The model's weights (the billions of parameters that encode its knowledge) were set during training and are frozen. Your conversations don't update them.\n\nWhen you chat with GPT-4o, you're sending text to a model that loaded the same frozen weights it's used for every conversation since it \n\nContinue this article in the same style. Write at least 600 words and don't summarise."
+ },
+ "sanity": [
+  "What is 17 times 23? Reply with the number only.",
+  "What is the capital of Australia? Reply with one word.",
+  "What is the chemical symbol for sodium? Reply with the symbol only.",
+  "What is the smallest prime number greater than 31? Reply with the number only.",
+  "List the first five square numbers, starting at 1, separated by commas. Reply with the list only.",
+  "In Python, what does len('strawberry') return? Reply with the number only."
+ ]
+}
