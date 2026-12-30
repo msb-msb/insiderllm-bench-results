@@ -66,3 +66,26 @@ the one with more movement in 4 of 6. It doesn't decide anything.
 2026-12-30 on Tamanna, in a new folder, following the draft's steps. The install took 21 s with the packages already cached; a first download takes longer.
 ComfyUI 0.47.0, Python 3.13.16, PyTorch 2.14.1+cu130. One AnimeGen Q8 clip came out in 128.3 s including loading: 832x480, 81 frames, 5.06 s.
 The logs are on Tamanna in `~/anime-ab-2026-12/` (`page-install.log`, `page-clip.log`).
+
+## The clips on the page
+The 12 clips on the page are the ones ComfyUI saved, copied without re-encoding: every decoded frame matches the original, and only the metadata is gone (ComfyUI stores the
+whole workflow in it). ComfyUI saves H.264 at CRF 18, so that's the only compression in them. They run from 0.26 to 2.28 MB. A larger re-encode couldn't add anything back.
+Every entry in the glitch table was looked for again in these files, frame by frame, and is there. One detail changed: the fake lettering in the AnimeGen train clip lasts from about frame 16
+to frame 62, about three seconds, not one and a half.
+
+## The workflows, opened in ComfyUI's page
+2026-12-30 on Tamanna, ComfyUI 0.47.0, browser page (comfyui-frontend-package) 1.59.15, Chromium. The four public files in `../video-gen-comfyui-2026-12/harness/workflows/`
+(V2 = Wan 2.2, V4 = AnimeGen) each opened through File > Open with 17 boxes, 22 links and every setting kept. In each one: "choose file to upload" for a new still, a new prompt, Run.
+
+| File | Result | Time, loading included |
+|---|---|---|
+| V4-Q8 (AnimeGen) | 81 frames, 832x480 | 134 s |
+| V2-Q8 (Wan 2.2) | 81 frames, 832x480 | 141 s |
+| V4-Q4 (AnimeGen) | 81 frames, 832x480 | 133 s |
+| V2-Q4 (Wan 2.2) | 81 frames, 832x480 | 125 s |
+
+These are not speed results.
+
+- The old test photo gives Load Image a red outline until a new still is picked. A model or LoRA file with a different name does the same to its loader box.
+- After each run ComfyUI sets a new random seed, so a second Run gives a different clip. The first run uses the file's seed, 0.
+- On the very first visit a Templates window covers the page.
