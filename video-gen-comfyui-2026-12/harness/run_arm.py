@@ -89,6 +89,21 @@ async def wait_up(sess, proc, timeout=900):
     raise RuntimeError("ComfyUI did not come up")
 
 
+async def fetch_history(sess, pid, need_outputs=True, timeout=60.0, every=0.25):
+    """Fixed 2026-12-30, after the scored runs (which used sha256 82f4aad2...c26f): ComfyUI sends execution_success
+    before it writes the outputs to /history, so one read straight after it could come back empty (README deviation 3).
+    Poll until the prompt has outputs. The run's end time is taken before this, so seconds per clip are unaffected.
+    Returns (history entry, seconds waited); after the timeout, whatever is there."""
+    t0 = time.perf_counter()
+    while True:
+        async with sess.get(f"{URL}/history/{pid}") as r:
+            hist = (await r.json()).get(pid, {})
+        waited = time.perf_counter() - t0
+        if hist.get("outputs") or not need_outputs or waited > timeout:
+            return hist, round(waited, 3)
+        await asyncio.sleep(every)
+
+
 async def run_one(sess, ws, client_id, wf, label):
     t_post = time.perf_counter(); wall_post = time.time()
     async with sess.post(URL + "/prompt", json={"prompt": wf, "client_id": client_id}) as r:
@@ -120,11 +135,10 @@ async def run_one(sess, ws, client_id, wf, label):
             err = d
             break
     t_done = time.perf_counter()
-    async with sess.get(f"{URL}/history/{pid}") as r:
-        hist = (await r.json()).get(pid, {})
+    hist, waited = await fetch_history(sess, pid, need_outputs=not err)
     return {"label": label, "prompt_id": pid, "wall_post": wall_post, "wall_done": time.time(),
             "seconds": None if capped else round(t_done - t_post, 3), "capped": capped, "error": err,
-            "outputs": hist.get("outputs", {})}
+            "outputs": hist.get("outputs", {}), "history_wait_s": waited}
 
 
 def clip_facts(outputs):
