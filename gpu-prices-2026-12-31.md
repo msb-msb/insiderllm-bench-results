@@ -46,3 +46,34 @@ pcprice.watch has the RTX 3090 at $1,661 and our pull of 13-23 November 2026 had
 - Not updated here: the store bands for the RTX 3060 12GB, 3070, 3080 and RX 7700 XT / 7800 XT, which these trackers
   put above our figures. Pages that use tracker prices for those cards say so.
 - New RTX 4060 Ti 16GB: no tracker could show steady stock. The last new prices seen were about $840 to $880.
+
+## Second batch, same day: 3070, 3080, AMD and Intel
+
+Same two trackers, read 2026-12-31. pcprice.watch: used, before postage, 30 days. gpusold.com: used, postage included, 14 days.
+Shown as p25 / median / p75 (n).
+
+| Card | pcprice.watch | gpusold.com | Our old figure |
+|---|---|---|---|
+| RTX 3060 12GB | $341 / $352 / $371 (227, some 8GB) | $350 / $360 / $375 (237) | $310 / $330 / $350, own pull 2026-11-26, kept in the store |
+| RTX 3070 | $307 / $323 / $342 (223) | $320 / $341 / $355 (218) | $210 / $255 / $300 |
+| RTX 3070 Ti | $354 / $376 / $397 (88) | $365 / $382 / $415 (64) | $100 / $190 / $280 |
+| RTX 3080 10GB | $458 / $489 / $524 (186, 10GB and 12GB mixed) | $456 / $485 / $501 (137) | $325 / $365 / $400 |
+| RTX 3080 12GB | as above | $583 / $598 / $612 (14) | $230 / $305 / $380 |
+| RTX 3080 Ti | $591 / $620 / $656 (112) | $611 / $642 / $670 (74) | page only, $450-550 |
+| RX 6600 | $215 / $238 / $246 (81) | not read | page only, ~$150 |
+| RX 6800 | $462 / $491 / $501 (32) | $455 / $490 / $516 (25) | page only, ~$300 |
+| RX 6800 XT | $516 / $539 / $568 (40) | $512 / $560 / $587 (31) | page only, $280-380 |
+| RX 6900 XT | $534 / $587 / $595 (27) | $534 / $601 / $633 (19) | page only, $350-400 |
+| RX 7600 | $293 / $301 / $317 (36) | $272 / $306 / $326 (42) | $170 / $200 / $225 |
+| RX 7700 XT | $477 / $515 / $546 (9) | $519 / $550 / $565 (14) | $300 / $325 / $350 |
+| RX 7800 XT | $594 / $643 / $675 (34) | $602 / $657 / $666 (21) | $485 / $525 / $560, own pull 2026-11-26 |
+| RX 7900 XT | $809 / $833 / $881 (37) | $850 / $882 / $903 (31) | $500 / $600 / $700 |
+| RX 7900 XTX | $1,066 / $1,238 / $1,275 (89) | $1,178 / $1,297 / $1,318 (48) | page only, $750-850 |
+| RX 9070 XT | $808 / $906 / $943 (109) | $900 / $929 / $996 (69) | $580 / $690 / $800 |
+| RX 9060 XT 16GB | $575 / $626 / $650 (72, 8GB and 16GB mixed) | $637 / $650 / $680 (45) | page only, $349-399 new |
+| Arc A770 16GB | $367 / $385 / $417 (20, 8GB and 16GB mixed) | $380 / $450 / $482 (9) | page only, ~$255 |
+| Arc A750 | $213 / $223 / $245 (15) | $220 / $235 / $259 (17) | - |
+| Arc B580 | $397 / $440 / $474 (23) | $370 / $393 / $410 (18) | page only, ~$290 new |
+
+Where pcprice.watch mixes two memory sizes, the page and store figures come from gpusold.com.
+RX 7900 GRE: only gpusold.com lists it ($744, 9 sales), so the store's $475 was left alone.

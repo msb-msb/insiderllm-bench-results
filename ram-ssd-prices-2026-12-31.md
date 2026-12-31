@@ -1,0 +1,35 @@
+# RAM and SSD prices, 2026-12-31
+
+Third-party figures, read on 2026-12-31. A price record, not a benchmark. US shop prices, new parts, in stock.
+
+| Item | PGrid lowest | PGrid median | Second tracker, lowest |
+|---|---:|---:|---|
+| 32 GB DDR4 kit | $189.99 | $270 | $199.00 (RamRadar, shipped) |
+| 64 GB DDR4 kit | $399.99 | $699 | - |
+| 32 GB DDR5 kit | $439.99 | $600 | $399.00 (RamRadar, shipped, one eBay listing) |
+| 64 GB DDR5 kit | $879.99 | $1,300 | $900.00 (RamRadar, shipped) |
+| 1 TB NVMe SSD | $121.99 | $200 | $133.99 (PlanMyPC, Amazon) |
+| 2 TB NVMe SSD | $238.87 | $370 | $238.88 (PlanMyPC, Amazon) |
+| 4 TB NVMe SSD | $448.99 | $740 | $513.99 (PlanMyPC, Amazon) |
+
+Month figures from PGrid (median of each day's lowest price): 32 GB DDR5 $420 in November, $430 in December;
+2 TB NVMe $202 in November, $216 in December. PlanMyPC, NVMe against 30 days earlier: 64 of 178 drives cost less,
+42 cost more, 72 within 1%.
+
+Pages: pgrid.app/us/advice/ram-prices, pgrid.app/us/advice/ssd-prices, ramradar.app, planmypc.com/ssd-prices.
+
+## Chips and forecasts (TrendForce, read on its own site)
+
+- 2026-12-23: DDR5 2Gx8 spot down 16% from early December to December 22. DDR4 1Gx8 $39.80 to $38.56 in a week.
+  512Gb TLC wafer about $9.24, from a high of $22.
+- 2026-12-29, forecast for 1Q27: conventional DRAM contracts +3-8%, NAND contracts -3-8%, NAND oversupplied in 2027.
+- 2026-12-31: PC DRAM contracts largely flat in December; 1Q27 forecast lowered to flat to slightly up, "with further
+  downside risk"; spot generally below contract.
+- 2026-11-27, base case: DRAM contracts may level off in 2H27 and fall from 1Q28. Bear case: falls start in 4Q27.
+
+DDR5 2Gx8 at $48.28 on 2026-12-24 is TrendForce's session average as shown by memoryindex.io.
+
+## Our arithmetic
+
+A 2Gx8 chip holds 2 GB, so 32 GB takes 16: 16 x $48.28 = $772. 512Gb is 64 GB, so 2 TB takes about 32:
+32 x $9.236 = $296, and 32 x $22 = $704 at the high. These leave out the board, controller, assembly and margin.
