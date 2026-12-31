@@ -77,3 +77,19 @@ Shown as p25 / median / p75 (n).
 
 Where pcprice.watch mixes two memory sizes, the page and store figures come from gpusold.com.
 RX 7900 GRE: only gpusold.com lists it ($744, 9 sales), so the store's $475 was left alone.
+
+## Added 2026-12-31, 11:20: each tracker's own trend
+
+Our old figures were our own eBay pulls and the new ones come from trackers, so no page may say a price rose from one to the other. These are GPU Sold's own histories (gpusold.com/gpu/..., read 2026-12-31): change over 30 days, and the range since it began tracking.
+
+| Card | 30 days | Range | Since |
+|---|---|---|---|
+| RTX 4090 | +2.5% | $2,420-3,206 | Apr 2026 |
+| RTX 4070 Ti Super | +1.0% | $770-1,062 | Apr 2026 |
+| RTX 4060 Ti 16GB | +0.4% | $450-693 | Apr 2026 |
+| RTX 3080 12GB | +6.8% | $433-598 | Sep 2026 |
+| RTX 3080 10GB | +4.8% | $340-485 | Mar 2026 |
+| RTX 3070 | +8.3% | $233-341 | Mar 2026 |
+| RTX 3060 Ti | +9.2% | $210-310 | Apr 2026 |
+| RTX 3060 12GB | +2.9% | $263-360 | Mar 2026 |
+| Arc A770 16GB | +22.0% | $280-450 | Jul 2026 |
