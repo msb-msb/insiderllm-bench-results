@@ -45,3 +45,12 @@ A 2Gx8 chip holds 2 GB, so 32 GB takes 16: 16 x $48.28 = $772. 512Gb is 64 GB, s
 - TrendForce module spot, DDR5 UDIMM 16GB: $243.60 on December 14 (as reported by Startup Fortune), $243.267 on December 21
   (TrendForce's own table). Two are about $487.
 - PCPartPicker: both price pages returned 403 to our fetch and search found none of them, so no PCPartPicker figure was read.
+
+## Correction, same day: the $103 DDR4 figure is withdrawn
+
+PGrid's RAM price chart counts kits "with any number of modules". Its DDR4-vs-DDR5 page covers two-module kits only and gives,
+for 32GB (2x16GB) DDR4, a low of about $160 (June 2026), a high of about $190 (February 2026) and $189.99 today. So $103 is not
+a two-stick kit. It may be a single stick; PGrid doesn't say. The $420 and $430 DDR5 months come from the same chart. Two-stick
+32GB DDR5: about $440 in November (its high since February), $439.99 today. Two-stick medians today: 32GB DDR4 $255, 64GB DDR4
+$424.99 lowest / $999.95, 32GB DDR5 $587.49, 64GB DDR5 $879.99 lowest / $1,299.99.
+PlanMyPC, 30 days: DDR5, 51 kits, 20 up, 5 down, 26 within 1%. DDR4, 28 kits, 8 up, 11 down, 9 within 1%. Cheapest 2x16GB DDR4 $188.99.
