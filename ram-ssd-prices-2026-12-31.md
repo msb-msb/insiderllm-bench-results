@@ -33,3 +33,15 @@ DDR5 2Gx8 at $48.28 on 2026-12-24 is TrendForce's session average as shown by me
 
 A 2Gx8 chip holds 2 GB, so 32 GB takes 16: 16 x $48.28 = $772. 512Gb is 64 GB, so 2 TB takes about 32:
 32 x $9.236 = $296, and 32 x $22 = $704 at the high. These leave out the board, controller, assembly and margin.
+
+## Checked again the same day, before publishing
+
+- PGrid's month figure is the median of each day's lowest price, including parts no longer in stock. "Today" is one day's lowest.
+  So $202 (November) and $216 (December) are like for like, +7%. Today's $238.87 is not comparable with either. On the same day
+  1 TB was $121.99 against $125 for December, and 4 TB $448.99 against $470.
+- 32 GB DDR4: $103 for December, $189.99 today. RamRadar's $199.00 is marked "near high since Oct 23, 2026".
+  64 GB DDR4: $430 for December, $399.99 today.
+- PlanMyPC: lowest price of 2 TB NVMe PCIe 3.0 up 3.9% in 30 days.
+- TrendForce module spot, DDR5 UDIMM 16GB: $243.60 on December 14 (as reported by Startup Fortune), $243.267 on December 21
+  (TrendForce's own table). Two are about $487.
+- PCPartPicker: both price pages returned 403 to our fetch and search found none of them, so no PCPartPicker figure was read.
