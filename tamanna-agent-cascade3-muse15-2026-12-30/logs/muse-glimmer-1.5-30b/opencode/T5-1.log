@@ -1,0 +1,127 @@
+[0m
+> build · muse-glimmer-1.5-30b
+Writing your roman test suite — first inspecting the module to cover its values, limits, and errors.
+[0m→ [0mRead . 
+> build · muse-glimmer-1.5-30b
+[0m→ [0mRead roman.py 
+> build · muse-glimmer-1.5-30b
+Found `to_roman`: ints 1–3999, `ValueError` outside, `TypeError` for non-ints (including bools). Building a thorough suite around those documented behaviours, including an exhaustive check against an independent place-value oracle.
+[0m← [0mWrite test_roman.py
+Created file successfully: test_roman.py
+> build · muse-glimmer-1.5-30b
+[0m$ [0mpython3 -m unittest test_roman -v 2>&1 | tail -n 100; echo "EXIT:${PIPESTATUS[0]}"
+test_far_out_of_range (test_roman.TestBoundaries.test_far_out_of_range) ... ok
+test_just_above_upper_boundary (test_roman.TestBoundaries.test_just_above_upper_boundary) ... ok
+test_just_below_lower_boundary (test_roman.TestBoundaries.test_just_below_lower_boundary) ... ok
+test_lower_boundary_is_inclusive (test_roman.TestBoundaries.test_lower_boundary_is_inclusive) ... ok
+test_upper_boundary_is_inclusive (test_roman.TestBoundaries.test_upper_boundary_is_inclusive) ... ok
+test_mixed_values (test_roman.TestCombinations.test_mixed_values) ... 
+  test_mixed_values (test_roman.TestCombinations.test_mixed_values) (n=890) ... FAIL
+test_recognisable_dates_and_values (test_roman.TestCombinations.test_recognisable_dates_and_values) ... ok
+test_every_value_in_range_matches_independent_oracle (test_roman.TestExhaustive.test_every_value_in_range_matches_independent_oracle) ... ok
+test_every_value_is_canonical_in_form (test_roman.TestExhaustive.test_every_value_is_canonical_in_form) ... ok
+test_never_repeats_a_symbol_more_than_three_times (test_roman.TestRepetition.test_never_repeats_a_symbol_more_than_three_times) ... ok
+test_repeated_symbols_up_to_three (test_roman.TestRepetition.test_repeated_symbols_up_to_three) ... ok
+test_distinct_inputs_give_distinct_outputs (test_roman.TestReturnValue.test_distinct_inputs_give_distinct_outputs) ... ok
+test_only_roman_numeral_characters (test_roman.TestReturnValue.test_only_roman_numeral_characters) ... ok
+test_returns_non_empty_string (test_roman.TestReturnValue.test_returns_non_empty_string) ... ok
+test_each_base_symbol (test_roman.TestSingleSymbols.test_each_base_symbol) ... ok
+test_all_six_subtractive_pairs (test_roman.TestSubtractiveNotation.test_all_six_subtractive_pairs) ... ok
+test_no_illegal_subtractive_pairs (test_roman.TestSubtractiveNotation.test_no_illegal_subtractive_pairs) ... ok
+test_subtractive_pairs_in_context (test_roman.TestSubtractiveNotation.test_subtractive_pairs_in_context) ... ok
+test_bools_rejected (test_roman.TestTypeErrors.test_bools_rejected) ... ok
+test_containers_and_other_types_rejected (test_roman.TestTypeErrors.test_containers_and_other_types_rejected) ... ok
+test_floats_rejected_even_when_integral (test_roman.TestTypeErrors.test_floats_rejected_even_when_integral) ... ok
+test_none_rejected (test_roman.TestTypeErrors.test_none_rejected) ... ok
+test_strings_rejected (test_roman.TestTypeErrors.test_strings_rejected) ... ok
+
+======================================================================
+FAIL: test_mixed_values (test_roman.TestCombinations.test_mixed_values) (n=890)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/repo/test_roman.py", line 161, in test_mixed_values
+    self.assertEqual(to_roman(n), expected)
+AssertionError: 'DCCCXC' != 'DCCXC'
+- DCCCXC
+?  -
++ DCCXC
+
+
+----------------------------------------------------------------------
+Ran 23 tests in 0.038s
+
+FAILED (failures=1)
+EXIT:1
+> build · muse-glimmer-1.5-30b
+One of my expected values was wrong (890 is DCCCXC, not DCCXC) — fixing the test, not the module.
+[0m← [0mEdit test_roman.py
+Index: test_roman.py
+===================================================================
+--- test_roman.py
++++ test_roman.py
+@@ -149,9 +149,9 @@
+             (456, "CDLVI"),
+             (567, "DLXVII"),
+             (678, "DCLXXVIII"),
+             (789, "DCCLXXXIX"),
+-            (890, "DCCXC"),
++            (890, "DCCCXC"),
+             (1234, "MCCXXXIV"),
+             (2345, "MMCCCXLV"),
+             (3456, "MMMCDLVI"),
+             (3888, "MMMDCCCLXXXVIII"),  # longest canonical numeral
+
+> build · muse-glimmer-1.5-30b
+[0m$ [0mpython3 -m unittest test_roman -v; echo "EXIT:$?"; git status --short; git diff --stat
+test_far_out_of_range (test_roman.TestBoundaries.test_far_out_of_range) ... ok
+test_just_above_upper_boundary (test_roman.TestBoundaries.test_just_above_upper_boundary) ... ok
+test_just_below_lower_boundary (test_roman.TestBoundaries.test_just_below_lower_boundary) ... ok
+test_lower_boundary_is_inclusive (test_roman.TestBoundaries.test_lower_boundary_is_inclusive) ... ok
+test_upper_boundary_is_inclusive (test_roman.TestBoundaries.test_upper_boundary_is_inclusive) ... ok
+test_mixed_values (test_roman.TestCombinations.test_mixed_values) ... ok
+test_recognisable_dates_and_values (test_roman.TestCombinations.test_recognisable_dates_and_values) ... ok
+test_every_value_in_range_matches_independent_oracle (test_roman.TestExhaustive.test_every_value_in_range_matches_independent_oracle) ... ok
+test_every_value_is_canonical_in_form (test_roman.TestExhaustive.test_every_value_is_canonical_in_form) ... ok
+test_never_repeats_a_symbol_more_than_three_times (test_roman.TestRepetition.test_never_repeats_a_symbol_more_than_three_times) ... ok
+test_repeated_symbols_up_to_three (test_roman.TestRepetition.test_repeated_symbols_up_to_three) ... ok
+test_distinct_inputs_give_distinct_outputs (test_roman.TestReturnValue.test_distinct_inputs_give_distinct_outputs) ... ok
+test_only_roman_numeral_characters (test_roman.TestReturnValue.test_only_roman_numeral_characters) ... ok
+test_returns_non_empty_string (test_roman.TestReturnValue.test_returns_non_empty_string) ... ok
+test_each_base_symbol (test_roman.TestSingleSymbols.test_each_base_symbol) ... ok
+test_all_six_subtractive_pairs (test_roman.TestSubtractiveNotation.test_all_six_subtractive_pairs) ... ok
+test_no_illegal_subtractive_pairs (test_roman.TestSubtractiveNotation.test_no_illegal_subtractive_pairs) ... ok
+test_subtractive_pairs_in_context (test_roman.TestSubtractiveNotation.test_subtractive_pairs_in_context) ... ok
+test_bools_rejected (test_roman.TestTypeErrors.test_bools_rejected) ... ok
+test_containers_and_other_types_rejected (test_roman.TestTypeErrors.test_containers_and_other_types_rejected) ... ok
+test_floats_rejected_even_when_integral (test_roman.TestTypeErrors.test_floats_rejected_even_when_integral) ... ok
+test_none_rejected (test_roman.TestTypeErrors.test_none_rejected) ... ok
+test_strings_rejected (test_roman.TestTypeErrors.test_strings_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 0.038s
+
+OK
+EXIT:0
+?? __pycache__/
+?? test_roman.py
+> build · muse-glimmer-1.5-30b
+[0m$ [0mrm -rf __pycache__ && git status --short
+?? test_roman.py
+> build · muse-glimmer-1.5-30b
+Created `test_roman.py` (23 tests, stdlib `unittest` only) and verified:
+
+```
+$ python3 -m unittest test_roman
+Ran 23 tests in 0.038s
+OK
+```
+
+Coverage includes:
+
+- **Normal values:** all base symbols, repetitions up to three, mixed values, and recognisable dates (e.g. 1066, 1776, 2024).
+- **Subtractive notation:** all six pairs (`IV`, `IX`, `XL`, `XC`, `CD`, `CM`) alone and in context (e.g. `XLIX`, `CMXCIX`, `3999`), plus checks against illegal pairs like `IL`/`IC`.
+- **Documented limits:** 1 and 3999 are accepted; 0, −1, 4000, 4001, and far-out-of-range values raise `ValueError`.
+- **Documented errors:** floats (including integral `1.0`), bools (`True`/`False`), strings, `None`, containers, bytes, and complex numbers raise `TypeError`.
+- **Exhaustive checks:** every value 1–3999 compared against an independent place-value oracle, plus canonical-form invariants (valid characters only, no `IIII`/`VV`/`MMMM`, etc.) and injectivity of outputs.
+
+`roman.py` was not modified.

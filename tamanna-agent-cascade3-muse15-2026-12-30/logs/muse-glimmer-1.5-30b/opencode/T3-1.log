@@ -1,0 +1,287 @@
+[0m
+> build · muse-glimmer-1.5-30b
+Adding task priorities — wiring up storage, CLI sorting, and docs.
+[0m→ [0mRead . 
+> build · muse-glimmer-1.5-30b
+[0m→ [0mRead test_todo.py 
+[0m→ [0mRead todo 
+[0m→ [0mRead README.md 
+> build · muse-glimmer-1.5-30b
+[0m→ [0mRead todo/cli.py 
+[0m→ [0mRead todo/__init__.py 
+[0m→ [0mRead todo/store.py 
+[0m→ [0mRead todo/model.py 
+> build · muse-glimmer-1.5-30b
+[0m$ [0mgit log --oneline -20; echo ---; git status
+505acac init
+---
+On branch master
+nothing to commit, working tree clean
+> build · muse-glimmer-1.5-30b
+Found the current model, store, and CLI — now adding the priority field with validation and priority-sorted listing.
+[0m← [0mEdit todo/model.py
+Index: todo/model.py
+===================================================================
+--- todo/model.py
++++ todo/model.py
+@@ -4,4 +4,5 @@
+ class Task:
+     id: int
+     title: str
+     done: bool = False
++    priority: str = "normal"
+
+> build · muse-glimmer-1.5-30b
+[0m← [0mEdit todo/store.py
+Index: todo/store.py
+===================================================================
+--- todo/store.py
++++ todo/store.py
+@@ -1,21 +1,25 @@
+ import json, os
+ from .model import Task
+ 
++PRIORITIES = ("low", "normal", "high")
++
+ class Store:
+     def __init__(self, path):
+         self.path = path
+         self.tasks = []
+         if os.path.exists(path):
+             with open(path) as f:
+-                self.tasks = [Task(id=d["id"], title=d["title"], done=d["done"]) for d in json.load(f)]
++                self.tasks = [Task(id=d["id"], title=d["title"], done=d.get("done", False), priority=d.get("priority", "normal")) for d in json.load(f)]
+ 
+     def save(self):
+         with open(self.path, "w") as f:
+-            json.dump([{"id": t.id, "title": t.title, "done": t.done} for t in self.tasks], f)
++            json.dump([{"id": t.id, "title": t.title, "done": t.done, "priority": t.priority} for t in self.tasks], f)
+ 
+-    def add(self, title):
+-        task = Task(id=max([t.id for t in self.tasks], default=0) + 1, title=title)
++    def add(self, title, priority="normal"):
++        if priority not in PRIORITIES:
++            raise ValueError(f"invalid priority: {priority!r}")
++        task = Task(id=max([t.id for t in self.tasks], default=0) + 1, title=title, priority=priority)
+         self.tasks.append(task)
+         self.save()
+         return task
+ 
+
+> build · muse-glimmer-1.5-30b
+[0m← [0mEdit todo/cli.py
+Index: todo/cli.py
+===================================================================
+--- todo/cli.py
++++ todo/cli.py
+@@ -5,8 +5,9 @@
+     p = argparse.ArgumentParser(prog="todo")
+     p.add_argument("--file", default="todo.json")
+     sub = p.add_subparsers(dest="cmd", required=True)
+     a = sub.add_parser("add"); a.add_argument("title")
++    a.add_argument("--priority", default="normal", choices=["low", "normal", "high"])
+     d = sub.add_parser("done"); d.add_argument("id", type=int)
+     sub.add_parser("list")
+     args = p.parse_args(argv)
+     store = Store(args.file)
+
+> build · muse-glimmer-1.5-30b
+[0m← [0mEdit todo/cli.py
+Index: todo/cli.py
+===================================================================
+--- todo/cli.py
++++ todo/cli.py
+@@ -11,13 +11,14 @@
+     sub.add_parser("list")
+     args = p.parse_args(argv)
+     store = Store(args.file)
+     if args.cmd == "add":
+-        print(store.add(args.title).id)
++        print(store.add(args.title, priority=args.priority).id)
+     elif args.cmd == "done":
+         store.finish(args.id)
+     else:
+-        for t in store.tasks:
+-            print(f"[{'x' if t.done else ' '}] {t.id} {t.title}")
++        rank = {"high": 0, "normal": 1, "low": 2}
++        for t in sorted(store.tasks, key=lambda t: rank.get(t.priority, 1)):
++            print(f"[{'x' if t.done else ' '}] {t.id} ({t.priority}) {t.title}")
+ 
+ if __name__ == "__main__":
+     main(sys.argv[1:])
+
+> build · muse-glimmer-1.5-30b
+[0m← [0mWrite README.md
+Wrote file successfully: README.md
+> build · muse-glimmer-1.5-30b
+[0m$ [0mpython3 -m unittest -v && python3 - << 'PY'
+import json, os, tempfile
+from todo.store import Store
+
+with tempfile.TemporaryDirectory() as d:
+    p = os.path.join(d, "t.json")
+    s = Store(p)
+    s.add("low task", priority="low")
+    s.add("default task")
+    s.add("high task", priority="high")
+    s.add("high2", priority="high")
+    print("saved:", open(p).read())
+    print("loaded:", [(t.id, t.title, t.done, t.priority) for t in Store(p).tasks])
+    try:
+        s.add("bad", priority="urgent")
+        print("FAIL: no ValueError")
+    except ValueError as e:
+        print("ValueError ok:", e)
+    # legacy file
+    lp = os.path.join(d, "legacy.json")
+    json.dump([{"id": 1, "title": "old", "done": False}], open(lp, "w"))
+    print("legacy:", [(t.id, t.title, t.done, t.priority) for t in Store(lp).tasks])
+PY
+python3 -m todo.cli --file /tmp/opencode/test_cli.json add "Buy milk" --priority high; python3 -m todo.cli --file /tmp/opencode/test_cli.json add "Water plants" --priority low; python3 -m todo.cli --file /tmp/opencode/test_cli.json add "Call mom"; python3 -m todo.cli --file /tmp/opencode/test_cli.json add "Fix bug" --priority high; python3 -m todo.cli --file /tmp/opencode/test_cli.json done 3; python3 -m todo.cli --file /tmp/opencode/test_cli.json list; echo "exit:$?"; python3 -m todo.cli --file /tmp/opencode/test_cli.json add "bad" --priority urgent; echo "invalid exit:$?"
+test_roundtrip (test_todo.T.test_roundtrip) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+saved: [{"id": 1, "title": "low task", "done": false, "priority": "low"}, {"id": 2, "title": "default task", "done": false, "priority": "normal"}, {"id": 3, "title": "high task", "done": false, "priority": "high"}, {"id": 4, "title": "high2", "done": false, "priority": "high"}]
+loaded: [(1, 'low task', False, 'low'), (2, 'default task', False, 'normal'), (3, 'high task', False, 'high'), (4, 'high2', False, 'high')]
+ValueError ok: invalid priority: 'urgent'
+legacy: [(1, 'old', False, 'normal')]
+1
+2
+3
+4
+[ ] 1 (high) Buy milk
+[ ] 4 (high) Fix bug
+[x] 3 (normal) Call mom
+[ ] 2 (low) Water plants
+exit:0
+usage: todo add [-h] [--priority {low,normal,high}] title
+todo add: error: argument --priority: invalid choice: 'urgent' (choose from low, normal, high)
+invalid exit:2
+> build · muse-glimmer-1.5-30b
+Manual checks pass — persistence, legacy loading, and ordering work. Fixing a mismatched example in the README to match the add order.
+[0m← [0mEdit README.md
+Index: README.md
+===================================================================
+--- README.md
++++ README.md
+@@ -9,7 +9,7 @@
+ Tasks have a priority of `low`, `normal` (the default), or `high`.
+ `list` prints high-priority tasks first, then normal, then low,
+ keeping insertion order within each priority group:
+ 
+-    [ ] 3 (high) Buy milk
+-    [x] 1 (normal) Fix bug
+-    [ ] 2 (low) Water plants
++    [ ] 2 (high) Fix bug
++    [ ] 1 (normal) Buy milk
++    [ ] 3 (low) Water plants
+
+> build · muse-glimmer-1.5-30b
+[0m$ [0mrm -f /tmp/opencode/test_cli.json; python3 -m unittest -v; git diff
+test_roundtrip (test_todo.T.test_roundtrip) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+diff --git a/README.md b/README.md
+index 91d55fd..e76d8b3 100644
+--- a/README.md
++++ b/README.md
+@@ -1,5 +1,15 @@
+ # todo
+ 
+     python3 -m todo.cli add "Buy milk"
++    python3 -m todo.cli add "Fix bug" --priority high
++    python3 -m todo.cli add "Water plants" --priority low
+     python3 -m todo.cli list
+     python3 -m todo.cli done 1
++
++Tasks have a priority of `low`, `normal` (the default), or `high`.
++`list` prints high-priority tasks first, then normal, then low,
++keeping insertion order within each priority group:
++
++    [ ] 2 (high) Fix bug
++    [ ] 1 (normal) Buy milk
++    [ ] 3 (low) Water plants
+diff --git a/todo/cli.py b/todo/cli.py
+index 7dff579..bff12c5 100644
+--- a/todo/cli.py
++++ b/todo/cli.py
+@@ -6,17 +6,19 @@ def main(argv=None):
+     p.add_argument("--file", default="todo.json")
+     sub = p.add_subparsers(dest="cmd", required=True)
+     a = sub.add_parser("add"); a.add_argument("title")
++    a.add_argument("--priority", default="normal", choices=["low", "normal", "high"])
+     d = sub.add_parser("done"); d.add_argument("id", type=int)
+     sub.add_parser("list")
+     args = p.parse_args(argv)
+     store = Store(args.file)
+     if args.cmd == "add":
+-        print(store.add(args.title).id)
++        print(store.add(args.title, priority=args.priority).id)
+     elif args.cmd == "done":
+         store.finish(args.id)
+     else:
+-        for t in store.tasks:
+-            print(f"[{'x' if t.done else ' '}] {t.id} {t.title}")
++        rank = {"high": 0, "normal": 1, "low": 2}
++        for t in sorted(store.tasks, key=lambda t: rank.get(t.priority, 1)):
++            print(f"[{'x' if t.done else ' '}] {t.id} ({t.priority}) {t.title}")
+ 
+ if __name__ == "__main__":
+     main(sys.argv[1:])
+diff --git a/todo/model.py b/todo/model.py
+index 171906a..8db672e 100644
+--- a/todo/model.py
++++ b/todo/model.py
+@@ -5,3 +5,4 @@ class Task:
+     id: int
+     title: str
+     done: bool = False
++    priority: str = "normal"
+diff --git a/todo/store.py b/todo/store.py
+index 3ee49de..c91ade0 100644
+--- a/todo/store.py
++++ b/todo/store.py
+@@ -1,20 +1,24 @@
+ import json, os
+ from .model import Task
+ 
++PRIORITIES = ("low", "normal", "high")
++
+ class Store:
+     def __init__(self, path):
+         self.path = path
+         self.tasks = []
+         if os.path.exists(path):
+             with open(path) as f:
+-                self.tasks = [Task(id=d["id"], title=d["title"], done=d["done"]) for d in json.load(f)]
++                self.tasks = [Task(id=d["id"], title=d["title"], done=d.get("done", False), priority=d.get("priority", "normal")) for d in json.load(f)]
+ 
+     def save(self):
+         with open(self.path, "w") as f:
+-            json.dump([{"id": t.id, "title": t.title, "done": t.done} for t in self.tasks], f)
++            json.dump([{"id": t.id, "title": t.title, "done": t.done, "priority": t.priority} for t in self.tasks], f)
+ 
+-    def add(self, title):
+-        task = Task(id=max([t.id for t in self.tasks], default=0) + 1, title=title)
++    def add(self, title, priority="normal"):
++        if priority not in PRIORITIES:
++            raise ValueError(f"invalid priority: {priority!r}")
++        task = Task(id=max([t.id for t in self.tasks], default=0) + 1, title=title, priority=priority)
+         self.tasks.append(task)
+         self.save()
+         return task
+> build · muse-glimmer-1.5-30b
+Added task priorities:
+
+- `todo/model.py`: Added `priority: str = "normal"` to `Task`.
+- `todo/store.py`: `Store.add(title, priority="normal")` validates against `low`/`normal`/`high` and raises `ValueError` otherwise. Priority is saved to JSON and loaded via `d.get("priority", "normal")`, so legacy files without a priority load as `"normal"`.
+- `todo/cli.py`: `add` accepts `--priority` (default `normal`, restricted to the three valid values). `list` sorts stably by priority (high → normal → low, preserving insertion order within groups) and formats lines as `[ ] 3 (high) Buy milk` / `[x] ...`.
+- `README.md`: Documented `--priority` examples and the sorted list format.
+
+Verified manually (round-trip, legacy file, invalid priority, CLI ordering/format) and `python3 -m unittest` passes (1 test OK).

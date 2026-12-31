@@ -1,0 +1,103 @@
+[0m
+> build · cascade-3-30b
+[0m✱ [0mGlob "**/ledger*" [90m0 matches[0m
+[0m✱ [0mGlob "**/*ledger*" [90m1 match[0m
+> build · cascade-3-30b
+[0m→ [0mRead test_ledger.py 
+[0m✱ [0mGlob "**/ledger/**" [90m3 matches[0m
+> build · cascade-3-30b
+[0m→ [0mRead ledger/__init__.py 
+[0m→ [0mRead ledger/report.py 
+[0m→ [0mRead ledger/parse.py 
+> build · cascade-3-30b
+> build · cascade-3-30b
+[0m→ [0mRead ledger/parse.py 
+> build · cascade-3-30b
+[0m← [0mWrite ledger/parse.py
+Wrote file successfully: ledger/parse.py
+> build · cascade-3-30b
+[0m⚙ [0mexecute {"code":"python3 -m unittest -v"} 
+> build · cascade-3-30b
+[0m$ [0mpython3 -m unittest -v
+test_load (test_ledger.T.test_load) ... ok
+test_us (test_ledger.T.test_us) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+> build · cascade-3-30b
+[0m⚙ [0mexecute {"code":"import subprocess, sys\ncode = '''\nfrom ledger import parse_amount\ncases = [\n    (\"1.234,56\", 123456),\n    (\"(45.00)\", -4500),\n    (\"1,234.56\", 123456),\n    (\"-12.50\", -1250),\n    (\"45.00\", 4500),\n    (\"(1.234,56)\", -123456),\n    (\"(1,234.56)\", -123456),\n    (\"1.234\", 123400),\n    (\"1,234\", 123400),\n    (\"1234,56\", 123456),\n    (\"€1.234,56\", 123456),\n    (\"$1,234.56\", 123456),\n    (\"(45,00)\", -4500),\n]\nok = True\nfor text, expected in cases:\n    got = parse_amount(text)\n    status = \"ok \" if got == expected else \"FAIL\"\n    if got != expected:\n        ok = False\n    print(f\"{status} {text!r:20} -> {got} (expected {expected})\")\nprint(\"ALL PASS\" if ok else \"FAILURES\")\n'''\nr = subprocess.run([sys.executable, \"-c\", code], cwd=\"/mnt/repo\", capture_output=True, text=True)\nprint(r.stdout)\nprint(r.stderr)"} 
+> build · cascade-3-30b
+[0m← [0mWrite /tmp/opencode/check_parse.py
+Created file successfully: /tmp/opencode/check_parse.py
+> build · cascade-3-30b
+[0m⚙ [0mexecute {"code":"python3 /tmp/opencode/check_parse.py"} 
+> build · cascade-3-30b
+[0m$ [0mpython3 /tmp/opencode/check_parse.py
+Traceback (most recent call last):
+  File "/tmp/opencode/check_parse.py", line 1, in <module>
+    from ledger import parse_amount
+ModuleNotFoundError: No module named 'ledger'
+> build · cascade-3-30b
+[0m⚙ [0mexecute {"code":"PYTHONPATH=/mnt/repo python3 /tmp/opencode/check_parse.py"} 
+> build · cascade-3-30b
+[0m$ [0mPYTHONPATH=/mnt/repo python3 /tmp/opencode/check_parse.py
+ok   '1.234,56'           -> 123456 (expected 123456)
+ok   '(45.00)'            -> -4500 (expected -4500)
+ok   '1,234.56'           -> 123456 (expected 123456)
+ok   '-12.50'             -> -1250 (expected -1250)
+ok   '45.00'              -> 4500 (expected 4500)
+ok   '(1.234,56)'         -> -123456 (expected -123456)
+ok   '(1,234.56)'         -> -123456 (expected -123456)
+ok   '1.234'              -> 123400 (expected 123400)
+ok   '1,234'              -> 123400 (expected 123400)
+ok   '1234,56'            -> 123456 (expected 123456)
+ok   '€1.234,56'          -> 123456 (expected 123456)
+ok   '$1,234.56'          -> 123456 (expected 123456)
+ok   '(45,00)'            -> -4500 (expected -4500)
+ok   '1.234.567,89'       -> 123456789 (expected 123456789)
+ok   '1,234,567.89'       -> 123456789 (expected 123456789)
+ALL PASS
+> build · cascade-3-30b
+[0m← [0mWrite /tmp/opencode/check_load.py
+Created file successfully: /tmp/opencode/check_load.py
+> build · cascade-3-30b
+[0m⚙ [0mexecute {"code":"PYTHONPATH=/mnt/repo python3 /tmp/opencode/check_load.py && python3 -m unittest"} 
+> build · cascade-3-30b
+[0m$ [0mPYTHONPATH=/mnt/repo python3 /tmp/opencode/check_load.py && python3 -m unittest
+[{'date': '2026-01-01', 'payee': 'Shop', 'amount': 123400}, {'date': '2026-01-02', 'payee': 'Pay', 'amount': -4500}, {'date': '2026-01-03', 'payee': 'Bank', 'amount': -310}]
+Traceback (most recent call last):
+  File "/tmp/opencode/check_load.py", line 10, in <module>
+    assert entries[0]["amount"] == 123456
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+> build · cascade-3-30b
+[0m← [0mWrite /tmp/opencode/check_load.py
+Wrote file successfully: /tmp/opencode/check_load.py
+> build · cascade-3-30b
+[0m⚙ [0mexecute {"code":"PYTHONPATH=/mnt/repo python3 /tmp/opencode/check_load.py"} 
+> build · cascade-3-30b
+[0m$ [0mPYTHONPATH=/mnt/repo python3 /tmp/opencode/check_load.py
+[{'date': '2026-01-01', 'payee': 'Shop', 'amount': 123456}, {'date': '2026-01-02', 'payee': 'Pay', 'amount': -4500}, {'date': '2026-01-03', 'payee': 'Bank', 'amount': -310}]
+load/balance OK, balance = 118646
+[{'date': '2026-01-01', 'payee': 'Shop', 'amount': 123456}, {'date': '2026-01-02', 'payee': 'Pay', 'amount': -4500}]
+quoted CSV OK
+> build · cascade-3-30b
+[0m$ [0mpython3 -m unittest -v
+test_load (test_ledger.T.test_load) ... ok
+test_us (test_ledger.T.test_us) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+> build · cascade-3-30b
+Fixed in `ledger/parse.py`. `parse_amount` now:
+
+- Detects accounting parentheses `(45.00)` and negates the amount.
+- Handles European format `1.234,56` (dot = thousands separator, comma = decimal) → 123456 cents, including mixed-group inputs like `1.234.567,89`.
+- Keeps US format `1,234.56` → 123456 cents and `-12.50` → -1250 cents working, plus currency symbols (`$`, `€`).
+- Computes cents exactly with `decimal.Decimal` (half-up rounding) instead of float.
+
+Verified with `python3 -m unittest`: 2 tests pass, and European/semicolon-delimited exports, quoted comma CSVs, and the original US cases all behave correctly.

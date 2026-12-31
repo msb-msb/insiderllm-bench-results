@@ -1,0 +1,86 @@
+diff --git a/__pycache__/test_ledger.cpython-312.pyc b/__pycache__/test_ledger.cpython-312.pyc
+new file mode 100644
+index 0000000..1b29477
+Binary files /dev/null and b/__pycache__/test_ledger.cpython-312.pyc differ
+diff --git a/ledger/__pycache__/__init__.cpython-312.pyc b/ledger/__pycache__/__init__.cpython-312.pyc
+new file mode 100644
+index 0000000..dcb7581
+Binary files /dev/null and b/ledger/__pycache__/__init__.cpython-312.pyc differ
+diff --git a/ledger/__pycache__/parse.cpython-312.pyc b/ledger/__pycache__/parse.cpython-312.pyc
+new file mode 100644
+index 0000000..175dfd5
+Binary files /dev/null and b/ledger/__pycache__/parse.cpython-312.pyc differ
+diff --git a/ledger/__pycache__/report.cpython-312.pyc b/ledger/__pycache__/report.cpython-312.pyc
+new file mode 100644
+index 0000000..eb504ad
+Binary files /dev/null and b/ledger/__pycache__/report.cpython-312.pyc differ
+diff --git a/ledger/parse.py b/ledger/parse.py
+index f04cfea..dcdff84 100644
+--- a/ledger/parse.py
++++ b/ledger/parse.py
+@@ -1,8 +1,61 @@
+ import re
++from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
++
++# Characters kept when extracting the number from a money string.
++_NOISE = re.compile(r"[^0-9.,-]")
++# Currency symbols, removed before looking for accounting parentheses.
++_CURRENCY = re.compile(r"[$€£¥]")
++# Accounting-style negative amount, e.g. "(45.00)".
++_PARENS = re.compile(r"^\((.*)\)$")
++
++
++def _normalize(text):
++    """Convert a localized amount into a plain decimal string like '1234.56'."""
++    if "." in text and "," in text:
++        # Both separators present: the rightmost one is the decimal separator.
++        if text.rfind(".") > text.rfind(","):
++            return text.replace(",", "")
++        return text.replace(".", "").replace(",", ".")
++    if "," in text:
++        parts = text.split(",")
++        if len(parts) > 2:
++            return text.replace(",", "")
++        head, tail = parts
++        if tail.isdigit() and len(tail) == 3 and head.isdigit():
++            # Single comma with a 3-digit group: thousands separator.
++            return text.replace(",", "")
++        return text.replace(",", ".")
++    if "." in text:
++        parts = text.split(".")
++        if len(parts) > 2:
++            return text.replace(".", "")
++        head, tail = parts
++        if tail.isdigit() and len(tail) == 3 and head.isdigit():
++            # Single dot with a 3-digit group: thousands separator.
++            return text.replace(".", "")
++    return text
+ 
+-_CLEAN = re.compile(r"[^0-9.\-]")
+ 
+ def parse_amount(text):
+     """Parse a money string into integer cents."""
+-    value = _CLEAN.sub("", text)
+-    return int(round(float(value) * 100))
++    s = "" if text is None else str(text).strip()
++    # Remove currency symbols before checking for accounting parentheses.
++    s = _CURRENCY.sub("", s).strip()
++    negative = False
++    match = _PARENS.match(s)
++    if match:
++        negative = True
++        s = match.group(1).strip()
++    # Drop anything that is not part of the number.
++    s = _NOISE.sub("", s)
++    if s.startswith("-"):
++        negative = not negative
++        s = s[1:]
++    if not s:
++        raise ValueError("could not parse amount: %r" % (text,))
++    try:
++        value = Decimal(_normalize(s)) * 100
++    except InvalidOperation:
++        raise ValueError("could not parse amount: %r" % (text,))
++    cents = int(value.quantize(Decimal("1"), rounding=ROUND_HALF_UP))
++    return -cents if negative else cents
+\ No newline at end of file

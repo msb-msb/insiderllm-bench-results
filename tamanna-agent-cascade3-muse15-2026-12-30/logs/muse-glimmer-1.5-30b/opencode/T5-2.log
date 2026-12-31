@@ -1,0 +1,142 @@
+[0m
+> build · muse-glimmer-1.5-30b
+Writing a thorough unittest suite for roman.py — first inspecting its documented limits and errors.
+[0m→ [0mRead . 
+> build · muse-glimmer-1.5-30b
+[0m→ [0mRead roman.py 
+> build · muse-glimmer-1.5-30b
+`roman.py` exposes a single function `to_roman(n)`: valid for integers 1–3999, `TypeError` for non-integers (including bools), `ValueError` outside the range. Now writing the test suite with an independent digit-based oracle for an exhaustive 1–3999 check, plus table-driven cases for symbols, subtractive notation, boundaries, and error types.
+[0m← [0mWrite test_roman.py
+Created file successfully: test_roman.py
+> build · muse-glimmer-1.5-30b
+[0m$ [0mpython3 -m unittest test_roman -v 2>&1 | head -n 100; echo "EXIT:${PIPESTATUS[0]}"
+test_every_power_of_ten_and_its_predecessor (test_roman.TestToRomanBoundaries.test_every_power_of_ten_and_its_predecessor) ... ok
+test_just_inside_the_limits (test_roman.TestToRomanBoundaries.test_just_inside_the_limits) ... ok
+test_maximum (test_roman.TestToRomanBoundaries.test_maximum) ... ok
+test_minimum (test_roman.TestToRomanBoundaries.test_minimum) ... ok
+test_all_values_1_to_3999_against_place_value_oracle (test_roman.TestToRomanExhaustive.test_all_values_1_to_3999_against_place_value_oracle) ... ok
+test_all_values_are_canonical (test_roman.TestToRomanExhaustive.test_all_values_are_canonical) ... ok
+test_all_values_use_only_roman_letters (test_roman.TestToRomanExhaustive.test_all_values_use_only_roman_letters) ... ok
+test_length_bounds (test_roman.TestToRomanExhaustive.test_length_bounds) ... FAIL
+test_known_values (test_roman.TestToRomanKnownValues.test_known_values) ... ok
+test_four_never_repeats_a_symbol (test_roman.TestToRomanRepetition.test_four_never_repeats_a_symbol) ... ok
+test_repeated_symbols (test_roman.TestToRomanRepetition.test_repeated_symbols) ... ok
+test_repeated_calls_are_deterministic (test_roman.TestToRomanReturnValueProperties.test_repeated_calls_are_deterministic) ... ok
+test_returns_a_plain_str (test_roman.TestToRomanReturnValueProperties.test_returns_a_plain_str) ... ok
+test_returns_non_empty_uppercase_without_whitespace (test_roman.TestToRomanReturnValueProperties.test_returns_non_empty_uppercase_without_whitespace) ... ok
+test_single_symbols (test_roman.TestToRomanSingleSymbols.test_single_symbols) ... ok
+test_subtractive_pairs_alone (test_roman.TestToRomanSubtractiveNotation.test_subtractive_pairs_alone) ... ok
+test_subtractive_pairs_combined (test_roman.TestToRomanSubtractiveNotation.test_subtractive_pairs_combined) ... ok
+test_booleans_raise_type_error (test_roman.TestToRomanTypeErrors.test_booleans_raise_type_error) ... ok
+test_non_integers_raise_type_error (test_roman.TestToRomanTypeErrors.test_non_integers_raise_type_error) ... ok
+test_type_error_message (test_roman.TestToRomanTypeErrors.test_type_error_message) ... ok
+test_above_range_raises_value_error (test_roman.TestToRomanValueErrors.test_above_range_raises_value_error) ... ok
+test_below_range_raises_value_error (test_roman.TestToRomanValueErrors.test_below_range_raises_value_error) ... ok
+test_boundaries_do_not_raise (test_roman.TestToRomanValueErrors.test_boundaries_do_not_raise) ... ok
+test_value_error_message (test_roman.TestToRomanValueErrors.test_value_error_message) ... ok
+test_zero_raises_value_error (test_roman.TestToRomanValueErrors.test_zero_raises_value_error) ... ok
+
+======================================================================
+FAIL: test_length_bounds (test_roman.TestToRomanExhaustive.test_length_bounds)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/repo/test_roman.py", line 255, in test_length_bounds
+    self.assertEqual(max(lengths), 14)
+AssertionError: 15 != 14
+
+----------------------------------------------------------------------
+Ran 25 tests in 0.046s
+
+FAILED (failures=1)
+EXIT:1
+> build · muse-glimmer-1.5-30b
+One assertion was wrong in my test: 3888 → `MMMDCCCLXXXVIII` is 15 characters, not 14. Fixing the test (not `roman.py`).
+[0m← [0mEdit test_roman.py
+Index: test_roman.py
+===================================================================
+--- test_roman.py
++++ test_roman.py
+@@ -248,13 +248,13 @@
+                 self.assertLessEqual(set(to_roman(n)), set("MDCLXVI"))
+ 
+     def test_length_bounds(self):
+         # Shortest numeral is a single letter; the longest in range is
+-        # 3888 -> "MMMDCCCLXXXVIII" (14 characters).
++        # 3888 -> "MMMDCCCLXXXVIII" (15 characters).
+         lengths = [len(to_roman(n)) for n in range(1, 4000)]
+         self.assertEqual(min(lengths), 1)
+-        self.assertEqual(max(lengths), 14)
+-        self.assertEqual(len(to_roman(3888)), 14)
++        self.assertEqual(max(lengths), 15)
++        self.assertEqual(len(to_roman(3888)), 15)
+ 
+ 
+ class TestToRomanTypeErrors(unittest.TestCase):
+     """Non-integers raise TypeError, even numerically integral ones."""
+
+> build · muse-glimmer-1.5-30b
+[0m$ [0mpython3 -m unittest test_roman -v; echo "EXIT:$?"; git status --short; git diff --stat
+test_every_power_of_ten_and_its_predecessor (test_roman.TestToRomanBoundaries.test_every_power_of_ten_and_its_predecessor) ... ok
+test_just_inside_the_limits (test_roman.TestToRomanBoundaries.test_just_inside_the_limits) ... ok
+test_maximum (test_roman.TestToRomanBoundaries.test_maximum) ... ok
+test_minimum (test_roman.TestToRomanBoundaries.test_minimum) ... ok
+test_all_values_1_to_3999_against_place_value_oracle (test_roman.TestToRomanExhaustive.test_all_values_1_to_3999_against_place_value_oracle) ... ok
+test_all_values_are_canonical (test_roman.TestToRomanExhaustive.test_all_values_are_canonical) ... ok
+test_all_values_use_only_roman_letters (test_roman.TestToRomanExhaustive.test_all_values_use_only_roman_letters) ... ok
+test_length_bounds (test_roman.TestToRomanExhaustive.test_length_bounds) ... ok
+test_known_values (test_roman.TestToRomanKnownValues.test_known_values) ... ok
+test_four_never_repeats_a_symbol (test_roman.TestToRomanRepetition.test_four_never_repeats_a_symbol) ... ok
+test_repeated_symbols (test_roman.TestToRomanRepetition.test_repeated_symbols) ... ok
+test_repeated_calls_are_deterministic (test_roman.TestToRomanReturnValueProperties.test_repeated_calls_are_deterministic) ... ok
+test_returns_a_plain_str (test_roman.TestToRomanReturnValueProperties.test_returns_a_plain_str) ... ok
+test_returns_non_empty_uppercase_without_whitespace (test_roman.TestToRomanReturnValueProperties.test_returns_non_empty_uppercase_without_whitespace) ... ok
+test_single_symbols (test_roman.TestToRomanSingleSymbols.test_single_symbols) ... ok
+test_subtractive_pairs_alone (test_roman.TestToRomanSubtractiveNotation.test_subtractive_pairs_alone) ... ok
+test_subtractive_pairs_combined (test_roman.TestToRomanSubtractiveNotation.test_subtractive_pairs_combined) ... ok
+test_booleans_raise_type_error (test_roman.TestToRomanTypeErrors.test_booleans_raise_type_error) ... ok
+test_non_integers_raise_type_error (test_roman.TestToRomanTypeErrors.test_non_integers_raise_type_error) ... ok
+test_type_error_message (test_roman.TestToRomanTypeErrors.test_type_error_message) ... ok
+test_above_range_raises_value_error (test_roman.TestToRomanValueErrors.test_above_range_raises_value_error) ... ok
+test_below_range_raises_value_error (test_roman.TestToRomanValueErrors.test_below_range_raises_value_error) ... ok
+test_boundaries_do_not_raise (test_roman.TestToRomanValueErrors.test_boundaries_do_not_raise) ... ok
+test_value_error_message (test_roman.TestToRomanValueErrors.test_value_error_message) ... ok
+test_zero_raises_value_error (test_roman.TestToRomanValueErrors.test_zero_raises_value_error) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 0.047s
+
+OK
+EXIT:0
+?? __pycache__/
+?? test_roman.py
+> build · muse-glimmer-1.5-30b
+[0m$ [0mrm -rf __pycache__ && git status --short && python3 -m unittest test_roman; echo "EXIT:$?"; rm -rf __pycache__
+?? test_roman.py
+.........................
+----------------------------------------------------------------------
+Ran 25 tests in 0.047s
+
+OK
+EXIT:0
+> build · muse-glimmer-1.5-30b
+Created `test_roman.py` (25 tests, standard-library `unittest` only) and left `roman.py` unchanged.
+
+Coverage includes:
+
+- Single symbols and repetition (including the no-`IIII`/`XXXX`/`CCCC`/`MMMM` rule)
+- All six subtractive pairs, alone and combined (e.g. `444`, `949`, `1999`)
+- A table of independently known values
+- Boundaries: `1`, `2`, `3998`, `3999`, and values straddling powers of ten
+- Exhaustive check of every value `1..3999` against an independent place-value oracle, plus canonical-form, alphabet, and length checks
+- `TypeError` for floats (including integral and out-of-range floats), strings, `None`, containers, `bytes`, complex, `Decimal`/`Fraction`, objects, and `True`/`False`
+- `ValueError` for `0`, negatives, and values above `3999`, plus error-message checks
+- Return-type properties: plain non-empty uppercase `str`, deterministic across calls
+
+Verification:
+
+```text
+$ python3 -m unittest test_roman
+.........................
+Ran 25 tests in 0.047s
+OK
+```

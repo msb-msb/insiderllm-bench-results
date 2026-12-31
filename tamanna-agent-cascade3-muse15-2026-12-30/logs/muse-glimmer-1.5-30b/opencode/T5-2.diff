@@ -1,0 +1,378 @@
+diff --git a/test_roman.py b/test_roman.py
+new file mode 100644
+index 0000000..c3c9122
+--- /dev/null
++++ b/test_roman.py
+@@ -0,0 +1,372 @@
++"""Unit tests for ``roman.to_roman``.
++
++Documented behaviour under test (from the docstring in ``roman.py``):
++
++* ``to_roman(n)`` converts an integer ``1..3999`` to a Roman numeral.
++* It raises ``ValueError`` for integers outside that range.
++* It raises ``TypeError`` for non-integers (including ``bool``, which is
++  an ``int`` subclass in Python but is rejected explicitly).
++
++Only the standard library is used.
++"""
++
++import re
++import unittest
++from decimal import Decimal
++from fractions import Fraction
++
++from roman import to_roman
++
++
++# ---------------------------------------------------------------------------
++# Independent reference implementation, used only by the exhaustive test.
++# It is written by place value (per-digit lookup tables) rather than the
++# greedy largest-value-first algorithm used in roman.py, so a bug in one
++# approach is unlikely to be mirrored in the other.
++# ---------------------------------------------------------------------------
++
++_ONES = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"]
++_TENS = ["", "X", "XX", "XXX", "XL", "L", "LX", "LXX", "LXXX", "XC"]
++_HUNDREDS = ["", "C", "CC", "CCC", "CD", "D", "DC", "DCC", "DCCC", "CM"]
++_THOUSANDS = ["", "M", "MM", "MMM"]
++
++
++def _expected_roman(n):
++    return (
++        _THOUSANDS[n // 1000]
++        + _HUNDREDS[(n // 100) % 10]
++        + _TENS[(n // 10) % 10]
++        + _ONES[n % 10]
++    )
++
++
++# Canonical Roman numeral shape: up to three M's, then a hundreds group,
++# a tens group and a ones group, each either a subtractive pair or an
++# optional 5-symbol followed by up to three 1-symbols. This rejects
++# over-repetition (IIII, VIV, ...) and non-canonical orderings.
++_CANONICAL_RE = re.compile(
++    r"^M{0,3}(CM|CD|D?C{0,3})(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})$"
++)
++
++
++class TestToRomanSingleSymbols(unittest.TestCase):
++    """Each base symbol on its own."""
++
++    CASES = [
++        (1, "I"),
++        (5, "V"),
++        (10, "X"),
++        (50, "L"),
++        (100, "C"),
++        (500, "D"),
++        (1000, "M"),
++    ]
++
++    def test_single_symbols(self):
++        for n, expected in self.CASES:
++            with self.subTest(n=n):
++                self.assertEqual(to_roman(n), expected)
++
++
++class TestToRomanRepetition(unittest.TestCase):
++    """Repetition of a 1-symbol, up to the maximum of three."""
++
++    CASES = [
++        (2, "II"),
++        (3, "III"),
++        (6, "VI"),
++        (7, "VII"),
++        (8, "VIII"),
++        (20, "XX"),
++        (30, "XXX"),
++        (60, "LX"),
++        (70, "LXX"),
++        (80, "LXXX"),
++        (200, "CC"),
++        (300, "CCC"),
++        (600, "DC"),
++        (700, "DCC"),
++        (800, "DCCC"),
++        (2000, "MM"),
++        (3000, "MMM"),
++    ]
++
++    def test_repeated_symbols(self):
++        for n, expected in self.CASES:
++            with self.subTest(n=n):
++                self.assertEqual(to_roman(n), expected)
++
++    def test_four_never_repeats_a_symbol(self):
++        # 4, 40, 400, ... must use subtractive notation, not IIII/XLX...
++        # style repetition; likewise 8/9 etc. are checked via known values.
++        self.assertNotIn("IIII", to_roman(4))
++        self.assertNotIn("XXXX", to_roman(40))
++        self.assertNotIn("CCCC", to_roman(400))
++        self.assertNotIn("MMMM", to_roman(3999))
++
++
++class TestToRomanSubtractiveNotation(unittest.TestCase):
++    """The six subtractive pairs, alone and combined."""
++
++    PAIRS = [
++        (4, "IV"),
++        (9, "IX"),
++        (40, "XL"),
++        (90, "XC"),
++        (400, "CD"),
++        (900, "CM"),
++    ]
++
++    def test_subtractive_pairs_alone(self):
++        for n, expected in self.PAIRS:
++            with self.subTest(n=n):
++                self.assertEqual(to_roman(n), expected)
++
++    COMBINED = [
++        (14, "XIV"),
++        (19, "XIX"),
++        (24, "XXIV"),
++        (44, "XLIV"),
++        (49, "XLIX"),
++        (54, "LIV"),
++        (59, "LIX"),
++        (94, "XCIV"),
++        (99, "XCIX"),
++        (144, "CXLIV"),
++        (399, "CCCXCIX"),
++        (444, "CDXLIV"),
++        (449, "CDXLIX"),
++        (944, "CMXLIV"),
++        (949, "CMXLIX"),
++        (999, "CMXCIX"),
++        (1999, "MCMXCIX"),
++    ]
++
++    def test_subtractive_pairs_combined(self):
++        for n, expected in self.COMBINED:
++            with self.subTest(n=n):
++                self.assertEqual(to_roman(n), expected)
++
++
++class TestToRomanKnownValues(unittest.TestCase):
++    """A broad table of independently known conversions."""
++
++    CASES = [
++        (11, "XI"),
++        (12, "XII"),
++        (13, "XIII"),
++        (15, "XV"),
++        (16, "XVI"),
++        (17, "XVII"),
++        (18, "XVIII"),
++        (21, "XXI"),
++        (22, "XXII"),
++        (27, "XXVII"),
++        (31, "XXXI"),
++        (39, "XXXIX"),
++        (42, "XLII"),
++        (48, "XLVIII"),
++        (51, "LI"),
++        (55, "LV"),
++        (58, "LVIII"),
++        (73, "LXXIII"),
++        (88, "LXXXVIII"),
++        (101, "CI"),
++        (111, "CXI"),
++        (140, "CXL"),
++        (342, "CCCXLII"),
++        (501, "DI"),
++        (550, "DL"),
++        (888, "DCCCLXXXVIII"),
++        (990, "CMXC"),
++        (1001, "MI"),
++        (1010, "MX"),
++        (1111, "MCXI"),
++        (1234, "MCCXXXIV"),
++        (1499, "MCDXCIX"),
++        (1666, "MDCLXVI"),
++        (1776, "MDCCLXXVI"),
++        (1888, "MDCCCLXXXVIII"),
++        (1900, "MCM"),
++        (1944, "MCMXLIV"),
++        (1987, "MCMLXXXVII"),
++        (2024, "MMXXIV"),
++        (2025, "MMXXV"),
++        (3888, "MMMDCCCLXXXVIII"),
++    ]
++
++    def test_known_values(self):
++        for n, expected in self.CASES:
++            with self.subTest(n=n):
++                self.assertEqual(to_roman(n), expected)
++
++
++class TestToRomanBoundaries(unittest.TestCase):
++    """The documented limits: 1 is the minimum, 3999 the maximum."""
++
++    def test_minimum(self):
++        self.assertEqual(to_roman(1), "I")
++
++    def test_maximum(self):
++        self.assertEqual(to_roman(3999), "MMMCMXCIX")
++
++    def test_just_inside_the_limits(self):
++        self.assertEqual(to_roman(2), "II")
++        self.assertEqual(to_roman(3998), "MMMCMXCVIII")
++
++    def test_every_power_of_ten_and_its_predecessor(self):
++        # Values straddling each order of magnitude.
++        cases = [
++            (9, "IX"),
++            (10, "X"),
++            (99, "XCIX"),
++            (100, "C"),
++            (999, "CMXCIX"),
++            (1000, "M"),
++        ]
++        for n, expected in cases:
++            with self.subTest(n=n):
++                self.assertEqual(to_roman(n), expected)
++
++
++class TestToRomanExhaustive(unittest.TestCase):
++    """Every integer in the documented range, checked independently."""
++
++    def test_all_values_1_to_3999_against_place_value_oracle(self):
++        for n in range(1, 4000):
++            with self.subTest(n=n):
++                self.assertEqual(to_roman(n), _expected_roman(n))
++
++    def test_all_values_are_canonical(self):
++        for n in range(1, 4000):
++            with self.subTest(n=n):
++                self.assertRegex(to_roman(n), _CANONICAL_RE)
++
++    def test_all_values_use_only_roman_letters(self):
++        for n in range(1, 4000):
++            with self.subTest(n=n):
++                self.assertLessEqual(set(to_roman(n)), set("MDCLXVI"))
++
++    def test_length_bounds(self):
++        # Shortest numeral is a single letter; the longest in range is
++        # 3888 -> "MMMDCCCLXXXVIII" (15 characters).
++        lengths = [len(to_roman(n)) for n in range(1, 4000)]
++        self.assertEqual(min(lengths), 1)
++        self.assertEqual(max(lengths), 15)
++        self.assertEqual(len(to_roman(3888)), 15)
++
++
++class TestToRomanTypeErrors(unittest.TestCase):
++    """Non-integers raise TypeError, even numerically integral ones."""
++
++    NON_INTEGERS = [
++        1.0,          # integral float is still not an int
++        2.0,
++        2.5,
++        0.0,
++        -1.0,
++        3999.0,
++        4000.0,       # out of range numerically, but type check wins
++        float("nan"),
++        float("inf"),
++        float("-inf"),
++        "1",
++        "10",
++        "X",
++        "",
++        " 1",
++        b"1",
++        None,
++        [1],
++        (1,),
++        {1: "I"},
++        {1},
++        1 + 0j,
++        complex(5, 0),
++        Decimal(1),
++        Decimal("3999"),
++        Fraction(1, 1),
++        Fraction(3, 2),
++        object(),
++    ]
++
++    def test_non_integers_raise_type_error(self):
++        for bad in self.NON_INTEGERS:
++            with self.subTest(n=repr(bad)):
++                with self.assertRaises(TypeError):
++                    to_roman(bad)
++
++    def test_booleans_raise_type_error(self):
++        # bool is a subclass of int, but must be rejected explicitly.
++        for bad in (True, False):
++            with self.subTest(n=bad):
++                with self.assertRaises(TypeError):
++                    to_roman(bad)
++
++    def test_type_error_message(self):
++        with self.assertRaisesRegex(TypeError, "n must be an int"):
++            to_roman("1")
++
++
++class TestToRomanValueErrors(unittest.TestCase):
++    """Integers outside 1..3999 raise ValueError."""
++
++    BELOW_RANGE = [-1, -2, -9, -10, -99, -100, -999, -1000, -3999, -4000, -9999, -10**6]
++
++    ABOVE_RANGE = [4000, 4001, 4002, 4999, 5000, 9999, 10000, 10**6, 2**31]
++
++    def test_zero_raises_value_error(self):
++        with self.assertRaises(ValueError):
++            to_roman(0)
++
++    def test_below_range_raises_value_error(self):
++        for bad in self.BELOW_RANGE:
++            with self.subTest(n=bad):
++                with self.assertRaises(ValueError):
++                    to_roman(bad)
++
++    def test_above_range_raises_value_error(self):
++        for bad in self.ABOVE_RANGE:
++            with self.subTest(n=bad):
++                with self.assertRaises(ValueError):
++                    to_roman(bad)
++
++    def test_value_error_message(self):
++        with self.assertRaisesRegex(ValueError, "n out of range"):
++            to_roman(0)
++        with self.assertRaisesRegex(ValueError, "n out of range"):
++            to_roman(4000)
++
++    def test_boundaries_do_not_raise(self):
++        # The values immediately inside the limits are valid.
++        self.assertEqual(to_roman(1), "I")
++        self.assertEqual(to_roman(3999), "MMMCMXCIX")
++
++
++class TestToRomanReturnValueProperties(unittest.TestCase):
++    """Shape of the returned value for valid inputs."""
++
++    SAMPLE = [1, 4, 9, 14, 42, 99, 444, 999, 1666, 1987, 2024, 3888, 3999]
++
++    def test_returns_a_plain_str(self):
++        for n in self.SAMPLE:
++            with self.subTest(n=n):
++                self.assertIs(type(to_roman(n)), str)
++
++    def test_returns_non_empty_uppercase_without_whitespace(self):
++        for n in self.SAMPLE:
++            with self.subTest(n=n):
++                result = to_roman(n)
++                self.assertTrue(result)
++                self.assertEqual(result, result.upper())
++                self.assertEqual(result, result.strip())
++                self.assertNotIn(" ", result)
++
++    def test_repeated_calls_are_deterministic(self):
++        for n in self.SAMPLE:
++            with self.subTest(n=n):
++                self.assertEqual(to_roman(n), to_roman(n))
++
++
++if __name__ == "__main__":
++    unittest.main()

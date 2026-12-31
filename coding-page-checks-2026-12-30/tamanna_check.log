@@ -1,0 +1,66 @@
+{'check': 'page-server', 'args': ['-m', '/mnt/models/qwen4-2026-12-04/model/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf', '-a', 'qwen4', '-c', '65536', '-np', '1', '-ngl', '99', '-fa', 'on', '--jinja', '-lzm', 'off', '--temp', '1.0', '--top-p', '0.95', '--top-k', '20', '--min-p', '0'], 'vram': 23824, 'time': '2026-12-30 15:16:44'}
+{'check': 'version', 'want': '2.7.0', 'got': 'opencode v2.7.0', 'time': '2026-12-30 15:16:44'}
+== opencode-2.7.0 T1 ok=True rc=0 sec=17
+---------------------------
+Ran 3 tests in 0.000s
+
+OK
+> build · qwen4
+All 3 tests pass now.
+
+**The bug:** In `merge` (intervals.py:8), when extending the last merged interval, the code replaced its end with the current interval's end unconditionally:
+
+```python
+out[-1] = (out[-1][0], end)
+```
+
+For nested intervals like `(1, 10)` followed by `(2, 3)`, this truncated the merged end from 10 to 3, producing `(1, 3)` instead of `(1, 10)` — which also made `total_length` return 3 instead of 5.
+
+**The fix:** Keep the larger of the two ends:
+
+```python
+out[-1] = (out[-1][0], max(out[-1][1], end))
+```
+
+
+== opencode-2.7.0 T3 ok=True rc=0 sec=24
+y` — `add(title, priority="normal")` raises `ValueError` for anything outside `("low", "normal", "high")`; `save` persists priority and `__init__` loads with `d.get("priority", "normal")` so legacy JSON files without the field still load.
+- `todo/cli.py` — `add --priority` (with `choices` for validation), `list` sorted high → normal → low, formatted as `[ ] 3 (high) Buy milk` / `[x]` when done.
+- `test_todo.py` — added tests for priority roundtrip, invalid priorities, and legacy-file loading.
+- `README.md` — documents priorities, the `--priority` flag, list ordering, and legacy-file behavior.
+
+
+== opencode-2.7.0 T4 ok=True rc=0 sec=51
+as emitting a `DeprecationWarning`.
+
+**`app/http.py`** — untouched; `HttpClient.fetch` is unchanged (including the `self.client.fetch(url)` call in `service.py`, which is the HTTP client, not the cache).
+
+**Verification**
+- `python3 -m unittest` → `OK` (1 test passed).
+- `python3 -W error::DeprecationWarning -m unittest` → also `OK`, proving nothing inside the package triggers the deprecation warning (it would raise otherwise).
+- Manual checks confirmed: `fetch` returns identical results to `get_or_compute`, warns once per call, cache-hit behavior preserved, and namespaced keys still applied.
+
+
+{'check': 'version', 'want': '2.5.1', 'got': 'opencode v2.5.1', 'time': '2026-12-30 15:18:16'}
+== opencode-2.5.1 T1 ok=True rc=0 sec=15
+.py`, line 8), overlapping intervals were combined with `out[-1] = (out[-1][0], end)`, which always took the *new* interval's end. That's fine when the new interval extends further right, but wrong when it's nested inside the current one — e.g. merging `(1, 10)` and `(2, 3)` produced `(1, 3)` instead of `(1, 10)`, shrinking the merged interval and losing length (which is why `total_length` also failed).
+
+**The fix:** Keep the larger end:
+
+```python
+out[-1] = (out[-1][0], max(out[-1][1], end))
+```
+
+This correctly handles nested, overlapping, and touching intervals for closed integer intervals.
+
+
+{'check': 'pair', 'agent': 'ornith-1.5-35b', 'extra': [], 'ok': True, 'before': 7, 'agent_alone': 21762, 'both': 23927, 'prompts': [64680, 64680], 'infill': 'n % 2 == 0', 'time': '2026-12-30 15:19:27'}
+{'check': 'pair', 'agent': 'qwen3.6-35b-a3b', 'extra': [], 'ok': False, 'why': "RuntimeError('auto-qwen3.6-35b-a3b exited 1')", 'agent_alone': 22440, 'time': '2026-12-30 15:20:09'}
+{'check': 'pair', 'agent': 'qwen3.8-27b', 'extra': [], 'ok': True, 'before': 7, 'agent_alone': 20914, 'both': 23079, 'prompts': [64680, 64680], 'infill': 'n % 2 == 0\n', 'time': '2026-12-30 15:22:23'}
+{'check': 'pair', 'agent': 'qwen4-35b-a3b', 'extra': ['-lzm', 'off'], 'ok': False, 'why': "RuntimeError('auto-qwen4-35b-a3b exited -6')", 'agent_alone': 23882, 'time': '2026-12-30 15:23:27'}
+{'check': 'pair', 'agent': 'qwen4-35b-a3b', 'extra': ['-lzm', 'off', '-ncmoe', '1'], 'ok': False, 'why': "RuntimeError('auto-qwen4-35b-a3b exited 1')", 'agent_alone': 23536, 'time': '2026-12-30 15:23:58'}
+{'check': 'pair', 'agent': 'qwen4-35b-a3b', 'extra': ['-lzm', 'off', '-ncmoe', '2'], 'ok': False, 'why': "RuntimeError('auto-qwen4-35b-a3b exited 1')", 'agent_alone': 23080, 'time': '2026-12-30 15:24:30'}
+{'check': 'pair', 'agent': 'qwen4-35b-a3b', 'extra': ['-lzm', 'off', '-ncmoe', '3'], 'ok': False, 'why': "RuntimeError('auto-qwen4-35b-a3b exited 1')", 'agent_alone': 22628, 'time': '2026-12-30 15:25:03'}
+{'check': 'pair', 'agent': 'qwen4-35b-a3b', 'extra': ['-lzm', 'off', '-ncmoe', '4'], 'ok': False, 'why': "RuntimeError('auto-qwen4-35b-a3b exited 1')", 'agent_alone': 22324, 'time': '2026-12-30 15:25:38'}
+{'check': 'pair', 'agent': 'qwen4-35b-a3b', 'extra': ['-lzm', 'off', '-ncmoe', '5'], 'ok': True, 'before': 7, 'agent_alone': 21878, 'both': 24043, 'prompts': [64680, 64680], 'infill': 'n % 2 == 0\n', 'time': '2026-12-30 15:26:37'}
+CHECKDONE

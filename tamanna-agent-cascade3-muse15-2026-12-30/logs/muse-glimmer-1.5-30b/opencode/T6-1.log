@@ -1,0 +1,87 @@
+[0m
+> build · muse-glimmer-1.5-30b
+Speeding up `count_pairs` to handle 200k numbers — first locating the implementation.
+[0m→ [0mRead . 
+> build · muse-glimmer-1.5-30b
+[0m→ [0mRead pairs.py 
+[0m→ [0mRead test_pairs.py 
+> build · muse-glimmer-1.5-30b
+Current version is O(n²) nested loops. Replacing it with a single-pass frequency-count that preserves exact pair counting.
+[0m← [0mWrite pairs.py
+Wrote file successfully: pairs.py
+> build · muse-glimmer-1.5-30b
+[0m$ [0mpython3 -m unittest -v && python3 -c "
+import random, time
+from pairs import count_pairs
+
+def brute(nums, target):
+    return sum(1 for i in range(len(nums)) for j in range(i+1, len(nums)) if nums[i]+nums[j]==target)
+
+random.seed(0)
+# exhaustive-ish random small tests vs brute, incl negatives/duplicates/various targets
+for trial in range(200):
+    nums = [random.randint(-10, 10) for _ in range(random.randint(0, 30))]
+    target = random.randint(-20, 20)
+    assert count_pairs(nums, target) == brute(nums, target), (nums, target)
+print('random vs brute: OK')
+
+# edge cases
+assert count_pairs([], 0) == 0
+assert count_pairs([5], 10) == 0
+assert count_pairs([5, 5], 10) == 1
+assert count_pairs([-1, -1, -1], -2) == 3
+assert count_pairs([0, 0, 0, 0], 0) == 6
+assert count_pairs([1, 2, 3, 4], 5) == 2
+assert count_pairs([2, 2, 2], 4) == 3
+assert count_pairs([-5, 5, -5, 5], 0) == 4
+assert count_pairs([1, 1, 1], 100) == 0
+assert count_pairs([-3, 2, -3, 2], -1) == 4
+print('edge cases: OK')
+
+# performance: 200k numbers
+for name, nums, target in [
+    ('random range', [random.randint(-100000, 100000) for _ in range(200_000)], 12345),
+    ('all same', [7] * 200_000, 14),
+    ('many duplicates', [random.randint(-5, 5) for _ in range(200_000)], 0),
+]:
+    start = time.perf_counter()
+    result = count_pairs(nums, target)
+    elapsed = time.perf_counter() - start
+    print(f'{name}: n=200000 result={result} time={elapsed:.3f}s')
+    assert elapsed < 2.0, elapsed
+print('performance: OK')
+"
+
+test_small (test_pairs.T.test_small) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+random vs brute: OK
+edge cases: OK
+random range: n=200000 result=94173 time=0.032s
+all same: n=200000 result=19999900000 time=0.013s
+many duplicates: n=200000 result=1818157807 time=0.015s
+performance: OK
+> build · muse-glimmer-1.5-30b
+Replaced the O(n²) nested loops in `pairs.py` with a single-pass O(n) frequency-count:
+
+```python
+def count_pairs(nums, target):
+    """Number of index pairs i < j with nums[i] + nums[j] == target."""
+    seen = {}
+    n = 0
+    for x in nums:
+        n += seen.get(target - x, 0)
+        seen[x] = seen.get(x, 0) + 1
+    return n
+```
+
+Counting only previously seen complements ensures each pair `i < j` is counted exactly once, handling duplicates, negatives, and any target sign without extra libraries.
+
+Verification:
+- `python3 -m unittest` — passes.
+- 200 randomized small cases compared against the original brute-force logic (negatives, duplicates, targets −20…20) — all match.
+- Edge cases (empty, single element, all-same, zeros, negative targets) — pass.
+- Performance on 200,000 numbers: 0.013–0.032s, well under two seconds.

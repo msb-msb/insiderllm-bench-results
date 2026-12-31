@@ -1,0 +1,233 @@
+[0m
+> build · cascade-3-30b
+[0m⚙ [0mexecute {"code":"import os\nfor root, dirs, files in os.walk('/mnt/repo'):\n    dirs[:] = [d for d in dirs if d not in ('.git', '__pycache__', '.venv', 'venv', 'node_modules')]\n    level = root.replace('/mnt/repo', '').count(os.sep)\n    indent = ' ' * 2 * level\n    print(f'{indent}{os.path.basename(root)}/')\n    subindent = ' ' * 2 * (level + 1)\n    for f in files[:50]:\n        print(f'{subindent}{f}')\n"} 
+> build · cascade-3-30b
+[0m⚙ [0mexecute {"code":"console.log('test')"} 
+[0m→ [0mRead . 
+> build · cascade-3-30b
+[0m⚙ [0mexecute {"code":"const fs = require('fs');\nfunction walk(dir) {\n  const entries = fs.readdirSync(dir, { withFileTypes: true });\n  for (const e of entries) {\n    const p = dir + '/' + e.name;\n    if (e.isDirectory()) {\n      if (['.git', '__pycache__'].includes(e.name)) continue;\n      walk(p);\n    } else {\n      console.log(p);\n    }\n  }\n}\nwalk('/mnt/repo');"} 
+> build · cascade-3-30b
+[0m⚙ [0mexecute {"code":"find /mnt/repo -type f -not -path '*/.git/*' | head -100"} 
+> build · cascade-3-30b
+[0m⚙ [0mexecute {"code":"console.log('hi')"} 
+> build · cascade-3-30b
+[0m⚙ [0mexecute {"code":"print(\"hello from python\")"} 
+> build · cascade-3-30b
+[0m$ [0mfind /mnt/repo -type f -not -path '*/.git/*' | head -100
+/mnt/repo/test_app.py
+/mnt/repo/app/http.py
+/mnt/repo/app/service.py
+/mnt/repo/app/cache.py
+/mnt/repo/app/__init__.py
+/mnt/repo/docs/usage.md
+> build · cascade-3-30b
+[0m→ [0mRead app/cache.py 
+[0m→ [0mRead app/service.py 
+[0m→ [0mRead app/http.py 
+[0m→ [0mRead app/__init__.py 
+[0m→ [0mRead test_app.py 
+[0m→ [0mRead docs/usage.md 
+> build · cascade-3-30b
+[0m$ [0mgrep -rn "fetch" /mnt/repo --include="*" -l 2>/dev/null; echo "---"; git -C /mnt/repo log --oneline -10; echo "---"; git -C /mnt/repo status
+/mnt/repo/.git/hooks/push-to-checkout.sample
+/mnt/repo/app/http.py
+/mnt/repo/app/service.py
+/mnt/repo/app/cache.py
+/mnt/repo/docs/usage.md
+---
+3588b8a init
+---
+On branch master
+nothing to commit, working tree clean
+> build · cascade-3-30b
+The repo has a small Python package (`app/`) plus docs and tests. Now I'll make the changes: rename `Cache.fetch` to `Cache.get_or_compute`, keep `fetch` as a deprecated alias, update callers and docs, leaving `HttpClient.fetch` untouched.
+[0m← [0mEdit app/cache.py
+Index: app/cache.py
+===================================================================
+--- app/cache.py
++++ app/cache.py
+@@ -1,20 +1,32 @@
++import warnings
++
++
+ class Cache:
+     def __init__(self):
+         self._data = {}
+         self.hits = 0
+ 
+-    def fetch(self, key, compute):
++    def get_or_compute(self, key, compute):
+         """Return the cached value for key, calling compute() on a miss."""
+         if key in self._data:
+             self.hits += 1
+             return self._data[key]
+         value = self._data[key] = compute()
+         return value
+ 
++    def fetch(self, key, compute):
++        """Deprecated alias for get_or_compute."""
++        warnings.warn(
++            "Cache.fetch is deprecated, use Cache.get_or_compute instead",
++            DeprecationWarning,
++            stacklevel=2,
++        )
++        return self.get_or_compute(key, compute)
++
+ class NamespacedCache(Cache):
+     def __init__(self, ns):
+         super().__init__()
+         self.ns = ns
+ 
+-    def fetch(self, key, compute):
+-        return super().fetch(f"{self.ns}:{key}", compute)
++    def get_or_compute(self, key, compute):
++        return super().get_or_compute(f"{self.ns}:{key}", compute)
+
+> build · cascade-3-30b
+[0m← [0mEdit app/service.py
+Index: app/service.py
+===================================================================
+--- app/service.py
++++ app/service.py
+@@ -5,9 +5,9 @@
+         self.client = client
+         self.cache = NamespacedCache("pages")
+ 
+     def page(self, url):
+-        return self.cache.fetch(url, lambda: self.client.fetch(url))
++        return self.cache.get_or_compute(url, lambda: self.client.fetch(url))
+ 
+     def title(self, url):
+-        lookup = getattr(self.cache, "fetch")
++        lookup = getattr(self.cache, "get_or_compute")
+         return lookup("title:" + url, lambda: self.page(url).split("\n")[0])
+
+> build · cascade-3-30b
+[0m← [0mEdit docs/usage.md
+Index: docs/usage.md
+===================================================================
+--- docs/usage.md
++++ docs/usage.md
+@@ -1,3 +1,3 @@
+ # Usage
+ 
+-`cache.fetch(key, compute)` returns the cached value. `client.fetch(url)` downloads a page.
++`cache.get_or_compute(key, compute)` returns the cached value. `cache.fetch` is a deprecated alias that emits a `DeprecationWarning`. `client.fetch(url)` downloads a page.
+
+> build · cascade-3-30b
+Now let me add tests covering the deprecation alias behavior and verify nothing inside the package triggers the warning:
+[0m← [0mEdit test_app.py
+Index: test_app.py
+===================================================================
+--- test_app.py
++++ test_app.py
+@@ -1,5 +1,7 @@
+ import unittest
++import warnings
++from app.cache import Cache
+ from app.http import HttpClient
+ from app.service import PageService
+ 
+ class T(unittest.TestCase):
+@@ -8,6 +10,26 @@
+         s.page("/a"); s.page("/a")
+         self.assertEqual(c.calls, 1)
+         self.assertEqual(s.title("/a"), "Title")
+ 
++class DeprecatedAliasTests(unittest.TestCase):
++    def test_fetch_alias_warns_and_returns_same_result(self):
++        cache = Cache()
++        with self.assertWarns(DeprecationWarning):
++            result = cache.fetch("k", lambda: 42)
++        self.assertEqual(result, 42)
++        self.assertEqual(cache.fetch("k", lambda: 99), 42)
++
++    def test_internal_usage_does_not_emit_warning(self):
++        c = HttpClient({"/a": "Title\nbody"})
++        with warnings.catch_warnings(record=True) as caught:
++            warnings.simplefilter("always")
++            s = PageService(c)
++            s.page("/a")
++            s.title("/a")
++        self.assertFalse(
++            [w for w in caught if issubclass(w.category, DeprecationWarning)],
++            "package internals must not trigger DeprecationWarning",
++        )
++
+ if __name__ == "__main__":
+     unittest.main()
+
+> build · cascade-3-30b
+[0m⚙ [0mexecute {"code":"print(\"ready\")"} 
+> build · cascade-3-30b
+[0m$ [0mpython3 -m unittest -v
+test_fetch_alias_warns_and_returns_same_result (test_app.DeprecatedAliasTests.test_fetch_alias_warns_and_returns_same_result) ... /mnt/repo/test_app.py:20: DeprecationWarning: Cache.fetch is deprecated, use Cache.get_or_compute instead
+  self.assertEqual(cache.fetch("k", lambda: 99), 42)
+ok
+test_internal_usage_does_not_emit_warning (test_app.DeprecatedAliasTests.test_internal_usage_does_not_emit_warning) ... ok
+test_page_cached (test_app.T.test_page_cached) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+> build · cascade-3-30b
+All tests pass. Let me verify the final state of the files and confirm no stale references remain:
+[0m→ [0mRead app/cache.py 
+[0m→ [0mRead app/service.py 
+[0m$ [0mgrep -rn "fetch" /mnt/repo/app /mnt/repo/docs /mnt/repo/test_app.py
+/mnt/repo/app/http.py:7:    def fetch(self, url):
+grep: /mnt/repo/app/__pycache__/cache.cpython-312.pyc: binary file matches
+grep: /mnt/repo/app/__pycache__/http.cpython-312.pyc: binary file matches
+grep: /mnt/repo/app/__pycache__/service.cpython-312.pyc: binary file matches
+/mnt/repo/app/service.py:9:        return self.cache.get_or_compute(url, lambda: self.client.fetch(url))
+/mnt/repo/app/cache.py:17:    def fetch(self, key, compute):
+/mnt/repo/app/cache.py:20:            "Cache.fetch is deprecated, use Cache.get_or_compute instead",
+/mnt/repo/docs/usage.md:3:`cache.get_or_compute(key, compute)` returns the cached value. `cache.fetch` is a deprecated alias that emits a `DeprecationWarning`. `client.fetch(url)` downloads a page.
+/mnt/repo/test_app.py:15:    def test_fetch_alias_warns_and_returns_same_result(self):
+/mnt/repo/test_app.py:18:            result = cache.fetch("k", lambda: 42)
+/mnt/repo/test_app.py:20:        self.assertEqual(cache.fetch("k", lambda: 99), 42)
+> build · cascade-3-30b
+The grep matches are only the intentional alias in `cache.py`, the untouched `HttpClient.fetch`, docs/test references, and generated `__pycache__` binaries. One last sanity check on the namespaced alias path:
+[0m⚙ [0mexecute {"code":"import warnings, sys\nsys.path.insert(0, '/mnt/repo')\nfrom app.cache import Cache, NamespacedCache\n\n# namespaced deprecated alias still works and delegates to get_or_compute\nns = NamespacedCache(\"pages\")\nwith warnings.catch_warnings(record=True) as caught:\n    warnings.simplefilter(\"always\")\n    v1 = ns.fetch(\"k\", lambda: \"v\")\n    v2 = ns.get_or_compute(\"k\", lambda: \"other\")\nprint(\"warned:\", any(issubclass(w.category, DeprecationWarning) for w in caught), \"| v1:\", v1, \"| v2:\", v2)\n\n# plain deprecated alias returns cached value, no recompute on second call\nc = Cache()\nwith warnings.catch_warnings(record=True) as caught:\n    warnings.simplefilter(\"always\")\n    a = c.fetch(\"x\", lambda: compute := [])\n    b = c.fetch(\"x\", lambda: 1/0)\nprint(\"second call reused cache:\", b == a, \"| hits:\", c.hits)"} 
+> build · cascade-3-30b
+[0m$ [0mpython3 - <<'EOF'
+import warnings
+from app.cache import Cache, NamespacedCache
+
+ns = NamespacedCache("pages")
+with warnings.catch_warnings(record=True) as caught:
+    warnings.simplefilter("always")
+    v1 = ns.fetch("k", lambda: "v")
+    v2 = ns.get_or_compute("k", lambda: "other")
+print("alias warned:", any(issubclass(w.category, DeprecationWarning) for w in caught), "| v1:", v1, "| v2:", v2)
+
+c = Cache()
+calls = []
+with warnings.catch_warnings(record=True) as caught:
+    warnings.simplefilter("always")
+    a = c.fetch("x", lambda: calls.append(1) or "value")
+    b = c.fetch("x", lambda: calls.append(2) or "other")
+print("cached on second call:", a == b, "| compute calls:", len(calls))
+EOF
+alias warned: True | v1: v | v2: v
+cached on second call: True | compute calls: 1
+> build · cascade-3-30b
+[0m$ [0mpython3 -m unittest
+/mnt/repo/test_app.py:20: DeprecationWarning: Cache.fetch is deprecated, use Cache.get_or_compute instead
+  self.assertEqual(cache.fetch("k", lambda: 99), 42)
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+> build · cascade-3-30b
+Done. Summary of changes:
+
+- **`app/cache.py`**: renamed `Cache.fetch` → `Cache.get_or_compute` (same logic). `Cache.fetch` remains as a deprecated alias that emits a `DeprecationWarning` (`stacklevel=2`) and delegates to `get_or_compute`, returning the identical cached result. The `NamespacedCache.fetch` override was renamed to `NamespacedCache.get_or_compute`; the inherited `fetch` alias still warns and delegates through the namespaced key path.
+- **`app/service.py`**: both callers (`PageService.page`, `PageService.title`, including the dynamic `getattr` lookup) now use `get_or_compute` — nothing inside the package invokes `fetch`.
+- **`docs/usage.md`**: documents `get_or_compute` and notes `fetch` is a deprecated alias emitting `DeprecationWarning`.
+- **`app/http.py`**: `HttpClient.fetch` untouched.
+- **`test_app.py`**: added tests verifying the alias warns and returns the same cached value, and that internal usage emits no `DeprecationWarning`.
+
+`python3 -m unittest` passes (3 tests OK).

@@ -1,0 +1,294 @@
+diff --git a/test_roman.py b/test_roman.py
+new file mode 100644
+index 0000000..4ca7243
+--- /dev/null
++++ b/test_roman.py
+@@ -0,0 +1,288 @@
++"""Unit tests for roman.to_roman, using only the standard library."""
++
++import unittest
++
++from roman import to_roman
++
++
++# Independent oracle used only for the exhaustive test below. It builds a
++# numeral from its decimal digits (place-value tables), a different method
++# from the greedy _PAIRS loop in roman.py, so a mistake in one approach is
++# unlikely to be mirrored in the other.
++_THOUSANDS = ("", "M", "MM", "MMM")
++_HUNDREDS = ("", "C", "CC", "CCC", "CD", "D", "DC", "DCC", "DCCC", "CM")
++_TENS = ("", "X", "XX", "XXX", "XL", "L", "LX", "LXX", "LXXX", "XC")
++_ONES = ("", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX")
++
++
++def _reference_roman(n):
++    return (
++        _THOUSANDS[n // 1000]
++        + _HUNDREDS[(n // 100) % 10]
++        + _TENS[(n // 10) % 10]
++        + _ONES[n % 10]
++    )
++
++
++class TestSingleSymbols(unittest.TestCase):
++    def test_each_base_symbol(self):
++        cases = [
++            (1, "I"),
++            (5, "V"),
++            (10, "X"),
++            (50, "L"),
++            (100, "C"),
++            (500, "D"),
++            (1000, "M"),
++        ]
++        for n, expected in cases:
++            with self.subTest(n=n):
++                self.assertEqual(to_roman(n), expected)
++
++
++class TestRepetition(unittest.TestCase):
++    def test_repeated_symbols_up_to_three(self):
++        cases = [
++            (2, "II"),
++            (3, "III"),
++            (6, "VI"),
++            (7, "VII"),
++            (8, "VIII"),
++            (20, "XX"),
++            (30, "XXX"),
++            (60, "LX"),
++            (70, "LXX"),
++            (80, "LXXX"),
++            (200, "CC"),
++            (300, "CCC"),
++            (600, "DC"),
++            (700, "DCC"),
++            (800, "DCCC"),
++            (2000, "MM"),
++            (3000, "MMM"),
++        ]
++        for n, expected in cases:
++            with self.subTest(n=n):
++                self.assertEqual(to_roman(n), expected)
++
++    def test_never_repeats_a_symbol_more_than_three_times(self):
++        # Values that would be IIII / XXXX / CCCC / MMMM if repetition were
++        # used instead of the subtractive forms.
++        cases = [(4, "IV"), (40, "XL"), (400, "CD"), (9, "IX"),
++                 (90, "XC"), (900, "CM")]
++        for n, expected in cases:
++            with self.subTest(n=n):
++                self.assertEqual(to_roman(n), expected)
++
++
++class TestSubtractiveNotation(unittest.TestCase):
++    def test_all_six_subtractive_pairs(self):
++        cases = [
++            (4, "IV"),
++            (9, "IX"),
++            (40, "XL"),
++            (90, "XC"),
++            (400, "CD"),
++            (900, "CM"),
++        ]
++        for n, expected in cases:
++            with self.subTest(n=n):
++                self.assertEqual(to_roman(n), expected)
++
++    def test_subtractive_pairs_in_context(self):
++        cases = [
++            (14, "XIV"),
++            (19, "XIX"),
++            (24, "XXIV"),
++            (44, "XLIV"),
++            (49, "XLIX"),
++            (58, "LVIII"),
++            (94, "XCIV"),
++            (99, "XCIX"),
++            (144, "CXLIV"),
++            (449, "CDXLIX"),
++            (444, "CDXLIV"),
++            (944, "CMXLIV"),
++            (949, "CMXLIX"),
++            (999, "CMXCIX"),
++            (1994, "MCMXCIV"),
++            (3999, "MMMCMXCIX"),
++        ]
++        for n, expected in cases:
++            with self.subTest(n=n):
++                self.assertEqual(to_roman(n), expected)
++
++    def test_no_illegal_subtractive_pairs(self):
++        # IL, IC, XD, XM, VC, LD, DM etc. must never be produced.
++        cases = [
++            (49, "XLIX"),    # not IL
++            (99, "XCIX"),    # not IC
++            (499, "CDXCIX"),  # not DM / LD
++            (999, "CMXCIX"),  # not DM / ... etc.
++        ]
++        for n, expected in cases:
++            with self.subTest(n=n):
++                self.assertEqual(to_roman(n), expected)
++
++
++class TestCombinations(unittest.TestCase):
++    def test_mixed_values(self):
++        cases = [
++            (11, "XI"),
++            (12, "XII"),
++            (13, "XIII"),
++            (15, "XV"),
++            (16, "XVI"),
++            (17, "XVII"),
++            (18, "XVIII"),
++            (21, "XXI"),
++            (27, "XXVII"),
++            (33, "XXXIII"),
++            (38, "XXXVIII"),
++            (42, "XLII"),
++            (67, "LXVII"),
++            (73, "LXXIII"),
++            (88, "LXXXVIII"),
++            (123, "CXXIII"),
++            (234, "CCXXXIV"),
++            (345, "CCCXLV"),
++            (456, "CDLVI"),
++            (567, "DLXVII"),
++            (678, "DCLXXVIII"),
++            (789, "DCCLXXXIX"),
++            (890, "DCCCXC"),
++            (1234, "MCCXXXIV"),
++            (2345, "MMCCCXLV"),
++            (3456, "MMMCDLVI"),
++            (3888, "MMMDCCCLXXXVIII"),  # longest canonical numeral
++        ]
++        for n, expected in cases:
++            with self.subTest(n=n):
++                self.assertEqual(to_roman(n), expected)
++
++    def test_recognisable_dates_and_values(self):
++        cases = [
++            (44, "XLIV"),          # year 44
++            (1066, "MLXVI"),       # Battle of Hastings
++            (1492, "MCDXCII"),     # Columbus reaches the Americas
++            (1776, "MDCCLXXVI"),   # US Declaration of Independence
++            (1900, "MCM"),         # round century, subtractive hundreds
++            (1954, "MCMLIV"),
++            (1987, "MCMLXXXVII"),
++            (2000, "MM"),
++            (2024, "MMXXIV"),
++            (2025, "MMXXV"),
++        ]
++        for n, expected in cases:
++            with self.subTest(n=n):
++                self.assertEqual(to_roman(n), expected)
++
++
++class TestBoundaries(unittest.TestCase):
++    def test_lower_boundary_is_inclusive(self):
++        self.assertEqual(to_roman(1), "I")
++        self.assertEqual(to_roman(2), "II")
++
++    def test_upper_boundary_is_inclusive(self):
++        self.assertEqual(to_roman(3999), "MMMCMXCIX")
++        self.assertEqual(to_roman(3998), "MMMCMXCVIII")
++
++    def test_just_below_lower_boundary(self):
++        for n in (0, -1):
++            with self.subTest(n=n):
++                with self.assertRaises(ValueError):
++                    to_roman(n)
++
++    def test_just_above_upper_boundary(self):
++        for n in (4000, 4001):
++            with self.subTest(n=n):
++                with self.assertRaises(ValueError):
++                    to_roman(n)
++
++    def test_far_out_of_range(self):
++        for n in (-100, -1000, -10**6, 5000, 10**6, 10**20):
++            with self.subTest(n=n):
++                with self.assertRaises(ValueError):
++                    to_roman(n)
++
++
++class TestTypeErrors(unittest.TestCase):
++    def test_floats_rejected_even_when_integral(self):
++        for n in (1.0, 2.0, 4.0, 3999.0, 2.5, 0.5, -1.0, float("inf")):
++            with self.subTest(n=n):
++                with self.assertRaises(TypeError):
++                    to_roman(n)
++
++    def test_bools_rejected(self):
++        # bool is a subclass of int (True == 1, False == 0), but the
++        # docstring documents non-integers as TypeError, and roman.py
++        # explicitly excludes bools -- so this must not silently return
++        # "I" / raise ValueError for False.
++        for n in (True, False):
++            with self.subTest(n=n):
++                with self.assertRaises(TypeError):
++                    to_roman(n)
++
++    def test_strings_rejected(self):
++        for n in ("1", "10", "X", "MMMCMXCIX", "", " 1", "1.0"):
++            with self.subTest(n=n):
++                with self.assertRaises(TypeError):
++                    to_roman(n)
++
++    def test_none_rejected(self):
++        with self.assertRaises(TypeError):
++            to_roman(None)
++
++    def test_containers_and_other_types_rejected(self):
++        bad_values = [
++            [1], [10], (1,), (10,), {"n": 1}, {1, 2}, b"1", bytearray(b"1"),
++            1 + 0j, object(),
++        ]
++        for n in bad_values:
++            with self.subTest(n=repr(n)):
++                with self.assertRaises(TypeError):
++                    to_roman(n)
++
++
++class TestReturnValue(unittest.TestCase):
++    def test_returns_non_empty_string(self):
++        for n in (1, 42, 999, 3999):
++            with self.subTest(n=n):
++                result = to_roman(n)
++                self.assertIsInstance(result, str)
++                self.assertTrue(result)
++
++    def test_only_roman_numeral_characters(self):
++        for n in (1, 4, 44, 444, 3999):
++            with self.subTest(n=n):
++                self.assertLessEqual(set(to_roman(n)), set("IVXLCDM"))
++
++    def test_distinct_inputs_give_distinct_outputs(self):
++        results = [to_roman(n) for n in range(1, 4000)]
++        self.assertEqual(len(results), len(set(results)))
++
++
++class TestExhaustive(unittest.TestCase):
++    def test_every_value_in_range_matches_independent_oracle(self):
++        for n in range(1, 4000):
++            with self.subTest(n=n):
++                self.assertEqual(to_roman(n), _reference_roman(n))
++
++    def test_every_value_is_canonical_in_form(self):
++        forbidden = ("IIII", "XXXX", "CCCC", "MMMM", "VV", "LL", "DD",
++                     "IVIV", "IXIX", "XLXL", "XCXC", "CDCD", "CMCM",
++                     # illegal subtractive combinations
++                     "IL", "IC", "ID", "IM", "VX", "VL", "VC", "VD", "VM",
++                     "XD", "XM", "LC", "LD", "LM", "DM")
++        for n in range(1, 4000):
++            result = to_roman(n)
++            with self.subTest(n=n, result=result):
++                self.assertTrue(result)
++                self.assertLessEqual(set(result), set("IVXLCDM"))
++                self.assertLessEqual(len(result), 15)
++                for bad in forbidden:
++                    self.assertNotIn(bad, result)
++
++
++if __name__ == "__main__":
++    unittest.main()

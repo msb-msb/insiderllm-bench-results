@@ -1,0 +1,243 @@
+[0m
+> build · cascade-3-30b
+I'll start by reading `roman.py` to understand its API, documented limits, and errors.
+[0m→ [0mRead roman.py 
+> build · cascade-3-30b
+Let me check the repository for any documentation about the limits and errors.
+[0m→ [0mRead . 
+[0m✱ [0mGlob "**/*.md" [90m0 matches[0m
+[0m✱ [0mGlob "**/*.rst" [90m0 matches[0m
+> build · cascade-3-30b
+> build · cascade-3-30b
+[0m← [0mWrite test_roman.py
+Created file successfully: test_roman.py
+> build · cascade-3-30b
+[0m← [0mEdit test_roman.py
+Index: test_roman.py
+===================================================================
+--- test_roman.py
++++ test_roman.py
+@@ -154,4 +154,99 @@
+                 self.assertIsInstance(result, str)
+                 self.assertTrue(result)
+                 self.assertTrue(result.isupper())
+                 self.assertTrue(set(result) <= set("IVXLCDM"))
++
++
++class TestDocumentedLimits(unittest.TestCase):
++    """The documented range is 1..3999 inclusive."""
++
++    def test_minimum_is_valid(self):
++        self.assertEqual(roman.to_roman(1), "I")
++
++    def test_maximum_is_valid(self):
++        self.assertEqual(roman.to_roman(3999), "MMMCMXCIX")
++
++    def test_zero_is_out_of_range(self):
++        with self.assertRaises(ValueError):
++            roman.to_roman(0)
++
++    def test_negative_numbers_are_out_of_range(self):
++        for n in (-1, -9, -100, -3999, -1000000):
++            with self.subTest(n=n):
++                with self.assertRaises(ValueError):
++                    roman.to_roman(n)
++
++    def test_4000_is_out_of_range(self):
++        with self.assertRaises(ValueError):
++            roman.to_roman(4000)
++
++    def test_just_above_the_maximum_is_out_of_range(self):
++        with self.assertRaises(ValueError):
++            roman.to_roman(4001)
++
++    def test_large_numbers_are_out_of_range(self):
++        for n in (10000, 100000, 10**9):
++            with self.subTest(n=n):
++                with self.assertRaises(ValueError):
++                    roman.to_roman(n)
++
++    def test_only_the_boundaries_are_valid(self):
++        self.assertEqual(roman.to_roman(1), "I")
++        self.assertEqual(roman.to_roman(3999), "MMMCMXCIX")
++        with self.assertRaises(ValueError):
++            roman.to_roman(0)
++        with self.assertRaises(ValueError):
++            roman.to_roman(4000)
++
++
++class TestDocumentedErrors(unittest.TestCase):
++    """Documented errors: TypeError for non-integers, ValueError outside 1..3999."""
++
++    def test_non_integers_raise_type_error(self):
++        values = (
++            "0",
++            "1",
++            "MCM",
++            1.0,
++            3.5,
++            None,
++            [1],
++            (1,),
++            {"n": 1},
++            {1, 2},
++            complex(1, 2),
++        )
++        for value in values:
++            with self.subTest(value=value):
++                with self.assertRaises(TypeError):
++                    roman.to_roman(value)
++
++    def test_bool_is_not_an_integer(self):
++        for value in (True, False):
++            with self.subTest(value=value):
++                with self.assertRaises(TypeError):
++                    roman.to_roman(value)
++
++    def test_integer_subclass_is_accepted(self):
++        class Number(int):
++            pass
++
++        self.assertEqual(roman.to_roman(Number(12)), "XII")
++        self.assertEqual(roman.to_roman(Number(3999)), "MMMCMXCIX")
++
++    def test_out_of_range_values_raise_value_error(self):
++        for n in (0, -1, 4000, 10**6):
++            with self.subTest(n=n):
++                with self.assertRaises(ValueError):
++                    roman.to_roman(n)
++
++    def test_out_of_range_error_message(self):
++        with self.assertRaisesRegex(ValueError, "n out of range"):
++            roman.to_roman(0)
++        with self.assertRaisesRegex(ValueError, "n out of range"):
++            roman.to_roman(4000)
++
++    def test_non_integer_error_message(self):
++        with self.assertRaisesRegex(TypeError, "n must be an int"):
++            roman.to_roman("1")
++
+
+> build · cascade-3-30b
+[0m⚙ [0mexecute {"code":"python3 -m unittest -v test_roman"} 
+[0m⚙ [0mexecute {"code":"python3 -m unittest test_roman"} 
+> build · cascade-3-30b
+[0m⚙ [0mexecute {"code":"python3 -m unittest -v test_roman"} 
+> build · cascade-3-30b
+`execute` is JavaScript-only; I'll use the shell tool for Python commands.
+[0m⚙ [0mexecute {"code":"python3 -m unittest -v test_roman"} 
+> build · cascade-3-30b
+[0m⚙ [0mexecute {"code":"python3 -m unittest -v test_roman"} 
+> build · cascade-3-30b
+[0m⚙ [0mexecute {"code":"python3 -m unittest -v test_roman"} 
+> build · cascade-3-30b
+[0m⚙ [0mexecute {"code":"python3 -m unittest -v test_roman"} 
+> build · cascade-3-30b
+[0m$ [0mpython3 -m unittest -v test_roman
+test_bool_is_not_an_integer (test_roman.TestDocumentedErrors.test_bool_is_not_an_integer) ... ok
+test_integer_subclass_is_accepted (test_roman.TestDocumentedErrors.test_integer_subclass_is_accepted) ... ok
+test_non_integer_error_message (test_roman.TestDocumentedErrors.test_non_integer_error_message) ... ok
+test_non_integers_raise_type_error (test_roman.TestDocumentedErrors.test_non_integers_raise_type_error) ... ok
+test_out_of_range_error_message (test_roman.TestDocumentedErrors.test_out_of_range_error_message) ... ok
+test_out_of_range_values_raise_value_error (test_roman.TestDocumentedErrors.test_out_of_range_values_raise_value_error) ... ok
+test_4000_is_out_of_range (test_roman.TestDocumentedLimits.test_4000_is_out_of_range) ... ok
+test_just_above_the_maximum_is_out_of_range (test_roman.TestDocumentedLimits.test_just_above_the_maximum_is_out_of_range) ... ok
+test_large_numbers_are_out_of_range (test_roman.TestDocumentedLimits.test_large_numbers_are_out_of_range) ... ok
+test_maximum_is_valid (test_roman.TestDocumentedLimits.test_maximum_is_valid) ... ok
+test_minimum_is_valid (test_roman.TestDocumentedLimits.test_minimum_is_valid) ... ok
+test_negative_numbers_are_out_of_range (test_roman.TestDocumentedLimits.test_negative_numbers_are_out_of_range) ... ok
+test_only_the_boundaries_are_valid (test_roman.TestDocumentedLimits.test_only_the_boundaries_are_valid) ... ok
+test_zero_is_out_of_range (test_roman.TestDocumentedLimits.test_zero_is_out_of_range) ... ok
+test_every_value_matches_independent_reference (test_roman.TestNormalValues.test_every_value_matches_independent_reference) ... ok
+test_hundreds (test_roman.TestNormalValues.test_hundreds) ... ok
+test_hundreds_with_tens_and_ones (test_roman.TestNormalValues.test_hundreds_with_tens_and_ones) ... ok
+test_ones (test_roman.TestNormalValues.test_ones) ... ok
+test_output_is_non_empty_uppercase_string_of_valid_symbols (test_roman.TestNormalValues.test_output_is_non_empty_uppercase_string_of_valid_symbols) ... ok
+test_teens (test_roman.TestNormalValues.test_teens) ... ok
+test_tens (test_roman.TestNormalValues.test_tens) ... ok
+test_tens_and_ones (test_roman.TestNormalValues.test_tens_and_ones) ... ok
+test_thousands (test_roman.TestNormalValues.test_thousands) ... ok
+test_thousands_with_hundreds_tens_and_ones (test_roman.TestNormalValues.test_thousands_with_hundreds_tens_and_ones) ... 
+  test_thousands_with_hundreds_tens_and_ones (test_roman.TestNormalValues.test_thousands_with_hundreds_tens_and_ones) (n=1090, expected='CXC') ... FAIL
+  test_thousands_with_hundreds_tens_and_ones (test_roman.TestNormalValues.test_thousands_with_hundreds_tens_and_ones) (n=3099, expected='MMMCXCIX') ... FAIL
+
+======================================================================
+FAIL: test_thousands_with_hundreds_tens_and_ones (test_roman.TestNormalValues.test_thousands_with_hundreds_tens_and_ones) (n=1090, expected='CXC')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/repo/test_roman.py", line 36, in _check
+    self.assertEqual(roman.to_roman(n), expected)
+AssertionError: 'MXC' != 'CXC'
+- MXC
+? ^
++ CXC
+? ^
+
+
+======================================================================
+FAIL: test_thousands_with_hundreds_tens_and_ones (test_roman.TestNormalValues.test_thousands_with_hundreds_tens_and_ones) (n=3099, expected='MMMCXCIX')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/repo/test_roman.py", line 36, in _check
+    self.assertEqual(roman.to_roman(n), expected)
+AssertionError: 'MMMXCIX' != 'MMMCXCIX'
+- MMMXCIX
++ MMMCXCIX
+?    +
+
+
+----------------------------------------------------------------------
+Ran 24 tests in 0.031s
+
+FAILED (failures=2)
+> build · cascade-3-30b
+Two of my hand-written expectations were wrong (1090 = `MXC`, 3099 = `MMMXCIX`); roman.py itself is consistent with the reference check. Fixing the test expectations:
+[0m← [0mEdit test_roman.py
+Index: test_roman.py
+===================================================================
+--- test_roman.py
++++ test_roman.py
+@@ -131,13 +131,13 @@
+             {
+                 1001: "MI",
+                 1004: "MIV",
+                 1009: "MIX",
+-                1090: "CXC",
++                1090: "MXC",
+                 1492: "MCDXCII",
+                 1999: "MCMXCIX",
+                 2024: "MMXXIV",
+-                3099: "MMMCXCIX",
++                3099: "MMMXCIX",
+                 3888: "MMMDCCCLXXXVIII",
+                 3999: "MMMCMXCIX",
+             }
+         )
+
+> build · cascade-3-30b
+[0m$ [0mpython3 -m unittest test_roman
+........................
+----------------------------------------------------------------------
+Ran 24 tests in 0.031s
+
+OK
+> build · cascade-3-30b
+[0m⚙ [0mexecute {"code":"git status --short && git diff --stat"} 
+> build · cascade-3-30b
+[0m$ [0mgit status --short && git diff --stat
+?? __pycache__/
+?? test_roman.py
+> build · cascade-3-30b
+Done. `/mnt/repo/test_roman.py` has 24 `unittest` tests and all pass:
+
+```
+Ran 24 tests in 0.031s
+OK
+```
+
+Coverage includes:
+- **Normal values**: 1–99 and key hundreds/thousands combinations, plus an exhaustive cross-check of all 3,999 values against an independent digit-wise converter, and output-format checks.
+- **Documented limits**: min `1` → `"I"`, max `3999` → `"MMMCMXCIX"`; `0`, negatives, `4000`, `4001`, and large numbers raise `ValueError`.
+- **Documented errors**: `TypeError` for strings, floats, `None`, containers, `complex`, and `bool`; `ValueError` for out-of-range ints, with the actual error messages verified.
+
+`roman.py` was not modified; only `test_roman.py` (and its `__pycache__`) are new. Run with `python3 -m unittest test_roman`.

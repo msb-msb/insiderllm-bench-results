@@ -1,0 +1,82 @@
+diff --git a/ledger/parse.py b/ledger/parse.py
+index f04cfea..7732557 100644
+--- a/ledger/parse.py
++++ b/ledger/parse.py
+@@ -1,8 +1,74 @@
+ import re
++from decimal import Decimal, ROUND_HALF_UP, InvalidOperation
++
++# Keep only digits, grouping/decimal separators, and signs; this drops
++# currency symbols, spaces/apostrophes used as grouping, and letters.
++_CLEAN = re.compile(r"[^0-9.,+\-]")
++
++
++def _normalize(numeric):
++    """Return a plain decimal string (digits with at most one '.').
++
++    The separator that occurs last is the decimal separator when both
++    '.' and ',' are present (US: 1,234.56, European: 1.234,56).
++    With a single separator, exactly three trailing digits denote a
++    thousands group (1,234 / 1.234); otherwise it is the decimal
++    separator (45,00 / 45.00 / 1,5).
++    """
++    if "." in numeric and "," in numeric:
++        decimal_sep = "." if numeric.rfind(".") > numeric.rfind(",") else ","
++        thousands_sep = "," if decimal_sep == "." else "."
++        normalized = numeric.replace(thousands_sep, "").replace(decimal_sep, ".")
++        if normalized.count(".") > 1:  # repeated decimal separator: keep last
++            head, tail = normalized.rsplit(".", 1)
++            normalized = head.replace(".", "") + "." + tail
++        return normalized
++
++    if "," in numeric or "." in numeric:
++        sep = "," if "," in numeric else "."
++        parts = numeric.split(sep)
++        if len(parts) > 2:
++            if all(len(part) == 3 for part in parts[1:]):
++                return "".join(parts)  # all thousands separators
++            return "".join(parts[:-1]) + "." + parts[-1]  # last is decimal
++        before, after = parts
++        if len(after) == 3 and before:
++            return before + after  # single thousands separator
++        return f"{before}.{after}"  # decimal separator
++
++    return numeric
+ 
+-_CLEAN = re.compile(r"[^0-9.\-]")
+ 
+ def parse_amount(text):
+     """Parse a money string into integer cents."""
+-    value = _CLEAN.sub("", text)
+-    return int(round(float(value) * 100))
++    if not isinstance(text, str):
++        raise TypeError("amount must be a string")
++    stripped = text.strip()
++    if not stripped:
++        raise ValueError("empty amount")
++
++    negative = False
++    # Accounting parentheses denote a negative amount: (45.00) == -45.00.
++    if "(" in stripped or ")" in stripped:
++        negative = True
++        stripped = stripped.replace("(", "").replace(")", "")
++
++    value = _CLEAN.sub("", stripped)
++
++    if "-" in value:
++        negative = True
++    value = value.replace("+", "").replace("-", "")
++
++    if not value or not re.search(r"\d", value):
++        raise ValueError(f"invalid amount: {text!r}")
++
++    try:
++        cents = int(
++            (Decimal(_normalize(value)) * 100).quantize(
++                Decimal("1"), rounding=ROUND_HALF_UP
++            )
++        )
++    except InvalidOperation:
++        raise ValueError(f"invalid amount: {text!r}") from None
++
++    return -cents if negative else cents

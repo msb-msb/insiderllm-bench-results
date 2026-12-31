@@ -1,0 +1,27 @@
+diff --git a/pairs.py b/pairs.py
+index 0d93928..d3ccaf3 100644
+--- a/pairs.py
++++ b/pairs.py
+@@ -1,8 +1,16 @@
+ def count_pairs(nums, target):
+     """Number of index pairs i < j with nums[i] + nums[j] == target."""
+-    n = 0
+-    for i in range(len(nums)):
+-        for j in range(i + 1, len(nums)):
+-            if nums[i] + nums[j] == target:
+-                n += 1
+-    return n
++    freq = {}
++    for x in nums:
++        freq[x] = freq.get(x, 0) + 1
++
++    count = 0
++    for x, c in freq.items():
++        y = target - x
++        if y not in freq:
++            continue
++        if x < y:
++            count += c * freq[y]
++        elif x == y:
++            count += c * (c - 1) // 2
++    return count

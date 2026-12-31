@@ -1,0 +1,124 @@
+[0m
+> build · muse-glimmer-1.5-30b
+Fixing European and parenthesized amounts — first locating the ledger parser.
+[0m→ [0mRead . 
+> build · muse-glimmer-1.5-30b
+[0m→ [0mRead test_ledger.py 
+[0m→ [0mRead ledger 
+> build · muse-glimmer-1.5-30b
+[0m→ [0mRead ledger/parse.py 
+[0m→ [0mRead ledger/report.py 
+[0m→ [0mRead ledger/__init__.py 
+> build · muse-glimmer-1.5-30b
+[0m$ [0mgit log --oneline -20; echo ---; git status; echo ---; git diff HEAD
+fce01cd init
+---
+On branch master
+nothing to commit, working tree clean
+---
+> build · muse-glimmer-1.5-30b
+Found the bug: the parser strips commas and ignores parentheses, so `1.234,56` becomes `1.23456` and `(45.00)` stays positive. I'll rewrite it to detect the decimal separator from the last `.`/`,` and treat parentheses as negative.
+[0m← [0mWrite ledger/parse.py
+Wrote file successfully: ledger/parse.py
+> build · muse-glimmer-1.5-30b
+[0m$ [0mpython3 -m unittest -v && python3 - <<'PY'
+from ledger import parse_amount, load, balance
+
+cases = [
+    # US (must keep working)
+    ("$1,234.56", 123456),
+    ("-12.50", -1250),
+    ("1,234", 123400),
+    ("1,234,567.89", 123456789),
+    ("1,234.5", 123450),
+    ("100", 10000),
+    ("-3.10", -310),
+    ("+12.34", 1234),
+    ("12.34", 1234),
+    (".50", 50),
+    ("50.", 5000),
+    # European
+    ("1.234,56", 123456),
+    ("1234,56", 123456),
+    ("1.234.567,89", 123456789),
+    ("45,00", 4500),
+    ("1,5", 150),
+    ("1.234", 123400),
+    ("1 234,56", 123456),
+    ("€1.234,56", 123456),
+    # Parenthesized negatives
+    ("(45.00)", -4500),
+    ("(1,234.56)", -123456),
+    ("(1.234,56)", -123456),
+    ("(45,00)", -4500),
+    ("($45.00)", -4500),
+    ("( 45.00 )", -4500),
+    ("(-45.00)", -4500),
+]
+for text, expected in cases:
+    got = parse_amount(text)
+    status = "OK " if got == expected else "FAIL"
+    print(f"{status} {text!r:25} -> {got} (expected {expected})")
+    assert got == expected, (text, got, expected)
+
+# load / balance with European + parenthesized amounts (semicolon CSV)
+t = "date;payee;amount\n2026-01-01;Shop;(45,00)\n2026-01-02;Pay;1.234,56\n"
+print("balance:", balance(load(t, delimiter=";")), "expected 118956")
+assert balance(load(t, delimiter=";")) == 118956
+print("all manual checks passed")
+PY
+test_load (test_ledger.T.test_load) ... ok
+test_us (test_ledger.T.test_us) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+OK  '$1,234.56'               -> 123456 (expected 123456)
+OK  '-12.50'                  -> -1250 (expected -1250)
+OK  '1,234'                   -> 123400 (expected 123400)
+OK  '1,234,567.89'            -> 123456789 (expected 123456789)
+OK  '1,234.5'                 -> 123450 (expected 123450)
+OK  '100'                     -> 10000 (expected 10000)
+OK  '-3.10'                   -> -310 (expected -310)
+OK  '+12.34'                  -> 1234 (expected 1234)
+OK  '12.34'                   -> 1234 (expected 1234)
+OK  '.50'                     -> 50 (expected 50)
+OK  '50.'                     -> 5000 (expected 5000)
+OK  '1.234,56'                -> 123456 (expected 123456)
+OK  '1234,56'                 -> 123456 (expected 123456)
+OK  '1.234.567,89'            -> 123456789 (expected 123456789)
+OK  '45,00'                   -> 4500 (expected 4500)
+OK  '1,5'                     -> 150 (expected 150)
+OK  '1.234'                   -> 123400 (expected 123400)
+OK  '1 234,56'                -> 123456 (expected 123456)
+OK  '€1.234,56'               -> 123456 (expected 123456)
+OK  '(45.00)'                 -> -4500 (expected -4500)
+OK  '(1,234.56)'              -> -123456 (expected -123456)
+OK  '(1.234,56)'              -> -123456 (expected -123456)
+OK  '(45,00)'                 -> -4500 (expected -4500)
+OK  '($45.00)'                -> -4500 (expected -4500)
+OK  '( 45.00 )'               -> -4500 (expected -4500)
+OK  '(-45.00)'                -> -4500 (expected -4500)
+balance: 118956 expected 118956
+all manual checks passed
+> build · muse-glimmer-1.5-30b
+[0m$ [0mgit diff --stat && git status --short
+ledger/parse.py | 72 ++++++++++++++++++++++++++++++++++++++++++++++++++++++---
+ 1 file changed, 69 insertions(+), 3 deletions(-)
+ M ledger/parse.py
+?? __pycache__/
+?? ledger/__pycache__/
+> build · muse-glimmer-1.5-30b
+[0m$ [0mrm -rf __pycache__ ledger/__pycache__ && git status --short
+M ledger/parse.py
+> build · muse-glimmer-1.5-30b
+Fixed `ledger/parse.py` (`parse_amount`):
+
+- **European format:** When both `.` and `,` appear, the last-occurring separator is treated as the decimal separator and the other as a thousands separator, so `1.234,56` → `123456` cents (previously the comma was stripped, yielding `1.23456`). Single-separator amounts use the same rule based on trailing digits (e.g. `45,00` → `4500`, `1,234` → `123400`).
+- **Parenthesized negatives:** `(45.00)` (including `(1.234,56)`, `($45.00)`, etc.) now parses as `-4500` instead of positive.
+- US formats (`$1,234.56`, `-12.50`) unchanged. Conversion uses `Decimal` with half-up rounding instead of `float`.
+
+Verification:
+- `python3 -m unittest` — both existing tests pass.
+- Manual checks for European, US, parenthesized, grouped, and semicolon-CSV `load`/`balance` cases all passed.

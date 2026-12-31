@@ -1,0 +1,21 @@
+diff --git a/__pycache__/intervals.cpython-312.pyc b/__pycache__/intervals.cpython-312.pyc
+new file mode 100644
+index 0000000..6d710a6
+Binary files /dev/null and b/__pycache__/intervals.cpython-312.pyc differ
+diff --git a/__pycache__/test_intervals.cpython-312.pyc b/__pycache__/test_intervals.cpython-312.pyc
+new file mode 100644
+index 0000000..3d23d6d
+Binary files /dev/null and b/__pycache__/test_intervals.cpython-312.pyc differ
+diff --git a/intervals.py b/intervals.py
+index d4f2e6f..ce33aed 100644
+--- a/intervals.py
++++ b/intervals.py
+@@ -5,7 +5,7 @@ def merge(intervals):
+     out = []
+     for start, end in sorted(intervals):
+         if out and start <= out[-1][1]:
+-            out[-1] = (out[-1][0], end)
++            out[-1] = (out[-1][0], max(out[-1][1], end))
+         else:
+             out.append((start, end))
+     return out

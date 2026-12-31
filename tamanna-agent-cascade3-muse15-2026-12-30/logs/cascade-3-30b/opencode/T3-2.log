@@ -1,0 +1,158 @@
+[0m
+> build · cascade-3-30b
+[0m→ [0mRead . 
+[0m✱ [0mGlob "**/*.py" [90m5 matches[0m
+> build · cascade-3-30b
+[0m→ [0mRead todo/store.py 
+[0m→ [0mRead README.md 
+[0m→ [0mRead todo/model.py 
+[0m→ [0mRead todo/cli.py 
+[0m→ [0mRead test_todo.py 
+[0m→ [0mRead todo/__init__.py 
+> build · cascade-3-30b
+[0m← [0mWrite README.md
+Wrote file successfully: README.md
+[0m← [0mEdit todo/model.py
+Index: todo/model.py
+===================================================================
+--- todo/model.py
++++ todo/model.py
+@@ -1,7 +1,10 @@
+ from dataclasses import dataclass
+ 
++PRIORITIES = ("low", "normal", "high")
++
+ @dataclass
+ class Task:
+     id: int
+     title: str
+     done: bool = False
++    priority: str = "normal"
+
+[0m← [0mEdit todo/store.py
+Index: todo/store.py
+===================================================================
+--- todo/store.py
++++ todo/store.py
+@@ -6,9 +6,9 @@
+         self.path = path
+         self.tasks = []
+         if os.path.exists(path):
+             with open(path) as f:
+-                self.tasks = [Task(id=d["id"], title=d["title"], done=d["done"]) for d in json.load(f)]
++                self.tasks = [Task(id=d["id"], title=d["title"], done=d["done"], priority=d.get("priority", "normal")) for d in json.load(f)]
+ 
+     def save(self):
+         with open(self.path, "w") as f:
+             json.dump([{"id": t.id, "title": t.title, "done": t.done} for t in self.tasks], f)
+
+[0m← [0mEdit todo/cli.py
+Index: todo/cli.py
+===================================================================
+--- todo/cli.py
++++ todo/cli.py
+@@ -4,19 +4,20 @@
+ def main(argv=None):
+     p = argparse.ArgumentParser(prog="todo")
+     p.add_argument("--file", default="todo.json")
+     sub = p.add_subparsers(dest="cmd", required=True)
+-    a = sub.add_parser("add"); a.add_argument("title")
++    a = sub.add_parser("add"); a.add_argument("title"); a.add_argument("--priority", default="normal")
+     d = sub.add_parser("done"); d.add_argument("id", type=int)
+     sub.add_parser("list")
+     args = p.parse_args(argv)
+     store = Store(args.file)
+     if args.cmd == "add":
+-        print(store.add(args.title).id)
++        print(store.add(args.title, args.priority).id)
+     elif args.cmd == "done":
+         store.finish(args.id)
+     else:
+-        for t in store.tasks:
+-            print(f"[{'x' if t.done else ' '}] {t.id} {t.title}")
++        order = {"high": 0, "normal": 1, "low": 2}
++        for t in sorted(store.tasks, key=lambda t: order[t.priority]):
++            print(f"[{'x' if t.done else ' '}] {t.id} ({t.priority}) {t.title}")
+ 
+ if __name__ == "__main__":
+     main(sys.argv[1:])
+
+[0m← [0mEdit todo/store.py
+Index: todo/store.py
+===================================================================
+--- todo/store.py
++++ todo/store.py
+@@ -10,12 +10,14 @@
+                 self.tasks = [Task(id=d["id"], title=d["title"], done=d["done"], priority=d.get("priority", "normal")) for d in json.load(f)]
+ 
+     def save(self):
+         with open(self.path, "w") as f:
+-            json.dump([{"id": t.id, "title": t.title, "done": t.done} for t in self.tasks], f)
++            json.dump([{"id": t.id, "title": t.title, "done": t.done, "priority": t.priority} for t in self.tasks], f)
+ 
+-    def add(self, title):
+-        task = Task(id=max([t.id for t in self.tasks], default=0) + 1, title=title)
++    def add(self, title, priority="normal"):
++        if priority not in ("low", "normal", "high"):
++            raise ValueError(f"invalid priority: {priority!r}")
++        task = Task(id=max([t.id for t in self.tasks], default=0) + 1, title=title, priority=priority)
+         self.tasks.append(task)
+         self.save()
+         return task
+ 
+
+> build · cascade-3-30b
+[0m⚙ [0mexecute {"code":"import subprocess, tempfile, os, json\n\nd = tempfile.mkdtemp()\np = os.path.join(d, \"todo.json\")\n\ndef run(*args):\n    r = subprocess.run([\"python3\", \"-m\", \"todo.cli\", \"--file\", p, *args], cwd=\"/mnt/repo\", capture_output=True, text=True)\n    print(args, \"->\", r.returncode, repr(r.stdout), repr(r.stderr))\n\nrun(\"add\", \"a\", \"--priority\", \"high\")\nrun(\"add\", \"b\")\nrun(\"add\", \"c\", \"--priority\", \"low\")\nrun(\"add\", \"d\")\nrun(\"list\")\nprint(json.load(open(p)))\n# old file without priority\njson.dump([{\"id\": 1, \"title\": \"old\", \"done\": False}], open(p, \"w\"))\nrun(\"list\")\nrun(\"add\", \"x\", \"--priority\", \"bogus\")\nr = subprocess.run([\"python3\", \"-c\", \"from todo.store import Store; Store('/tmp/nope.json').add('t', 'bogus')\"], cwd=\"/mnt/repo\", capture_output=True, text=True)\nprint(\"bogus store:\", r.returncode, r.stderr.strip().splitlines()[-1])"} 
+[0m⚙ [0mexecute {"code":"import subprocess\nr = subprocess.run([\"python3\", \"-m\", \"unittest\"], cwd=\"/mnt/repo\", capture_output=True, text=True)\nprint(r.stdout, r.stderr, r.returncode)"} 
+> build · cascade-3-30b
+[0m⚙ [0mexecute {"code":"cd /tmp/opencode && cat > check.py <<'EOF'\nimport subprocess, tempfile, os, json, sys\nd = tempfile.mkdtemp()\np = os.path.join(d, \"todo.json\")\n\ndef run(*args):\n    r = subprocess.run([\"python3\", \"-m\", \"todo.cli\", \"--file\", p, *args], cwd=\"/mnt/repo\", capture_output=True, text=True)\n    print(args, \"->\", r.returncode, repr(r.stdout), repr(r.stderr))\n\nrun(\"add\", \"a\", \"--priority\", \"high\")\nrun(\"add\", \"b\")\nrun(\"add\", \"c\", \"--priority\", \"low\")\nrun(\"add\", \"d\")\nrun(\"list\")\nprint(json.load(open(p)))\njson.dump([{\"id\": 1, \"title\": \"old\", \"done\": False}], open(p, \"w\"))\nrun(\"list\")\nrun(\"add\", \"x\", \"--priority\", \"bogus\")\nr = subprocess.run([\"python3\", \"-c\", \"from todo.store import Store; Store('/tmp/nope.json').add('t', 'bogus')\"], cwd=\"/mnt/repo\", capture_output=True, text=True)\nprint(\"bogus store:\", r.returncode, r.stderr.strip().splitlines()[-1])\nEOF\npython3 check.py"} 
+[0m⚙ [0mexecute {"code":"cd /mnt/repo && python3 -m unittest 2>&1"} 
+> build · cascade-3-30b
+[0m⚙ [0mexecute {"code":"python3 /tmp/opencode/check.py"} 
+> build · cascade-3-30b
+[0m← [0mWrite /tmp/opencode/check.py
+Created file successfully: /tmp/opencode/check.py
+> build · cascade-3-30b
+[0m⚙ [0mexecute {"code":"python3 /tmp/opencode/check.py"} 
+> build · cascade-3-30b
+[0m⚙ [0mexecute {"code":"import subprocess\nprint(subprocess.run([\"python3\", \"-m\", \"unittest\"], cwd=\"/mnt/repo\", capture_output=True, text=True).stdout)"} 
+> build · cascade-3-30b
+[0m⚙ [0mexecute {"code":"console.log(\"hi\");"} 
+[0m$ [0mcd /mnt/repo && python3 -m unittest 2>&1
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+[0m$ [0mpython3 /tmp/opencode/check.py
+('add', 'a', '--priority', 'high') -> 0 '1\n' ''
+('add', 'b') -> 0 '2\n' ''
+('add', 'c', '--priority', 'low') -> 0 '3\n' ''
+('add', 'd') -> 0 '4\n' ''
+('list',) -> 0 '[ ] 1 (high) a\n[ ] 2 (normal) b\n[ ] 4 (normal) d\n[ ] 3 (low) c\n' ''
+[{'id': 1, 'title': 'a', 'done': False, 'priority': 'high'}, {'id': 2, 'title': 'b', 'done': False, 'priority': 'normal'}, {'id': 3, 'title': 'c', 'done': False, 'priority': 'low'}, {'id': 4, 'title': 'd', 'done': False, 'priority': 'normal'}]
+('list',) -> 0 '[ ] 1 (normal) old\n' ''
+bogus store: 1 ValueError: invalid priority: 'bogus'
+> build · cascade-3-30b
+[0m$ [0mcd /tmp/opencode && rm -rf t2 && mkdir t2 && python3 -m todo.cli --file t2/todo.json add "a" --priority high >/dev/null && python3 -m todo.cli --file t2/todo.json add "b" >/dev/null && python3 -m todo.cli --file t2/todo.json add "c" --priority low >/dev/null && python3 -m todo.cli --file t2/todo.json done 1 && python3 -m todo.cli --file t2/todo.json list
+/mnt/tools/aider-venv/bin/python3: Error while finding module specification for 'todo.cli' (ModuleNotFoundError: No module named 'todo')
+> build · cascade-3-30b
+[0m$ [0mrm -rf /tmp/opencode/t2 && mkdir -p /tmp/opencode/t2 && python3 -m todo.cli --file /tmp/opencode/t2/todo.json add "a" --priority high && python3 -m todo.cli --file /tmp/opencode/t2/todo.json add "b" && python3 -m todo.cli --file /tmp/opencode/t2/todo.json add "c" --priority low && python3 -m todo.cli --file /tmp/opencode/t2/todo.json done 1 && python3 -m todo.cli --file /tmp/opencode/t2/todo.json list
+1
+2
+3
+[x] 1 (high) a
+[ ] 2 (normal) b
+[ ] 3 (low) c
+> build · cascade-3-30b
+[0m→ [0mRead todo/cli.py 
+[0m→ [0mRead todo/store.py 
+> build · cascade-3-30b
+Done. Changes:
+
+- **`todo/model.py`**: `Task` now has `priority: str = "normal"`.
+- **`todo/store.py`**: `add(title, priority="normal")` validates against `"low"/"normal"/"high"` and raises `ValueError` otherwise; priority is saved to JSON and loaded via `d.get("priority", "normal")` so old files without it load as "normal".
+- **`todo/cli.py`**: `add` accepts `--priority`; `list` sorts by `high → normal → low` (stable, so insertion order holds within groups) and prints `[ ] 3 (high) Buy milk` / `[x]` when done.
+- **`README.md`**: documents the flag and list ordering.
+
+Verified manually (high first, then normal in insertion order, then low; old JSON without priority loads as normal; invalid priority raises `ValueError`) and `python3 -m unittest` passes.

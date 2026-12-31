@@ -1,0 +1,51 @@
+[0m
+> build · cascade-3-30b
+[0m→ [0mRead roman.py 
+> build · cascade-3-30b
+[0m✱ [0mGlob "*" [90m1 match[0m
+> build · cascade-3-30b
+[0m← [0mWrite test_roman.py
+Created file successfully: test_roman.py
+> build · cascade-3-30b
+[0m⚙ [0mexecute {"code":"python3 -m unittest test_roman -v"} 
+> build · cascade-3-30b
+[0m$ [0mpython3 -m unittest test_roman -v
+test_bool_raises_type_error (test_roman.TestToRomanDocumentedErrors.test_bool_raises_type_error) ... ok
+test_error_messages_are_as_documented (test_roman.TestToRomanDocumentedErrors.test_error_messages_are_as_documented) ... ok
+test_float_raises_type_error (test_roman.TestToRomanDocumentedErrors.test_float_raises_type_error) ... ok
+test_none_raises_type_error (test_roman.TestToRomanDocumentedErrors.test_none_raises_type_error) ... ok
+test_other_types_raise_type_error (test_roman.TestToRomanDocumentedErrors.test_other_types_raise_type_error) ... ok
+test_string_raises_type_error (test_roman.TestToRomanDocumentedErrors.test_string_raises_type_error) ... ok
+test_type_error_takes_precedence_over_range_error (test_roman.TestToRomanDocumentedErrors.test_type_error_takes_precedence_over_range_error) ... ok
+test_just_above_upper_bound (test_roman.TestToRomanLimits.test_just_above_upper_bound) ... ok
+test_just_below_lower_bound (test_roman.TestToRomanLimits.test_just_below_lower_bound) ... ok
+test_large_value_out_of_range (test_roman.TestToRomanLimits.test_large_value_out_of_range) ... ok
+test_lower_bound_inclusive (test_roman.TestToRomanLimits.test_lower_bound_inclusive) ... ok
+test_negative_value_out_of_range (test_roman.TestToRomanLimits.test_negative_value_out_of_range) ... ok
+test_upper_bound_inclusive (test_roman.TestToRomanLimits.test_upper_bound_inclusive) ... ok
+test_zero (test_roman.TestToRomanLimits.test_zero) ... ok
+test_repeated_subtractive_pairs (test_roman.TestToRomanNormalValues.test_repeated_subtractive_pairs) ... ok
+test_result_is_a_string (test_roman.TestToRomanNormalValues.test_result_is_a_string) ... ok
+test_single_values (test_roman.TestToRomanNormalValues.test_single_values) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.001s
+
+OK
+> build · cascade-3-30b
+[0m⚙ [0mexecute {"code":"import subprocess, sys\nprint(subprocess.run([sys.executable, \"-m\", \"unittest\", \"test_roman\"], capture_output=True, text=True, cwd=\"/mnt/repo\").stdout)"} 
+> build · cascade-3-30b
+[0m$ [0mpython3 -m unittest test_roman
+.................
+----------------------------------------------------------------------
+Ran 17 tests in 0.000s
+
+OK
+> build · cascade-3-30b
+Created `test_roman.py` with 17 unittest-based tests and verified they all pass:
+
+- **Normal values** (`TestToRomanNormalValues`): subtractive pairs (IV, IX, XL, XC, CD, CM), repeated symbols (XX, XXIV, XLIV, LXVIII), and large values including the max 3999 → `MMMCMXCIX`.
+- **Documented limits** (`TestToRomanLimits`): 1 and 3999 inclusive; 0, 4000, large positives, and negatives raise `ValueError`.
+- **Documented errors** (`TestToRomanDocumentedErrors`): `TypeError` for floats, strings, `None`, lists/tuples/dicts/complex/objects, and bools (explicitly rejected by `roman.py` since bool subclasses `int`); verifies the exact messages `"n out of range"` and `"n must be an int"`, and that `TypeError` takes precedence over `ValueError` for out-of-range non-ints.
+
+Run: `python3 -m unittest test_roman` → Ran 17 tests, OK. `roman.py` was not modified.

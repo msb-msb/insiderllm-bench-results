@@ -1,0 +1,153 @@
+diff --git a/__pycache__/roman.cpython-312.pyc b/__pycache__/roman.cpython-312.pyc
+new file mode 100644
+index 0000000..7c81370
+Binary files /dev/null and b/__pycache__/roman.cpython-312.pyc differ
+diff --git a/__pycache__/test_roman.cpython-312.pyc b/__pycache__/test_roman.cpython-312.pyc
+new file mode 100644
+index 0000000..57ba1fd
+Binary files /dev/null and b/__pycache__/test_roman.cpython-312.pyc differ
+diff --git a/test_roman.py b/test_roman.py
+new file mode 100644
+index 0000000..1dda250
+--- /dev/null
++++ b/test_roman.py
+@@ -0,0 +1,139 @@
++import unittest
++
++import roman
++
++
++class TestToRomanNormalValues(unittest.TestCase):
++    """Tests for valid inputs and the correct Roman numeral output."""
++
++    def test_single_values(self):
++        cases = [
++            (1, "I"),
++            (2, "II"),
++            (3, "III"),
++            (4, "IV"),
++            (5, "V"),
++            (6, "VI"),
++            (7, "VII"),
++            (8, "VIII"),
++            (9, "IX"),
++            (10, "X"),
++            (14, "XIV"),
++            (19, "XIX"),
++            (20, "XX"),
++            (40, "XL"),
++            (49, "XLIX"),
++            (50, "L"),
++            (90, "XC"),
++            (99, "XCIX"),
++            (100, "C"),
++            (400, "CD"),
++            (500, "D"),
++            (900, "CM"),
++            (1000, "M"),
++            (3999, "MMMCMXCIX"),
++            (2024, "MMXXIV"),
++            (1994, "MCMXCIV"),
++            (1987, "MCMLXXXVII"),
++            (3888, "MMMDCCCLXXXVIII"),
++        ]
++        for n, expected in cases:
++            with self.subTest(n=n, expected=expected):
++                self.assertEqual(roman.to_roman(n), expected)
++
++    def test_repeated_subtractive_pairs(self):
++        self.assertEqual(roman.to_roman(20), "XX")
++        self.assertEqual(roman.to_roman(24), "XXIV")
++        self.assertEqual(roman.to_roman(44), "XLIV")
++        self.assertEqual(roman.to_roman(68), "LXVIII")
++
++    def test_result_is_a_string(self):
++        for n in (1, 500, 3999):
++            self.assertIsInstance(roman.to_roman(n), str)
++
++
++class TestToRomanLimits(unittest.TestCase):
++    """Tests for the documented boundary values (1..3999)."""
++
++    def test_lower_bound_inclusive(self):
++        self.assertEqual(roman.to_roman(1), "I")
++
++    def test_upper_bound_inclusive(self):
++        self.assertEqual(roman.to_roman(3999), "MMMCMXCIX")
++
++    def test_just_below_lower_bound(self):
++        with self.assertRaises(ValueError):
++            roman.to_roman(0)
++
++    def test_just_above_upper_bound(self):
++        with self.assertRaises(ValueError):
++            roman.to_roman(4000)
++
++    def test_large_value_out_of_range(self):
++        with self.assertRaises(ValueError):
++            roman.to_roman(10000)
++
++    def test_negative_value_out_of_range(self):
++        for n in (-1, -10, -100, -3999, -10000):
++            with self.subTest(n=n):
++                with self.assertRaises(ValueError):
++                    roman.to_roman(n)
++
++    def test_zero(self):
++        with self.assertRaises(ValueError):
++            roman.to_roman(0)
++
++
++class TestToRomanDocumentedErrors(unittest.TestCase):
++    """Tests for the documented error types."""
++
++    def test_float_raises_type_error(self):
++        with self.assertRaises(TypeError):
++            roman.to_roman(1.0)
++        with self.assertRaises(TypeError):
++            roman.to_roman(3.9)
++
++    def test_string_raises_type_error(self):
++        with self.assertRaises(TypeError):
++            roman.to_roman("10")
++        with self.assertRaises(TypeError):
++            roman.to_roman("IV")
++
++    def test_none_raises_type_error(self):
++        with self.assertRaises(TypeError):
++            roman.to_roman(None)
++
++    def test_bool_raises_type_error(self):
++        # bool is a subclass of int, but roman.py treats it as a non-integer.
++        with self.assertRaises(TypeError):
++            roman.to_roman(True)
++        with self.assertRaises(TypeError):
++            roman.to_roman(False)
++
++    def test_other_types_raise_type_error(self):
++        for value in ([], (), {}, object(), 3+4j):
++            with self.subTest(value=repr(value)):
++                with self.assertRaises(TypeError):
++                    roman.to_roman(value)
++
++    def test_type_error_takes_precedence_over_range_error(self):
++        # A non-int out of range must still raise TypeError, not ValueError.
++        with self.assertRaises(TypeError):
++            roman.to_roman(-500.5)
++        with self.assertRaises(TypeError):
++            roman.to_roman("0")
++        with self.assertRaises(TypeError):
++            roman.to_roman(4000.5)
++
++    def test_error_messages_are_as_documented(self):
++        with self.assertRaises(ValueError) as ctx:
++            roman.to_roman(0)
++        self.assertEqual(str(ctx.exception), "n out of range")
++
++        with self.assertRaises(TypeError) as ctx:
++            roman.to_roman(1.5)
++        self.assertEqual(str(ctx.exception), "n must be an int")
++
++
++if __name__ == "__main__":
++    unittest.main()
