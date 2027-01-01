@@ -1,0 +1,67 @@
+0.00.098.361 I srv  llama_server: initializing ...
+0.00.098.371 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.098.510 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.100.913 I srv    load_model: loading model '/home/minotaur/agent-27b-2026-12-28/model/Qwen3.6-27B-UD-Q4_K_XL.gguf'
+0.02.513.463 I cmn          init: llama threadpool init, n_threads = 8
+/home/minotaur/llama-v1.3.0/ggml/src/ggml-cuda/ggml-cuda.cu:115: CUDA error
+0.02.564.880 E CUDA error: out of memory
+0.02.564.886 E   current device: 0, in function ggml_cuda_kernel_can_use_pdl at /home/minotaur/llama-v1.3.0/ggml/src/ggml-cuda/ggml-cuda.cu:1009
+0.02.564.887 E   cudaFuncGetAttributes(&attr, kernel)
+⚠️ warning: The current terminal doesn't support styling.  Styled output might not appear as expected.
+[New LWP 459635]
+[New LWP 459634]
+[New LWP 459633]
+[New LWP 459632]
+[New LWP 459631]
+[New LWP 459630]
+[New LWP 459629]
+[New LWP 459628]
+[New LWP 459627]
+[New LWP 459626]
+[New LWP 459625]
+[New LWP 459624]
+[New LWP 459623]
+[New LWP 459622]
+[New LWP 459621]
+[New LWP 459620]
+[New LWP 459619]
+[New LWP 459618]
+[New LWP 459614]
+[New LWP 459613]
+[New LWP 459612]
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/usr/lib/x86_64-linux-gnu/libthread_db.so.1".
+__syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+⚠️ warning: 56	../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S: No such file or directory
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+56	in ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S
+#1  0x000077a75c8a04bc in __internal_syscall_cancel (a1=<optimized out>, a2=<optimized out>, a3=<optimized out>, a4=<optimized out>, a5=0, a6=0, nr=61) at ./nptl/cancellation.c:49
+⚠️ warning: 49	./nptl/cancellation.c: No such file or directory
+#2  __syscall_cancel (a1=<optimized out>, a2=<optimized out>, a3=<optimized out>, a4=<optimized out>, a5=a5@entry=0, a6=a6@entry=0, nr=61) at ./nptl/cancellation.c:75
+75	in ./nptl/cancellation.c
+#3  0x000077a75c91cc4f in __GI___wait4 (pid=<optimized out>, stat_loc=<optimized out>, options=<optimized out>, usage=<optimized out>) at ../sysdeps/unix/sysv/linux/wait4.c:30
+⚠️ warning: 30	../sysdeps/unix/sysv/linux/wait4.c: No such file or directory
+#4  0x000077a75d4fd233 in ggml_print_backtrace () from /home/minotaur/llama-v1.3.0/build/bin/libggml-base.so.1
+#5  0x000077a75d4fd3db in ggml_abort () from /home/minotaur/llama-v1.3.0/build/bin/libggml-base.so.1
+#6  0x000077a74bcd4307 in ggml_cuda_error(char const*, char const*, char const*, int, char const*) () from /home/minotaur/llama-v1.3.0/build/bin/libggml-cuda.so.1
+#7  0x000077a74bcd4cda in ggml_cuda_kernel_can_use_pdl(void const*) () from /home/minotaur/llama-v1.3.0/build/bin/libggml-cuda.so.1
+#8  0x000077a74c018455 in quantize_row_q8_1_cuda(void const*, ggml_type, void*, long, long, long, long, long, long, long, long, CUstream_st*) () from /home/minotaur/llama-v1.3.0/build/bin/libggml-cuda.so.1
+#9  0x000077a74bf49547 in ggml_cuda_mmvq_get_src1_q8_1(ggml_backend_cuda_context&, ggml_tensor const*, ggml_cuda_pool_alloc<char>&, CUstream_st*) [clone .part.0] () from /home/minotaur/llama-v1.3.0/build/bin/libggml-cuda.so.1
+#10 0x000077a74bfd6526 in ggml_cuda_mul_mat_vec_q(ggml_backend_cuda_context&, ggml_tensor const*, ggml_tensor const*, ggml_tensor const*, ggml_tensor*, ggml_cuda_mm_fusion_args_host const*) () from /home/minotaur/llama-v1.3.0/build/bin/libggml-cuda.so.1
+#11 0x000077a74bd41d12 in ggml_cuda_mul_mat(ggml_backend_cuda_context&, ggml_tensor const*, ggml_tensor const*, ggml_tensor*) () from /home/minotaur/llama-v1.3.0/build/bin/libggml-cuda.so.1
+#12 0x000077a74bd43e4e in ggml_cuda_op_mul_mat(ggml_backend_cuda_context&, ggml_tensor*) () from /home/minotaur/llama-v1.3.0/build/bin/libggml-cuda.so.1
+#13 0x000077a74bce2a7e in ggml_backend_cuda_graph_compute(ggml_backend*, ggml_cgraph*) () from /home/minotaur/llama-v1.3.0/build/bin/libggml-cuda.so.1
+#14 0x000077a75d521995 in ggml_backend_sched_graph_compute_async () from /home/minotaur/llama-v1.3.0/build/bin/libggml-base.so.1
+#15 0x000077a75badb37c in llama_context::graph_compute(ggml_cgraph*, bool) () from /home/minotaur/llama-v1.3.0/build/bin/libllama.so.1
+#16 0x000077a75badf583 in llama_context::process_ubatch(llama_ubatch const&, llm_graph_type, llama_memory_context_i*, ggml_status&) () from /home/minotaur/llama-v1.3.0/build/bin/libllama.so.1
+#17 0x000077a75baf0b6b in llama_context::decode(llama_batch_ext const&) () from /home/minotaur/llama-v1.3.0/build/bin/libllama.so.1
+#18 0x000077a75c4d52d1 in common_init_from_params(common_params&, bool) () from /home/minotaur/llama-v1.3.0/build/bin/libllama-common.so.1
+#19 0x000077a75d21abbf in server_context_impl::load_model(common_params&) () from /home/minotaur/llama-v1.3.0/build/bin/libllama-server-impl.so
+#20 0x000077a75d10f728 in server_run(common_params&, int, char**, server_role&, server_run_opts const&) () from /home/minotaur/llama-v1.3.0/build/bin/libllama-server-impl.so
+#21 0x000077a75d110ea0 in llama_server(int, char**) () from /home/minotaur/llama-v1.3.0/build/bin/libllama-server-impl.so
+#22 0x000077a75c82a601 in __libc_start_call_main (main=main@entry=0x56d32ca4e2d0 <main>, argc=argc@entry=17, argv=argv@entry=0x7fffc8308458) at ../sysdeps/nptl/libc_start_call_main.h:59
+⚠️ warning: 59	../sysdeps/nptl/libc_start_call_main.h: No such file or directory
+#23 0x000077a75c82a718 in __libc_start_main_impl (main=0x56d32ca4e2d0 <main>, argc=17, argv=0x7fffc8308458, init=<optimized out>, fini=<optimized out>, rtld_fini=<optimized out>, stack_end=0x7fffc8308448) at ../csu/libc-start.c:360
+⚠️ warning: 360	../csu/libc-start.c: No such file or directory
+#24 0x000056d32ca4e305 in _start ()
+[Inferior 1 (process 459610) detached]
